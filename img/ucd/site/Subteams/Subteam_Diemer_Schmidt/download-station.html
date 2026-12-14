@@ -1,0 +1,530 @@
+<!-- AI declaration: Created by Jonas Schmidt & Johanna Diemer (Subteam Loader)
+     with AI assistance from Claude Code (Anthropic), https://claude.com/claude-code.
+     All content, structure and design decisions were directed and reviewed by us. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loader — Frontliner</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../base.css">
+  <link rel="stylesheet" href="base-Subgroup_Schmidt_Diemer.css">
+
+  <!-- Without JS the scroll-reveal system (base.css) would leave content at
+       opacity 0 and the gazeplot tabs would be dead — show everything. -->
+  <noscript>
+    <style>
+      .animate-on-scroll { opacity: 1 !important; transform: none !important; }
+      .stat-bar-fill { transform: scaleX(1) !important; }
+      .gazeplot-canvas { display: none; }
+      .gazeplot-panel { display: block; }
+      .accordion-body[hidden] { display: block !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="container site-header-inner">
+      <a href="../../index.html" class="logo" aria-label="FrontLINER — Home">
+        <img src="../../Assets/FrontLINER_Logo_white.svg" alt="FrontLINER logo">
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-list">
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <ul class="nav-list" id="nav-list">
+        <!-- Unsichtbarer Zwilling des Contact-Us-Buttons (gleiche Klassen,
+             identische Breite): balanciert die zwei Spacer rechts/links
+             aus, damit die Crew/Logo/Line-Gruppe trotz des rechten Buttons
+             exakt um das absolut positionierte Logo zentriert bleibt, statt
+             leicht nach links zu verrutschen. -->
+        <li class="nav-cta-ghost" aria-hidden="true"><a href="#" tabindex="-1" class="btn-secondary nav-cta">Contact us</a></li>
+        <!-- Spacer/Slot: ziehen "The Crew" und "The Line" nah ans zentrierte
+             Logo heran, siehe .nav-spacer/.nav-logo-slot in base.css -->
+        <li class="nav-spacer" aria-hidden="true"></li>
+        <li><a href="../../TeamIntro/teamIntro.html">The Crew</a></li>
+        <li class="nav-logo-slot" aria-hidden="true"></li>
+        <li class="nav-dropdown" id="line-dropdown">
+          <button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-controls="line-dropdown-menu">
+            <span class="nav-dropdown-label">The Line</span>
+            <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+          <ul class="nav-dropdown-menu" id="line-dropdown-menu">
+            <li><a href="../Subteam_Walser_Diken_Zepf/navigate.html">Navigators</a></li>
+            <li><a href="download-station.html" aria-current="page">Loaders</a></li>
+            <li><a href="../Subteam_Nufer_Miller/controllers.html">Controllers</a></li>
+            <li><a href="../Subteam_Tress_Doering/scanners.html">Scanners</a></li>
+          </ul>
+        </li>
+        <li class="nav-spacer" aria-hidden="true"></li>
+        <li><a href="https://www.instagram.com/__frontliner" class="btn-secondary nav-cta" target="_blank" rel="noopener">Contact us</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <nav class="section-dots" aria-label="Page sections">
+    <a href="#hero" aria-label="Top"></a>
+    <a href="#intro" aria-label="Sub-team introduction"></a>
+    <a href="#case" aria-label="The case"></a>
+    <a href="#problems" aria-label="What we found"></a>
+    <a href="#artefacts" aria-label="Research artefacts"></a>
+    <a href="#solution" aria-label="Our solution"></a>
+    <a href="#usps" aria-label="Why it works"></a>
+    <a href="#statement" aria-label="Takeaway"></a>
+  </nav>
+
+  <!-- ============ HERO: the thesis ============ -->
+  <section class="hero flyer-hero" id="hero">
+    <div class="container">
+      <h1 class="hero-title" aria-label="Six seconds — the Loader case">6&nbsp;seconds.</h1>
+      <p class="flyer-hero-sub">
+        That's how long the SAP OMM Business Documents screen points
+        users the wrong way. We measured it — and fixed it.
+      </p>
+      <p class="flyer-hero-byline">
+        A case by <strong>Loader</strong>: Johanna Diemer and Jonas
+        Schmidt, part of the FrontLINER crew.
+      </p>
+      <a href="#problems" class="btn-secondary">See the proof ↓</a>
+    </div>
+  </section>
+
+  <section id="intro" class="section">
+    <div class="container">
+      <div class="section-eyebrow"><span class="section-eyebrow-dot"></span>Sub-Team Introduction</div>
+      <h2 class="section-title">Loader</h2>
+      <div class="intro-columns">
+        <div class="intro-text">
+          <p>
+            We watched 18 people click the same wrong column. Same table, same task,
+            same hesitation, over and over, in our
+            <button type="button" class="term" aria-describedby="term-eyetracking-intro">eye-tracking<span class="term-tooltip" role="tooltip" id="term-eyetracking-intro">Eye-tracking records exactly where a person looks, moment by moment, while they use an interface.</span></button>
+            sessions for the SAP OMM Business Documents screen. That repeated
+            pattern is exactly what our subteam exists for. We're
+            <strong>Loader</strong>, the ones who make sure the right document
+            loads into the right hands, first try.
+          </p>
+          <p>
+            We're <strong>Johanna Diemer</strong> and <strong>Jonas Schmidt</strong>,
+            the subteam behind the document-download case. Our part of the
+            <button type="button" class="term" aria-describedby="term-ucd">UCD<span class="term-tooltip" role="tooltip" id="term-ucd">User-Centered Design: a design process that bases every decision on evidence from real users, not assumptions.</span></button>
+            process took us from watching real
+            <button type="button" class="term" aria-describedby="term-users-intro">users<span class="term-tooltip" role="tooltip" id="term-users-intro">The people who actually use the product day to day: here, the shop-floor workers operating SAP OMM.</span></button>
+            struggle, through eye-tracking data, to a working
+            <button type="button" class="term" aria-describedby="term-prototype">prototype<span class="term-tooltip" role="tooltip" id="term-prototype">A prototype is a clickable working model of a design idea, built to test and experience it before real development starts.</span></button>
+            that fixes what we found.
+          </p>
+        </div>
+        <div class="header-video-carousel" role="group" aria-label="Team recognition clips">
+          <div class="header-video-track">
+            <video class="header-video-slide is-active" src="assets/header-video-1.mp4" autoplay muted loop playsinline></video>
+            <video class="header-video-slide" src="assets/header-video-2.mp4" autoplay muted loop playsinline></video>
+          </div>
+          <div class="header-video-dots">
+            <button type="button" class="header-video-dot is-active" data-slide="0" aria-label="Show clip 1"></button>
+            <button type="button" class="header-video-dot" data-slide="1" aria-label="Show clip 2"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="case" class="section section--tint">
+    <div class="container">
+      <div class="section-eyebrow"><span class="section-eyebrow-dot"></span>The Case</div>
+      <h2 class="section-title">Finding the Right Document</h2>
+      <p>
+        Our client, <strong>Orise Digital GmbH</strong>, builds the OMM
+        (Operational Manufacturing Manager), a screen built on
+        <button type="button" class="term" aria-describedby="term-sap">SAP<span class="term-tooltip" role="tooltip" id="term-sap">SAP is enterprise software many manufacturing companies run their operations on. OMM is one module inside it.</span></button>
+        that factory workers use on the shop floor. On the "Business Documents" screen,
+        workers need to find and download one specific PDF: the work
+        instruction for the part they're assembling.
+      </p>
+      <p>
+        The task sounds trivial: find "Work instruction Type label.pdf" in a
+        table and click it to start the download. To find out whether it
+        actually is trivial, we ran an
+        <button type="button" class="term" aria-describedby="term-eyetracking">eye-tracking<span class="term-tooltip" role="tooltip" id="term-eyetracking">Eye-tracking records exactly where a person looks, moment by moment, while they use an interface.</span></button>
+        study with 18
+        <button type="button" class="term" aria-describedby="term-participants">participants<span class="term-tooltip" role="tooltip" id="term-participants">The people who took part in our test, not real employees but people matching our persona's profile.</span></button>
+        representative of the
+        <button type="button" class="term" aria-describedby="term-targetgroup">target group<span class="term-tooltip" role="tooltip" id="term-targetgroup">The specific type of person the product is designed for: here, shop-floor workers who use SAP OMM daily.</span></button>,
+        on the real Business Documents screen, during the document-download task.
+      </p>
+    </div>
+  </section>
+
+  <section id="problems" class="section">
+    <div class="container">
+      <div class="section-eyebrow"><span class="section-eyebrow-dot"></span>The Problem</div>
+      <h2 class="section-title">What We Found</h2>
+      <p>
+        <strong>The wrong element gets the first look.</strong> The table's
+        "Dokument" column, showing the label "TYPE LABEL DRONE", reads like
+        the obvious thing to click. It doesn't do anything. The real download
+        link, the filename "Work instruction Type label.pdf", sits in the
+        "Dateiname" column, far to the right.
+      </p>
+
+      <p>
+        This is a
+        <button type="button" class="term" aria-describedby="term-affordance">false affordance<span class="term-tooltip" role="tooltip" id="term-affordance">Information scent / false affordance: when an interface element looks clickable or relevant, but isn't. It misleads users about where to interact.</span></button>.
+        We measured it with
+        <button type="button" class="term" aria-describedby="term-ttff">TTFF<span class="term-tooltip" role="tooltip" id="term-ttff">Time to First Fixation: how long it takes a user's gaze to first land on a specific area of the screen.</span></button>
+        inside two
+        <button type="button" class="term" aria-describedby="term-aoi">AOIs<span class="term-tooltip" role="tooltip" id="term-aoi">Area of Interest: a defined region of the screen used to measure where and how long users look.</span></button>
+        we defined on the screen.
+      </p>
+
+      <div class="stat-compare animate-on-scroll" data-animation="fly-in">
+        <div class="stat-row stat-row--false">
+          <span class="stat-value"><span class="stat-number" data-count-to="7681">0</span>&nbsp;ms</span>
+          <span class="stat-label">until the gaze reaches the misleading "Dokument" column, the false lead</span>
+          <span class="stat-bar"><span class="stat-bar-fill"></span></span>
+        </div>
+        <div class="stat-row stat-row--real">
+          <span class="stat-value"><span class="stat-number" data-count-to="13737">0</span>&nbsp;ms</span>
+          <span class="stat-label">until the gaze reaches the actual download link — nearly six seconds later</span>
+          <span class="stat-bar"><span class="stat-bar-fill"></span></span>
+        </div>
+      </div>
+
+      <p>
+        <strong>Users can't tell if it worked.</strong> Right after the
+        eye-tracking task, we also ran a
+        <button type="button" class="term" aria-describedby="term-posttest">post-test survey<span class="term-tooltip" role="tooltip" id="term-posttest">A questionnaire filled in right after the test tasks, capturing the participants' own judgment of the experience.</span></button>.
+        The team's full
+        <button type="button" class="term" aria-describedby="term-isonorm">ISONORM 9241/110-S survey<span class="term-tooltip" role="tooltip" id="term-isonorm">A standardized usability questionnaire (16 general criteria, rated on a 7-point scale) used across all three of the team's test scenarios.</span></button>
+        covered 16 general criteria across three scenarios. Below are only
+        the two questions specific to our own case, the document-download
+        task, and they confirm what we measured with our eyes.
+      </p>
+
+      <table class="survey-table">
+        <caption class="visually-hidden">Post-test survey results for the document-download scenario (A2 and A3), percent agree and mean rating out of 7</caption>
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">Agree</th>
+            <th scope="col">Mean</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">A2: The download was intuitive and understandable</th>
+            <td>41%</td>
+            <td>4.24</td>
+          </tr>
+          <tr class="survey-table-row--flag">
+            <th scope="row">A3: The system clearly signaled that the download succeeded</th>
+            <td>44%</td>
+            <td>4.78</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        A3 stands out: even participants who found the download link
+        without trouble often weren't sure it had actually worked, the
+        same success-feedback gap our eye-tracking data pointed to.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ EVIDENCE: gazeplot navigation (signature) ============ -->
+  <section id="artefacts" class="section section--tight-bottom">
+    <div class="container">
+      <div class="section-eyebrow"><span class="section-eyebrow-dot"></span>The Evidence</div>
+      <h2 class="section-title">Follow Our Gaze</h2>
+      <p>
+        Our research, laid out the way we study our users: as a
+        <button type="button" class="term" aria-describedby="term-scanpath">scan path<span class="term-tooltip" role="tooltip" id="term-scanpath">The route the eyes travel across a screen: a sequence of stops (fixations) and jumps (saccades) between them.</span></button>.
+        Each
+        <button type="button" class="term" aria-describedby="term-fixation">fixation point<span class="term-tooltip" role="tooltip" id="term-fixation">A fixation is a brief moment where the eyes rest on one spot, where visual attention actually lands.</span></button>
+        is one piece of evidence. Click it to take a closer look.
+      </p>
+
+      <div class="gazeplot-canvas" role="tablist" aria-label="Research artefacts">
+        <svg class="gazeplot-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline points="6,72 52,22 68,62 86,30 92,82" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></polyline>
+        </svg>
+
+        <button type="button" class="fixation fixation--1" role="tab" id="fix-persona" aria-controls="panel-persona" aria-selected="false" title="Persona: a fictional but data-based profile of a typical user, with realistic goals and frustrations.">
+          <span class="fixation-circle">1</span>
+          <span class="fixation-label">Persona</span>
+        </button>
+        <button type="button" class="fixation fixation--2" role="tab" id="fix-ujm" aria-controls="panel-ujm" aria-selected="false" title="User Journey Map: charts a user's steps, thoughts and emotions through a task.">
+          <span class="fixation-circle">2</span>
+          <span class="fixation-label">User Journey Map</span>
+        </button>
+        <button type="button" class="fixation fixation--3" role="tab" id="fix-heatmap" aria-controls="panel-heatmap" aria-selected="true" title="Heatmap: color-codes where users looked most across all participants.">
+          <span class="fixation-circle">3</span>
+          <span class="fixation-label">Heatmap</span>
+        </button>
+        <button type="button" class="fixation fixation--4" role="tab" id="fix-gazeplot" aria-controls="panel-gazeplot" aria-selected="false" title="Gazeplot: replays one participant's eye movements as numbered fixations connected by lines.">
+          <span class="fixation-circle">4</span>
+          <span class="fixation-label">Gazeplot</span>
+        </button>
+        <button type="button" class="fixation fixation--5" role="tab" id="fix-aoi" aria-controls="panel-aoi" aria-selected="false" title="AOI (Area of Interest): a defined screen region used to measure exactly where and how long users look.">
+          <span class="fixation-circle">5</span>
+          <span class="fixation-label">AOI Metrics</span>
+        </button>
+      </div>
+
+      <div class="gazeplot-viewer">
+        <div class="gazeplot-panel" role="tabpanel" id="panel-persona" aria-labelledby="fix-persona">
+          <img src="assets/Persona_Johanna Diemer_UCDD.png" alt="Persona profile of a shop-floor operator: goals, frustrations and daily context around SAP OMM">
+          <h3>Persona</h3>
+          <p class="gazeplot-caption">
+            The interview patterns became a shop-floor
+            <button type="button" class="term" aria-describedby="term-persona">persona<span class="term-tooltip" role="tooltip" id="term-persona">A persona is a fictional but data-based profile of a typical user, with realistic goals, frustrations and daily context.</span></button>
+            whose goals and frustrations guided every design decision that followed.
+          </p>
+        </div>
+        <div class="gazeplot-panel" role="tabpanel" id="panel-ujm" aria-labelledby="fix-ujm">
+          <img src="assets/Fertiges UJM.jpeg" alt="User Journey Map illustrating the persona's frustration during the document download task">
+          <h3>User Journey Map</h3>
+          <p class="gazeplot-caption">
+            A
+            <button type="button" class="term" aria-describedby="term-ujm">User Journey Map<span class="term-tooltip" role="tooltip" id="term-ujm">Charts a user's steps, thoughts and emotions through a task, showing exactly where the experience breaks down.</span></button>
+            of our persona: it visualizes their confusion and hesitation at the
+            exact moment the false affordance derails the task.
+          </p>
+        </div>
+        <div class="gazeplot-panel is-active" role="tabpanel" id="panel-heatmap" aria-labelledby="fix-heatmap">
+          <img src="assets/Heatmap.jpg.jpeg" alt="Aggregated heatmap of the Business Documents screen, showing fixation hotspots on the Dokument and Dateiname columns">
+          <h3>Heatmap</h3>
+          <p class="gazeplot-caption">
+            A
+            <button type="button" class="term" aria-describedby="term-heatmap">heatmap<span class="term-tooltip" role="tooltip" id="term-heatmap">Color-codes where users looked most: red zones drew the most and longest attention.</span></button>
+            of all 18 participants aggregated. The strongest, reddest cluster
+            sits on the misleading "Dokument" column, not on the actual
+            download link.
+          </p>
+        </div>
+        <div class="gazeplot-panel" role="tabpanel" id="panel-gazeplot" aria-labelledby="fix-gazeplot">
+          <video src="assets/Gazemap_JonasSchmidt_JohannaDiemer.mp4" controls></video>
+          <h3>Gazeplot Video</h3>
+          <p class="gazeplot-caption">
+            A
+            <button type="button" class="term" aria-describedby="term-gazeplot">gazeplot<span class="term-tooltip" role="tooltip" id="term-gazeplot">Replays recorded eye movements as numbered circles (fixations) connected by lines (saccades), like this section's navigation above.</span></button>
+            of one participant's full scan path: left to the false lead first,
+            then a long search across the table before reaching the real
+            download link.
+          </p>
+        </div>
+        <div class="gazeplot-panel" role="tabpanel" id="panel-aoi" aria-labelledby="fix-aoi">
+          <img src="assets/AOI.png" alt="Screenshot showing the two defined Areas of Interest with fixation-based metrics for Option 1 and the Correct Option">
+          <h3>AOI Metrics</h3>
+          <p class="gazeplot-caption">
+            Two
+            <button type="button" class="term" aria-describedby="term-aoi-panel">AOIs<span class="term-tooltip" role="tooltip" id="term-aoi-panel">Area of Interest: a defined region of the screen used to measure where and how long users look.</span></button>
+            on the screen: Option 1 (false lead) reached at 7,681 ms vs.
+            Correct Option (download link) at 13,737 ms
+            <button type="button" class="term" aria-describedby="term-ttff-panel">TTFF<span class="term-tooltip" role="tooltip" id="term-ttff-panel">Time to First Fixation: how long it takes a user's gaze to first land on a specific area of the screen.</span></button>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="solution" class="section">
+    <div class="container">
+      <div class="section-eyebrow"><span class="section-eyebrow-dot"></span>The Fix</div>
+      <h2 class="section-title">Our Solution: Two Prototypes</h2>
+      <p>
+        Both prototypes fix the two problems we measured, the misplaced
+        download action and the missing success feedback, but take the
+        solution to two different depths. Click inside either frame to try it.
+      </p>
+
+      <div class="prototype-frame-wrap is-open">
+        <h3>
+          <button type="button" class="accordion-trigger" aria-expanded="true" aria-controls="body-prototype-1">
+            <span class="accordion-caret" aria-hidden="true">▾</span>
+            1. The Direct Fix
+          </button>
+        </h3>
+        <div class="accordion-body" id="body-prototype-1">
+          <p>
+            The download button moves to the column where users' eyes land
+            first, and a clear success message confirms the download worked.
+          </p>
+          <div class="frame-chrome">
+            <span class="frame-chrome-dot"></span><span class="frame-chrome-dot"></span><span class="frame-chrome-dot"></span>
+            <span class="frame-chrome-title">index-demo.html</span>
+            <button type="button" class="frame-reset" data-reset-target="prototype-1">↻ Restart demo</button>
+          </div>
+          <iframe data-src="assets/index-demo.html" title="Direct fix prototype: redesigned Business Documents table" id="prototype-1"></iframe>
+        </div>
+      </div>
+
+      <div class="prototype-frame-wrap">
+        <h3>
+          <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="body-prototype-2">
+            <span class="accordion-caret" aria-hidden="true">▾</span>
+            2. Find It. Smash It. Hear It. — The Gamified AR Concept
+          </button>
+        </h3>
+        <div class="accordion-body" id="body-prototype-2" hidden>
+          <p>
+            We took the fix further: a
+            <button type="button" class="term" aria-describedby="term-gamified">gamified<span class="term-tooltip" role="tooltip" id="term-gamified">Gamification: applying game-like elements (challenges, feedback, rewards) to a non-game task to make it clearer and more engaging.</span></button>
+            <button type="button" class="term" aria-describedby="term-ar">AR<span class="term-tooltip" role="tooltip" id="term-ar">Augmented Reality: digital content layered over the real world, seen through a camera view or headset.</span></button>
+            experience where finding the right document becomes a physical,
+            satisfying action, with sound feedback that leaves zero doubt the
+            task succeeded.
+          </p>
+          <div class="frame-chrome">
+            <span class="frame-chrome-dot"></span><span class="frame-chrome-dot"></span><span class="frame-chrome-dot"></span>
+            <span class="frame-chrome-title">ar-demo.html</span>
+            <button type="button" class="frame-reset" data-reset-target="prototype-2">↻ Restart demo</button>
+          </div>
+          <iframe data-src="assets/ar-demo.html" title="Gamified AR concept prototype: Find it. Smash it. Hear it." id="prototype-2"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="usps" class="section section--tint">
+    <div class="container">
+      <div class="section-eyebrow"><span class="section-eyebrow-dot"></span>Why It Matters</div>
+      <h2 class="section-title">Why Our Solution Works</h2>
+      <div class="usp-grid">
+        <div class="card animate-on-scroll" data-animation="fly-in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="3" x2="12" y2="6"></line></svg>
+          <h3>Evidence-driven placement</h3>
+          <p>
+            The download action sits exactly where our AOI data shows eyes
+            land first — closing the 6-second gap our eye-tracking measured.
+          </p>
+        </div>
+        <div class="card animate-on-scroll" data-animation="fly-in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          <h3>No more guessing</h3>
+          <p>
+            A clear success signal replaces silence, directly answering the
+            56% of users who didn't feel the system confirmed their
+            download worked.
+          </p>
+        </div>
+        <div class="card animate-on-scroll" data-animation="fly-in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><path d="M12 7v6l-3 8M12 13l3 8M9 11l-4 2M15 11l4 2"></path></svg>
+          <h3>Engagement, not just usability</h3>
+          <p>
+            <button type="button" class="term" aria-describedby="term-usability">Usability<span class="term-tooltip" role="tooltip" id="term-usability">How easily, quickly and reliably people can complete their task with a product.</span></button>
+            means workers <em>can</em> do the task. The
+            <button type="button" class="term" aria-describedby="term-ar-usps">AR<span class="term-tooltip" role="tooltip" id="term-ar-usps">Augmented Reality: digital content layered over the real world, seen through a camera view or headset.</span></button>
+            concept goes further and makes finding the right document
+            something they actually enjoy doing.
+          </p>
+        </div>
+        <div class="card animate-on-scroll" data-animation="fly-in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 14.5 9 22 9 16 13.5 18 21 12 16.5 6 21 8 13.5 2 9 9.5 9 12 2Z"></path></svg>
+          <h3>From lab data to brand moment</h3>
+          <p>
+            Most usability fixes end at "users can now do the task." Ours
+            turns a measured eye-tracking failure into a physical
+            smash-to-confirm interaction, a fix shop-floor workers will
+            remember and Orise can put in a demo.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="statement" class="section">
+    <div class="container">
+      <div class="section-eyebrow"><span class="section-eyebrow-dot"></span>Our Takeaway</div>
+      <div class="statement-block">
+        <img src="../../Assets/IMG_5980.JPG" alt="Johanna Diemer and Jonas Schmidt, the Loader subteam" class="statement-photo">
+        <div>
+          <h2 class="section-title">One Fixation Point at a Time</h2>
+          <p>
+            Eighteen people showed us exactly where an interface loses its
+            users' trust — and exactly how to win it back. "Loader"
+            is our proof that evidence-based design and a little bit of fun
+            aren't mutually exclusive.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-container container">
+
+      <!-- SPALTE 1: Logo -->
+      <div class="footer-col footer-col-logo">
+        <img src="../../Assets/FrontLINER_Logo_white.svg" alt="Frontliner Logo" class="footer-logo-img">
+      </div>
+
+      <!-- SPALTE 2: Pages -->
+      <div class="footer-col footer-col-links">
+        <h4 class="footer-heading">Pages</h4>
+        <ul class="footer-links">
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../TeamIntro/teamIntro.html">The Crew</a></li>
+        </ul>
+      </div>
+
+      <!-- SPALTE 3: The Line (Subteam-Seiten) -->
+      <div class="footer-col footer-col-line">
+        <h4 class="footer-heading">The Line</h4>
+        <ul class="footer-links">
+          <li><a href="../Subteam_Walser_Diken_Zepf/navigate.html">Navigators</a></li>
+          <li><a href="download-station.html" aria-current="page">Loaders</a></li>
+          <li><a href="../Subteam_Nufer_Miller/controllers.html">Controllers</a></li>
+          <li><a href="../Subteam_Tress_Doering/scanners.html">Scanners</a></li>
+        </ul>
+      </div>
+
+      <!-- SPALTE 4: Kontakt -->
+      <div class="footer-col footer-col-contact">
+        <h4 class="footer-heading">Contact</h4>
+        <a href="https://www.instagram.com/__frontliner" class="footer-social" aria-label="Instagram" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+            <circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom-container container">
+      <div class="footer-bottom">
+        <p class="footer-copyright">&copy; 2026 Frontliner</p>
+        <a href="../../impressum.html" class="footer-legal">Impressum</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Artifact full view">
+    <button type="button" class="lightbox-close" aria-label="Close full view">×</button>
+    <img src="" alt="">
+  </div>
+
+  <!-- ============ SCROLL-TO-TOP (siehe base.css/base.js) ============ -->
+  <button type="button" class="scroll-top-btn" id="scroll-top-btn" aria-label="Scroll to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M12 19V5"></path>
+      <path d="M5 12l7-7 7 7"></path>
+    </svg>
+  </button>
+
+  <script src="../../base.js"></script>
+  <script src="script-Subgroup_Schmidt_Diemer.js"></script>
+</body>
+</html>

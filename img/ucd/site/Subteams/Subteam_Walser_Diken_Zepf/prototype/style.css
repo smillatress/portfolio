@@ -1,0 +1,642 @@
+/* ==========================================================================
+   SAP Manufacturing Manager – UX-Prototyp
+   style.css – SAP-aehnliches (Fiori-inspiriertes) Design
+
+   Erstellt mit KI-Unterstuetzung durch Claude (Claude Code).
+   Verwendet KEINE echten SAP-Logos, nur ein SAP-aehnliches Design.
+
+   Farbsystem (dezent, an SAP Fiori angelehnt):
+     --c-header   Dunkelblau   Header / Navigation
+     --c-bg       Hellgrau     Hintergrund Arbeitsflaeche
+     --c-card     Weiss        Karten / Kacheln
+     --c-blue     Blau         Aktive Buttons / Akzente
+     --c-green    Gruen        Erfolgreiche Erkennung / Status
+     --c-orange   Orange/Gelb  Hinweise
+   ========================================================================== */
+
+:root {
+  --c-header:   #1d2d3e;   /* Dunkelblau: Kopfzeile (wie Vorlage) */
+  --c-bg:       #eaecee;   /* Hellgrau: Arbeitsflaeche */
+  --c-card:     #ffffff;   /* Weiss: Karten */
+  --c-blue:     #0a6ed1;   /* SAP-Blau: aktive Buttons */
+  --c-blue-dk:  #0854a0;   /* Blau gedrueckt */
+  --c-blue-bg:  #eaf2fb;   /* Blau heller Hintergrund */
+  --c-green:    #107e3e;   /* Gruen: Erfolg / Status */
+  --c-green-bg: #ebf5eb;   /* Gruen heller Hintergrund */
+  --c-orange:   #e9730c;   /* Orange: Hinweis */
+  --c-orange-bg:#fdf3e8;   /* Orange heller Hintergrund */
+  --c-red:      #bb0000;   /* Rot: Fehler */
+  --c-red-bg:   #ffeaea;   /* Rot heller Hintergrund */
+  --c-text:     #1a2733;   /* Haupttext */
+  --c-text-2:   #5b738b;   /* Sekundaertext */
+  --c-border:   #d9dde1;   /* Linien / Rahmen */
+
+  --radius: 8px;
+  --shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+  --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.14);
+  --font: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font);
+  color: var(--c-text);
+  background: var(--c-bg);
+  font-size: 14px;
+}
+
+/* Lucide-Icons einheitlich dimensionieren */
+[data-lucide] { width: 18px; height: 18px; stroke-width: 1.8; vertical-align: middle; }
+
+/* ==========================================================================
+   OBERE NAVIGATIONSLEISTE (Original-Header 1:1 als Code nachgebaut)
+   Ersetzt das frueher eingebundene Bild assets/header.png.
+   ========================================================================== */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 44px; padding: 0 16px;
+  background: #374c5f;                 /* Header-Hintergrund (aus Vorlage) */
+  color: #ffffff;
+}
+
+/* ---- Linke Seite ---- */
+.topbar__left  { display: flex; align-items: center; gap: 14px; }
+
+/* Zurueck-Pfeil (‹) als Knopf */
+.topbar__back {
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; cursor: pointer;
+  color: #d6dde3; padding: 4px; margin-left: -4px;
+}
+.topbar__back:hover { color: #ffffff; }
+.topbar__back [data-lucide] { width: 20px; height: 20px; stroke-width: 2.2; }
+
+/* SAP-Logo – blauer Verlauf wie im Original (diagonaler Glanz von links oben) */
+
+
+/* SAP-Logo als SVG-Asset eingebunden */
+.topbar__logo-img {
+  height: 24px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Titel + Dropdown-Pfeil */
+.topbar__title { font-weight: 700; font-size: 15px; color: #ffffff; }
+.topbar__caret { width: 16px; height: 16px; color: #cfd6dc; margin-left: -8px; }
+
+/* APP / 100 – sekundaerer Text */
+.topbar__app { font-size: 13px; color: #aeb9c4; padding-left: 4px; }
+
+/* ---- Rechte Seite ---- */
+.topbar__right { display: flex; align-items: center; gap: 18px; }
+.topbar__icon  { width: 18px; height: 18px; color: #cfd6dc; cursor: pointer; stroke-width: 2; }
+.topbar__icon:hover { color: #ffffff; }
+
+/* Benutzer-Avatar (blauer Kreis mit Initiale) */
+.topbar__avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #2e7cc4; color: #ffffff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+
+/* ==========================================================================
+   ARBEITSFLAECHE & SCREEN-VERWALTUNG
+   ========================================================================== */
+.workspace { min-height: calc(100vh - 48px); padding: 18px; }
+
+.screen { display: none; }
+.screen.is-active { display: block; animation: fade 0.25s ease; }
+.screen--center.is-active {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 28px;
+}
+@keyframes fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   KARTEN (zentrierte Screens)
+   ========================================================================== */
+.card {
+  background: var(--c-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32px;
+  width: 100%;
+}
+.card--narrow { max-width: 460px; }
+.card--center { text-align: center; }
+
+.card__title    { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.card__subtitle { font-size: 15px; color: var(--c-blue); font-weight: 600; margin-bottom: 20px; }
+.card__text     { color: var(--c-text-2); line-height: 1.5; margin: 16px 0; }
+.card__question { font-weight: 600; margin: 20px 0 4px; }
+
+/* ==========================================================================
+   BUTTONS
+   ========================================================================== */
+.btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+.btn-group[hidden] { display: none; }
+.btn-group--row { flex-direction: row; flex-wrap: wrap; }
+
+.btn {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn--sm    { padding: 6px 16px; }
+.btn--block { width: 100%; }
+.btn--primary { background: var(--c-blue); color: #fff; }
+.btn--primary:hover { background: var(--c-blue-dk); }
+.btn--ghost { background: #fff; color: var(--c-blue); border-color: var(--c-blue); }
+.btn--ghost:hover { background: var(--c-blue-bg); }
+.btn--link { background: transparent; color: var(--c-text-2); border-color: transparent; }
+.btn--link:hover { color: var(--c-text); text-decoration: underline; }
+
+/* Gruener Button: QR-Code erneut scannen (zurueck zum Start) */
+.btn--rescan {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--c-green); color: #fff; border-color: var(--c-green);
+  box-shadow: var(--shadow);
+}
+.btn--rescan:hover { background: #0c6b34; border-color: #0c6b34; }
+.btn--rescan [data-lucide] { width: 17px; height: 17px; }
+
+/* ==========================================================================
+   INFOBOXEN (Hinweis / Erfolg)
+   ========================================================================== */
+.infobox {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; border-radius: 6px;
+  font-size: 14px; line-height: 1.45; text-align: left; margin-top: 20px;
+}
+.infobox[hidden] { display: none; }
+.infobox__icon {
+  flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #fff;
+}
+.infobox--hint { background: var(--c-orange-bg); color: #8a4b08; }
+.infobox--hint .infobox__icon { background: var(--c-orange); }
+.infobox--success { background: var(--c-green-bg); color: #0c5c2e; }
+.infobox--success .infobox__icon { background: var(--c-green); }
+.infobox--error { background: var(--c-red-bg); color: #a3120a; }
+.infobox--error .infobox__icon { background: var(--c-red); }
+
+/* ==========================================================================
+   ECHTER QR-CODE & SCAN-ANIMATION
+   ========================================================================== */
+.qr-wrap { display: flex; justify-content: center; margin: 18px 0 8px; }
+/* QRCode.js rendert ein <img>/<canvas> in diese Box */
+.qr-box {
+  display: inline-block;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  line-height: 0;
+}
+.qr-box img, .qr-box canvas { display: block; width: 132px; height: 132px; }
+.qr-box--pulse { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { transform: scale(1);    box-shadow: 0 0 0 rgba(10,110,209,0); }
+  50%      { transform: scale(1.04); box-shadow: 0 0 14px rgba(10,110,209,0.25); }
+}
+
+.scanner { position: relative; width: 152px; margin: 22px auto; }
+.scanner__line {
+  position: absolute; left: -6px; right: -6px; height: 3px;
+  background: var(--c-green); box-shadow: 0 0 8px var(--c-green);
+  border-radius: 2px; animation: scanmove 1.6s ease-in-out infinite;
+}
+@keyframes scanmove { 0%,100% { top: 8px; } 50% { top: 142px; } }
+
+.progress {
+  width: 220px; height: 6px; background: var(--c-border);
+  border-radius: 3px; margin: 24px auto 0; overflow: hidden;
+}
+.progress__bar { width: 40%; height: 100%; background: var(--c-blue); border-radius: 3px; animation: load 1.9s ease-in-out infinite; }
+@keyframes load { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+
+/* ==========================================================================
+   STATUS & AUFTRAGS-INFO-KARTE (Screen 3)
+   ========================================================================== */
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+.status--success { color: var(--c-green); }
+.status__check {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--c-green); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.order-card {
+  background: var(--c-blue-bg); border: 1px solid #c5dcf2; border-left: 5px solid var(--c-blue);
+  border-radius: 6px; padding: 16px; margin: 18px 0; text-align: left;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.order-card__label  { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--c-text-2); }
+.order-card__number { font-size: 28px; font-weight: 700; color: var(--c-blue); }
+.order-card__meta   { font-size: 13px; color: var(--c-text-2); }
+
+/* ==========================================================================
+   FORMULARFELD (Screen 4)
+   ========================================================================== */
+.field { display: block; text-align: left; margin-top: 8px; }
+.field__label { display: block; font-size: 13px; font-weight: 600; color: var(--c-text-2); margin-bottom: 6px; }
+.field__input {
+  width: 100%; padding: 11px 12px; font-size: 15px; font-family: inherit;
+  border: 1px solid var(--c-border); border-radius: 6px; outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field__input:focus { border-color: var(--c-blue); box-shadow: 0 0 0 2px rgba(10,110,209,0.2); }
+.field__input.is-invalid { border-color: var(--c-red); box-shadow: 0 0 0 2px rgba(187,0,0,0.18); }
+
+/* ==========================================================================
+   DASHBOARD (Screen 5) – Grundgeruest
+   ========================================================================== */
+.db {
+  display: grid;
+  grid-template-columns: 330px 44px minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ---------- Linke Spalte ---------- */
+/* Feste Grid-Spalten-Zuordnung: verhindert, dass beim Ausblenden der
+   Seitenleiste das Auto-Placement die anderen Spalten verschiebt. */
+.db-side   { grid-column: 1; }
+.db-toggle { grid-column: 2; }
+.db-main   { grid-column: 3; }
+
+.db-side {
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+/* Filter */
+.filter__grid { display: flex; flex-direction: column; gap: 10px; }
+.filter__field { display: flex; flex-direction: column; gap: 3px; }
+.filter__lbl { font-size: 12px; color: var(--c-text-2); }
+.filter__input {
+  display: flex; align-items: center; justify-content: space-between;
+  border: 1px solid var(--c-border); border-radius: 5px;
+  padding: 6px 8px; font-size: 13px; background: #fff; min-height: 30px;
+}
+.filter__input [data-lucide] { width: 14px; height: 14px; color: var(--c-text-2); }
+.filter__icons { display: flex; gap: 6px; }
+.filter__ph { color: var(--c-text-2); }
+.filter__actions { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.filter__link { color: var(--c-blue); font-size: 13px; cursor: pointer; }
+.filter__link:hover { text-decoration: underline; }
+
+.db-side__divider {
+  display: flex; justify-content: center; gap: 14px;
+  color: var(--c-blue); margin: 12px 0;
+  border-top: 1px solid var(--c-border); padding-top: 10px;
+}
+.db-side__divider [data-lucide] { width: 15px; height: 15px; cursor: pointer; }
+
+/* Vorgänge */
+.ops__head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 700; font-size: 15px; margin-bottom: 10px;
+}
+.ops__head [data-lucide] { width: 16px; height: 16px; color: var(--c-text-2); cursor: pointer; }
+.ops__table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ops__table th {
+  text-align: left; color: var(--c-text-2); font-weight: 600;
+  padding: 6px 4px; border-bottom: 1px solid var(--c-border);
+}
+.ops__row td { padding: 8px 4px; border-bottom: 1px solid var(--c-border); }
+.ops__row { cursor: pointer; }
+.ops__row:hover td { background: var(--c-blue-bg); }
+.ops__row [data-lucide] { width: 14px; height: 14px; color: var(--c-text-2); }
+
+.ops__detail { margin: 14px 0; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+.ops__detail div { display: flex; gap: 6px; }
+.ops__detail dt { color: var(--c-text-2); min-width: 92px; }
+.ops__detail dd { font-weight: 600; }
+
+.db-side__collapse {
+  display: flex; align-items: center; gap: 6px;
+  background: none; border: none; color: var(--c-text-2);
+  font-family: inherit; font-size: 12.5px; cursor: pointer;
+  padding: 8px 0 2px; border-top: 1px solid var(--c-border); width: 100%;
+}
+.db-side__collapse [data-lucide] { width: 14px; height: 14px; }
+.db-side__collapse:hover { color: var(--c-blue); }
+
+/* Trenn-/Einklapp-Button: klarer gestaltet, vertikal mittig zur Seitenleiste,
+   mit sichtbarem Label, damit die Einklapp-Funktion eindeutig erkennbar ist. */
+.db-toggle {
+  position: sticky; top: 50%;
+  display: flex; align-items: center; justify-content: center;
+  justify-self: center; margin-top: 120px;
+  background: var(--c-blue); color: #fff;
+  border: none; border-radius: 50%;
+  width: 36px; height: 36px; padding: 0; cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  font-family: inherit;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.db-toggle:hover { background: var(--c-blue-dk); transform: scale(1.08); }
+.db-toggle__icon {
+  display: flex; align-items: center; justify-content: center;
+}
+.db-toggle__icon [data-lucide] {
+  width: 20px; height: 20px; color: #fff; stroke-width: 2.4;
+  transition: transform 0.3s ease;
+}
+
+/* Eingeklappter Zustand:
+   - NUR die linke Seitenleiste (Filter + Vorgaenge) wird ausgeblendet.
+   - Die schmale Toggle-Spalte (24px) bleibt erhalten, damit der Pfeil zum
+     Wieder-Ausklappen sichtbar bleibt.
+   - Die rechte Spalte (Auftrag + Kacheln) nimmt den restlichen Platz ein
+     und bleibt unveraendert. */
+.db.is-collapsed {
+  grid-template-columns: 0px 44px minmax(0, 1fr);
+}
+/* Seitenleiste ausblenden, OHNE sie aus dem Grid zu nehmen
+   (display:none wuerde das Auto-Placement der anderen Spalten verschieben). */
+.db.is-collapsed .db-side {
+  visibility: hidden;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+.db.is-collapsed .db-toggle__icon [data-lucide] { transform: rotate(180deg); }
+
+/* ---------- Rechte Spalte ---------- */
+.db-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* Container fuer den gruenen Rescan-Button (linksbuendig, unten, immer sichtbar).
+   sticky haelt den Button am unteren Viewport-Rand, ohne die obere Section zu
+   ueberlappen, da er als eigener Flow-Block am Ende der Spalte liegt. */
+.db-rescan {
+  display: flex; justify-content: flex-start;
+  margin-top: 8px;
+  position: sticky; bottom: 16px; z-index: 5;
+}
+.db-back { margin-bottom: -4px; }
+.db-back .btn { display: inline-flex; align-items: center; gap: 6px; }
+.db-back [data-lucide] { width: 15px; height: 15px; }
+
+/* Auftrags-Kopfbereich */
+.order-head {
+  background: var(--c-card); border: 1px solid var(--c-border);
+  border-radius: var(--radius); padding: 18px 22px;
+}
+.order-head__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.order-head__title { display: flex; gap: 14px; align-items: flex-start; }
+.order-head__avatar {
+  flex: 0 0 46px; width: 46px; height: 46px; border-radius: 8px;
+  background: var(--c-blue); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.order-head__avatar [data-lucide] { width: 24px; height: 24px; }
+.order-head__h { font-size: 24px; font-weight: 700; }
+.order-head__sub { font-size: 12.5px; color: var(--c-text-2); margin-top: 2px; }
+/* Material-Zeile unter der Auftragsnummer: etwas groesser und fett hervorgehoben. */
+.order-head__sub--material { font-size: 14px; font-weight: 700; color: var(--c-text); }
+
+.order-head__tabs { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.order-head__tabs a {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--c-blue); font-size: 13px; cursor: pointer; white-space: nowrap;
+}
+.order-head__tabs a:hover { text-decoration: underline; }
+.order-head__tabs [data-lucide] { width: 15px; height: 15px; }
+.order-head__more { color: var(--c-text-2) !important; }
+
+.order-head__body { margin: 14px 0; padding-top: 12px; border-top: 1px solid var(--c-border); }
+.order-head__vorgang { font-size: 13px; color: var(--c-text); margin-bottom: 8px; }
+.order-head__props { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 12.5px; color: var(--c-text-2); }
+.order-head__props strong { color: var(--c-text); font-weight: 600; }
+
+.order-head__metrics {
+  display: flex; align-items: center; gap: 36px;
+  padding-top: 14px; border-top: 1px solid var(--c-border); position: relative;
+}
+.metric { display: flex; flex-direction: column; gap: 3px; }
+.metric--right { margin-left: 0; }
+.metric__lbl { font-size: 12px; color: var(--c-text-2); }
+.metric__val { font-size: 17px; font-weight: 700; }
+.metric__val--blue { color: var(--c-blue); font-size: 14px; }
+.status-badge {
+  margin-left: auto; align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--c-green-bg); color: var(--c-green);
+  font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 16px;
+  border: 1px solid #bfe0c8;
+}
+.status-badge [data-lucide] { width: 15px; height: 15px; }
+
+/* ==========================================================================
+   KACHELN MIT HOVER-DETAIL-EFFEKT
+   ========================================================================== */
+.tiles { display: flex; gap: 12px; align-items: stretch; }
+
+.tile {
+  flex: 1 1 0; min-width: 0; min-height: 96px;
+  background: var(--c-card); border: 1px solid var(--c-border);
+  border-radius: 10px; overflow: hidden; cursor: pointer;
+  display: flex; position: relative;
+  transition: flex-grow 0.35s ease, min-height 0.35s ease, opacity 0.3s ease, box-shadow 0.25s, border-color 0.25s;
+}
+
+/* Linker Block der Kachel (immer sichtbar) */
+.tile__main {
+  flex: 1 1 auto; min-width: 0;
+  padding: 14px 16px; min-height: 96px;
+  display: flex; flex-direction: column; gap: 7px;
+  position: relative;
+}
+.tile__icon { color: var(--c-blue); }
+.tile__icon [data-lucide] { width: 26px; height: 26px; stroke-width: 1.6; }
+.tile__name { font-weight: 700; font-size: 15px; line-height: 1.25; overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+.tile__desc { font-size: 12.5px; color: var(--c-text-2); line-height: 1.35; }
+.tile__arrow { margin-top: auto; color: var(--c-blue); width: 18px; height: 18px; }
+
+/* Detail-Panel: ABSOLUT positioniert -> traegt im Ruhezustand KEINE Hoehe bei
+   (verhindert, dass der Null-Breiten-Textumbruch die Kachel aufblaeht). */
+.tile__detail {
+  position: absolute; top: 0; bottom: 0; left: 230px; right: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--c-card); border-left: 1px solid var(--c-border);
+  padding: 16px 18px 28px; overflow: auto;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.tile__detail-head { display: flex; align-items: center; justify-content: space-between; }
+.tile__detail-title { font-weight: 700; font-size: 15px; white-space: nowrap; }
+.tile__detail-close { color: var(--c-text-2); width: 16px; height: 16px; cursor: pointer; }
+.tile__detail-sub { font-size: 12.5px; color: var(--c-text-2); }
+.tile__list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 2px 0; }
+.tile__list li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.35; }
+.tile__list [data-lucide] { flex: 0 0 16px; width: 16px; height: 16px; color: var(--c-green); margin-top: 1px; }
+.tile__detail .btn { margin-top: 22px; flex: 0 0 auto; }
+
+/* ---- HOVER: aktive Kachel waechst, Detail wird eingeblendet ---- */
+.tile:hover {
+  flex-grow: 4; min-height: 288px;
+  border-color: var(--c-blue);
+  box-shadow: var(--shadow-lg);
+}
+.tile:hover .tile__main { flex: 0 0 230px; }
+.tile:hover .tile__detail { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* ---- andere Kacheln abdunkeln, sobald eine gehovt wird ---- */
+.tiles:hover .tile:not(:hover) { opacity: 0.45; flex-grow: 0.7; }
+
+/* ==========================================================================
+   BUSINESS DOCUMENTS (Screen 6) – nachgebaut nach Original_SAP_BD.png
+   ========================================================================== */
+.bd {
+  max-width: 1860px; margin: 0 auto;
+  display: flex; flex-direction: column;
+  min-height: calc(100vh - 84px);
+}
+
+/* ---- Auftrags-Kopfbereich ---- */
+.bd-head { background: #fff; padding: 4px 6px 16px; }
+.bd-head__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.bd-head__info { display: flex; flex-direction: column; gap: 3px; }
+.bd-head__line { font-size: 15px; color: var(--c-text); }
+.bd-head__line strong { font-weight: 700; }
+.bd-head__line--sub { padding-left: 86px; }
+
+.bd-head__tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding-top: 2px; }
+.bd-head__tab {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--c-blue); font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.bd-head__tab:hover { text-decoration: underline; }
+.bd-head__tab [data-lucide] { width: 17px; height: 17px; }
+
+.bd-head__nav {
+  display: flex; align-items: center; gap: 18px;
+  margin: 16px 0 14px;
+}
+.bd-navbtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #a7c6e6; color: #fff; border: none; border-radius: 4px;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  padding: 8px 22px; cursor: pointer; min-width: 210px; justify-content: center;
+}
+.bd-navbtn:hover { background: #97bbe0; }
+.bd-navbtn [data-lucide] { width: 16px; height: 16px; }
+.bd-navbtn--right { margin-left: auto; }
+.bd-head__vorgang { font-size: 14px; color: var(--c-text); }
+.bd-head__editor { font-size: 14px; color: var(--c-text); margin-left: auto; margin-right: auto; }
+
+.bd-head__props { display: flex; flex-direction: column; gap: 6px; padding-left: 8px; }
+.bd-head__props div { display: flex; gap: 10px; font-size: 14px; }
+.bd-head__plbl { color: var(--c-text-2); min-width: 110px; text-align: right; }
+
+/* ---- Trenner mit Steuerelementen ---- */
+.bd-divider {
+  position: relative; height: 1px; background: var(--c-border);
+  display: flex; justify-content: center; align-items: center; gap: 0;
+  margin: 0 0 18px;
+}
+.bd-divider__ctrl {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 26px; background: #fff;
+  border: 1px solid #b3d0ec; color: var(--c-blue); cursor: pointer;
+}
+.bd-divider__ctrl:first-child { border-right: none; border-radius: 4px 0 0 4px; }
+.bd-divider__ctrl--pin { border-radius: 0 4px 4px 0; }
+.bd-divider__ctrl [data-lucide] { width: 15px; height: 15px; }
+
+/* ---- Dokumenten-Panel ---- */
+.bd-panel { background: #fff; flex: 1 1 auto; }
+.bd-toolbar { display: flex; align-items: center; gap: 26px; padding: 4px 8px 18px; }
+.bd-search { position: relative; width: 380px; }
+.bd-search__input {
+  width: 100%; padding: 8px 34px 8px 12px; font-family: inherit; font-size: 14px;
+  border: 1px solid var(--c-border); border-radius: 4px; outline: none; font-style: italic;
+}
+.bd-search__input:focus { border-color: var(--c-blue); }
+.bd-search [data-lucide] { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--c-blue); }
+
+.bd-toggle-wrap { display: flex; align-items: center; gap: 12px; }
+.bd-toggle-lbl { font-size: 14px; color: var(--c-text); }
+.bd-switch {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #e3e7ea; border-radius: 14px; padding: 3px 12px 3px 4px; min-width: 60px;
+}
+.bd-switch__knob { width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+.bd-switch__txt { font-size: 12px; font-weight: 700; color: var(--c-text-2); }
+.bd-start { margin-left: auto; padding: 8px 24px; }
+
+.bd-tabletop {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; border-bottom: 1px solid var(--c-border);
+}
+.bd-variant { display: inline-flex; align-items: center; gap: 6px; color: var(--c-blue); font-size: 17px; font-weight: 600; cursor: pointer; }
+.bd-variant [data-lucide] { width: 17px; height: 17px; }
+.bd-tabletop__gear { width: 18px; height: 18px; color: var(--c-blue); cursor: pointer; }
+
+.bd-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bd-table th {
+  text-align: left; font-weight: 400; color: var(--c-text-2);
+  padding: 10px 12px; border-bottom: 1px solid var(--c-border);
+}
+.bd-table__group td {
+  background: #ededed; font-weight: 700; color: var(--c-text);
+  padding: 8px 12px; border-bottom: 1px solid var(--c-border);
+}
+.bd-table__row td { padding: 12px; border-bottom: 1px solid var(--c-border); color: var(--c-text); }
+.bd-table__row { cursor: pointer; }
+.bd-table__row:hover td { background: var(--c-blue-bg); }
+.bd-table__chev { text-align: right; }
+.bd-table__chev [data-lucide] { width: 16px; height: 16px; color: var(--c-text-2); }
+
+/* ---- Untere Leiste ---- */
+.bd-footer {
+  display: flex; justify-content: flex-end; align-items: center; gap: 28px;
+  background: #fff; border-top: 1px solid var(--c-border);
+  padding: 14px 18px; margin-top: 10px;
+}
+.bd-footer__item {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: none; border: none; cursor: pointer;
+  font-family: inherit; font-size: 14px; color: var(--c-blue);
+}
+.bd-footer__item:hover { text-decoration: underline; }
+.bd-footer__item [data-lucide] { width: 16px; height: 16px; }
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .db { grid-template-columns: 1fr; }
+  .db-toggle { display: none; }
+  .tiles { flex-wrap: wrap; }
+  .tile { flex: 1 1 260px; }
+  .tile:hover { flex-grow: 1; }
+  .tiles:hover .tile:not(:hover) { opacity: 1; flex-grow: 1; }
+}
+@media (max-width: 640px) {
+  .btn-group--row { flex-direction: column; }
+  .order-head__top { flex-direction: column; }
+}

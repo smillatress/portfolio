@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<!--
+  ar-demo.html — AR glasses simulation "Find it. Smash it. Hear it."
+  ============================================================================
+  Created by Jonas Schmidt & Johanna Diemer, in collaboration with the AI tool
+  Claude (Claude Code, Anthropic). All content was produced together with the tool.
+  The triggering prompts are marked with tags like [P05] and listed in the prompt
+  document PROMPTS-Erstellungsverlauf.pdf.
+  (UCDD SS26, HNU — Subgroup Schmidt & Diemer)
+  ============================================================================
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AR Experience – Find it. Smash it. Hear it.</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Source: jQuery 3.7.1 https://code.jquery.com/jquery-3.7.1.min.js -->
+  <script src="../../../jquery.min.js"></script>
+</head>
+<body class="ar-page ar-hud">
+
+  <!-- ── BROWSER DOWNLOAD DROPDOWN (Chrome-style, top right) ──  [P14] (see PROMPTS-Erstellungsverlauf.pdf) ── -->
+  <div id="downloadDropdown" style="display:none;position:fixed;top:14px;right:18px;z-index:300;width:340px;background:#ffffff;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,0.35);font-family:Arial,sans-serif;overflow:hidden;transform:translateY(-20px);opacity:0;transition:transform 0.35s ease,opacity 0.35s ease;">
+    <div style="padding:10px 14px;border-bottom:1px solid #eee;font-size:13px;font-weight:bold;color:#202124;display:flex;justify-content:space-between;align-items:center;">
+      <span>Downloads</span>
+      <span style="color:#5f6368;font-size:16px;cursor:default;">⋮</span>
+    </div>
+    <div style="padding:12px 14px;display:flex;align-items:center;gap:12px;">
+      <div style="width:40px;height:40px;border-radius:6px;background:#f1f3f4;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📄</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;color:#202124;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Work_instruction_Type_label.pdf</div>
+        <div id="ddStatus" style="font-size:12px;color:#5f6368;margin-top:2px;">Wird heruntergeladen…</div>
+        <div id="ddProgressWrap" style="margin-top:6px;height:4px;background:#e8eaed;border-radius:2px;overflow:hidden;">
+          <div id="ddProgress" style="height:100%;width:0%;background:#1a73e8;border-radius:2px;transition:width 0.1s linear;"></div>
+        </div>
+      </div>
+      <div id="ddCheck" style="display:none;color:#1e8e3e;font-size:22px;flex-shrink:0;">✓</div>
+    </div>
+  </div>
+
+  <!-- ── TILE SCREEN — full viewport, before AR ──  [P05][P04] ── -->
+  <div id="slideKacheln" style="position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100dvh;max-height:100dvh;background:white;z-index:200;display:flex;flex-direction:column;font-family:Arial,sans-serif;overflow:hidden;">
+    <!-- SAP Header -->
+    <div style="background:#0064b0;color:white;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:bold;font-size:14px;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="SAP_2011_logo.svg.png" alt="SAP" style="height:26px;width:auto;display:block;">
+        <span style="opacity:0.7;font-size:13px;">Manufacturing Manager ▾</span>
+        <span style="opacity:0.5;font-size:13px;">APP / 100</span>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;font-size:18px;opacity:0.9;">
+        <span>🔍</span><span>?</span><span>🔔</span>
+        <span style="background:rgba(255,255,255,0.2);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;">H</span>
+      </div>
+    </div>
+    <!-- Order info -->
+    <div style="background:#f7f7f7;border-bottom:1px solid #d9d9d9;padding:8px 16px;font-size:12px;color:#32363a;line-height:1.6;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+      <div><strong>Auftrag: 1004903</strong> &nbsp;&nbsp; Sollmenge: 1ST &nbsp;&nbsp; Serialnummer: 131<br>Material: DROHNE KOMPLETT – Drohne komplett</div>
+      <div>doe jean (1)</div>
+    </div>
+    <!-- Operation bar -->
+    <div style="background:#f7f7f7;border-bottom:1px solid #d9d9d9;padding:8px 16px;font-size:12px;color:#32363a;display:flex;gap:40px;flex-shrink:0;">
+      <span>Vorgang: <strong>0010</strong> – Montage Typenschild</span>
+      <span>Arbeitsplatz: <strong>ASSEMBLY – Montage</strong></span>
+      <span>Maschinenzeit: <strong>10.00 MIN</strong></span>
+    </div>
+    <!-- Tiles — flex:1 takes the remaining space, regardless of header height -->
+    <div style="flex:1 1 0;min-height:0;padding:16px 32px 40px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;overflow:hidden;box-sizing:border-box;">
+      <div style="border:1px solid #d9d9d9;border-radius:8px;padding:10px 8px;text-align:center;background:white;box-shadow:0 1px 6px rgba(0,0,0,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;overflow:hidden;cursor:pointer;min-height:0;overflow:hidden;">
+        <div style="font-size:44px;margin-bottom:12px;">📋</div>
+        <div style="font-size:19px;font-weight:bold;color:#32363a;margin-bottom:18px;">Business Documents</div>
+        <button id="btnStartDemo" style="background:#0064b0;color:white;border:none;border-radius:4px;padding:10px 26px;font-size:15px;font-weight:bold;cursor:pointer;">Demo starten →</button>
+      </div>
+      <div style="border:1px solid #d9d9d9;border-radius:8px;padding:10px 8px;text-align:center;background:white;box-shadow:0 1px 6px rgba(0,0,0,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;overflow:hidden;">
+        <div style="font-size:44px;margin-bottom:12px;">🕐</div>
+        <div style="font-size:18px;color:#32363a;">Erfassung von Produktionsdaten</div>
+      </div>
+      <div style="border:1px solid #d9d9d9;border-radius:8px;padding:10px 8px;text-align:center;background:white;box-shadow:0 1px 6px rgba(0,0,0,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;overflow:hidden;">
+        <div style="font-size:44px;margin-bottom:12px;">🚚</div>
+        <div style="font-size:18px;color:#32363a;">Produktionslogistik</div>
+      </div>
+      <div style="border:1px solid #d9d9d9;border-radius:8px;padding:10px 8px;text-align:center;background:white;box-shadow:0 1px 6px rgba(0,0,0,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;overflow:hidden;">
+        <div style="font-size:44px;margin-bottom:12px;">🔍</div>
+        <div style="font-size:18px;color:#32363a;">Qualität</div>
+      </div>
+      <div style="border:1px solid #d9d9d9;border-radius:8px;padding:10px 8px;text-align:center;background:white;box-shadow:0 1px 6px rgba(0,0,0,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;overflow:hidden;">
+        <div style="font-size:44px;margin-bottom:12px;">🔗</div>
+        <div style="font-size:18px;color:#32363a;">Rückverfolgbarkeit</div>
+      </div>
+      <div style="border:1px solid #d9d9d9;border-radius:8px;padding:10px 8px;text-align:center;background:white;box-shadow:0 1px 6px rgba(0,0,0,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;overflow:hidden;">
+        <div style="font-size:44px;margin-bottom:12px;">📦</div>
+        <div style="font-size:18px;color:#32363a;">Wareneingang buchen</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AR passthrough: SAP interface visible through headset  [P03][P04] -->
+  <div id="ar-passthrough">
+    <!-- SAP Header -->
+    <div style="background:#0064b0;color:white;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:bold;font-size:14px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="SAP_2011_logo.svg.png" alt="SAP" style="height:26px;width:auto;display:block;">
+        <span style="opacity:0.7;font-size:13px;">Business Documents ▾</span>
+        <span style="opacity:0.5;font-size:13px;">APP / 100</span>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;">
+        <span style="font-size:14px;opacity:0.9;">🔍</span>
+        <span style="font-size:14px;opacity:0.9;">?</span>
+        <span style="font-size:14px;opacity:0.9;">🔔</span>
+        <span style="background:rgba(255,255,255,0.2);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;flex-shrink:0;">H</span>
+      </div>
+    </div>
+    <!-- Order info + right icon bar -->
+    <div style="background:#f7f7f7;border-bottom:1px solid #d9d9d9;padding:10px 16px;font-size:13px;color:#32363a;line-height:1.6;font-family:Arial,sans-serif;display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <strong>Auftrag: 1004901</strong> &nbsp;&nbsp; Sollmenge: 1.00 ST &nbsp;&nbsp; Serialnummer: 129<br>
+        Material: DROHNE KOMPLETT – Drohne komplett
+      </div>
+      <div style="display:flex;gap:18px;font-size:12px;color:#0064b0;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+        <span title="Drucken">🖨</span>
+        <span>📋 Komponenten</span>
+        <span>🔢 FHM</span>
+        <span>🛡 Serial-Nr.</span>
+        <span>▶▶ Flow</span>
+        <span>📝 Notizen</span>
+        <span>📤 Anlagen</span>
+      </div>
+    </div>
+    <!-- Nav row -->
+    <div style="background:white;border-bottom:1px solid #d9d9d9;padding:0 16px;height:40px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-family:Arial,sans-serif;">
+      <span style="color:#0064b0;">← Vorheriger</span>
+      <span>Vorgang: <strong>0010</strong> – Montage Typenschild &nbsp;&nbsp;<em style="color:#6a6d70;">wird bearbeitet von doe jean (1)</em></span>
+      <span style="color:#0064b0;">Nächster →</span>
+    </div>
+    <!-- Work details -->
+    <div style="background:white;border-bottom:1px solid #eee;padding:10px 16px;font-size:13px;color:#6a6d70;font-family:Arial,sans-serif;">
+      <span style="margin-right:24px;">Arbeitsplatz: <strong style="color:#32363a;">ASSEMBLY – Montage</strong></span>
+      <span style="margin-right:24px;">Rüstzeit: <strong style="color:#32363a;">0.00 MIN</strong></span>
+      <span>Maschinenzeit: <strong style="color:#32363a;">10.00 MIN</strong></span>
+    </div>
+    <!-- Table -->
+    <div style="background:white;padding:14px 16px;font-family:Arial,sans-serif;">
+      <!-- Search + Toggle + Start -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <div style="position:relative;flex:1;max-width:280px;">
+          <input type="text" placeholder="Suchen" style="width:100%;padding:6px 30px 6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;color:#32363a;outline:none;">
+          <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#6a6d70;font-size:13px;">🔍</span>
+        </div>
+        <span style="font-size:13px;color:#32363a;">Alle anzeigen</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="display:inline-block;width:36px;height:20px;background:#ddd;border-radius:10px;position:relative;flex-shrink:0;">
+            <span style="position:absolute;left:2px;top:2px;width:16px;height:16px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.2);display:block;"></span>
+          </span>
+          <span style="font-size:12px;color:#6a6d70;">AUS</span>
+        </label>
+        <div style="flex:1;"></div>
+        <button style="background:#0064b0;color:white;border:none;border-radius:4px;padding:7px 20px;font-size:13px;font-weight:bold;">Start</button>
+      </div>
+      <div style="font-weight:bold;color:#0064b0;font-size:14px;margin-bottom:12px;">Standard ▾</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="background:#f0f4f8;border-bottom:2px solid #0064b0;">
+            <th style="padding:10px 12px;text-align:left;font-size:13px;width:160px;">Aktion</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;">Dokument</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;width:130px;">Dokumentversion</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;width:120px;">Teildokument</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;width:120px;">Dokumentart</th>
+            <th style="padding:10px 12px;text-align:left;font-size:13px;">Dateiname</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#fafafa;">
+            <td colspan="6" style="padding:6px 12px;font-size:11px;color:#6a6d70;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Kopf</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 12px;">
+              <button id="passthroughDlBtn" style="background:#0064b0;color:white;border:none;border-radius:4px;padding:8px 18px;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap;">⬇ Download</button>
+            </td>
+            <td style="padding:12px 12px;color:#32363a;font-size:13px;">TYPE LABEL DRONE</td>
+            <td style="padding:12px 12px;color:#6a6d70;font-size:13px;">00</td>
+            <td style="padding:12px 12px;color:#6a6d70;font-size:13px;">000</td>
+            <td style="padding:12px 12px;color:#6a6d70;font-size:13px;">DRW</td>
+            <td style="padding:12px 12px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:18px;">📄</span>
+                <span style="color:#32363a;font-size:13px;">Work instruction Type label.pdf</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- Bottom bar -->
+    <div style="background:#f7f7f7;border-top:1px solid #d9d9d9;padding:8px 16px;display:flex;justify-content:flex-end;gap:20px;font-size:12px;color:#0064b0;font-family:Arial,sans-serif;">
+      <span>⟳ Erfassung von Produktionsdaten</span>
+      <span>🏠 Home</span>
+    </div>
+  </div>
+
+  <!-- Permanent AR status badge (top-left, hidden during tile screen) -->
+  <div id="arBadge" style="display:none;position:fixed;top:10px;left:16px;z-index:30;background:rgba(0,20,40,0.85);border:1px solid rgba(0,200,255,0.5);border-radius:22px;padding:8px 18px;font-size:14px;color:#00c8ff;letter-spacing:1px;align-items:center;gap:8px;">
+    <span style="width:9px;height:9px;border-radius:50%;background:#00c8ff;display:inline-block;box-shadow:0 0 8px #00c8ff;animation:badgePulse 2s ease-in-out infinite;"></span>
+    AR-Brille verbunden
+  </div>
+
+  <!-- Phase instruction bar (hidden during tile screen) -->
+  <div id="arInstruction" style="display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(0,20,40,0.85);border:1px solid rgba(0,200,255,0.25);border-radius:22px;padding:8px 22px;font-size:15px;color:rgba(255,255,255,0.9);white-space:nowrap;">
+    AR Demo starten
+  </div>
+
+  <!-- AR atmosphere layers (on top of passthrough) -->
+  <div class="ar-vignette"></div>
+  <div class="ar-scanlines"></div>
+
+  <!-- SVG gaze path (Phase 1) -->
+  <svg id="gazeSvg" style="display:none;">
+    <path id="gazePath" d="M 0 0"></path>
+  </svg>
+
+  <!-- Download button highlight box (Phase 1) -->
+  <div id="p1DownloadTarget"></div>
+
+  <!-- Particle canvas (Phase 2) -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Konfetti canvas (Phase 3) -->
+  <canvas id="konfettiCanvas"></canvas>
+
+  <!-- Hadouken ball (Phase 2) -->
+  <div class="hadouken-ball"></div>
+
+  <!-- Kopfball soccer ball (falls from top) -->
+  <div id="soccerBall" style="display:none;position:fixed;font-size:80px;z-index:55;pointer-events:none;transform:translateX(-50%);">⚽</div>
+
+  <!-- Boxer: punching bag canvas (rope + bag drawn, pendulum swing) -->
+  <canvas id="punchingBag" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:55;pointer-events:none;"></canvas>
+
+  <!-- Hadouken: fireball flies toward user then back -->
+  <div id="hadoukenBall" style="display:none;position:fixed;font-size:48px;z-index:55;pointer-events:none;transform:translateX(-50%);">🔥</div>
+
+  <!-- Status text (Phase 1) -->
+
+  <!-- ======================================================
+       AR CONTENT
+       ====================================================== -->
+  <div class="ar-content">
+
+    <!-- ── INTRO SLIDE ── -->
+    <div class="ar-slide" id="slideIntro" style="display:none !important;"></div>
+
+    <!-- ── FACTORY NOISE SLIDE ──  [P06] ── -->
+    <div class="ar-slide" id="slideFabrik" style="position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;pointer-events:none;margin:0;max-width:none;">
+      <div id="fabrikNoise" style="font-size:140px;opacity:0.3;text-align:center;line-height:1;">🏭</div>
+    </div>
+
+    <!-- ── FAN SELECTION (glove jitter active) ──  [P08][P07] ── -->
+    <div class="ar-slide" id="slideFanSelect">
+      <div style="display:flex;gap:12px;flex-wrap:nowrap;justify-content:center;">
+        <div class="fan-card" data-mode="kopfball" data-fan="fussball">
+          <div style="font-size:46px;">⚽</div>
+          <div style="font-weight:bold;margin-top:9px;font-size:19px;">Kopfball</div>
+          <div style="font-size:14px;color:rgba(255,255,255,0.75);margin-top:7px;">Fußball-Style</div>
+        </div>
+        <div class="fan-card" data-mode="boxer" data-fan="boxen">
+          <div style="font-size:46px;">🥊</div>
+          <div style="font-weight:bold;margin-top:9px;font-size:19px;">Boxschlag</div>
+          <div style="font-size:14px;color:rgba(255,255,255,0.75);margin-top:7px;">Boxer-Style</div>
+        </div>
+        <div class="fan-card" data-mode="blinzeln" data-fan="keins">
+          <div style="font-size:46px;">😌</div>
+          <div style="font-weight:bold;margin-top:9px;font-size:19px;">Nur blinzeln</div>
+          <div style="font-size:14px;color:rgba(255,255,255,0.75);margin-top:7px;">Calm Style</div>
+        </div>
+        <div class="fan-card fan-card-skip" data-mode="skip" data-fan="skip">
+          <div style="font-size:46px;">✕</div>
+          <div style="font-weight:bold;margin-top:9px;font-size:19px;">Überspringen</div>
+          <div style="font-size:14px;color:rgba(255,255,255,0.75);margin-top:7px;">Direkt zum Download</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MODE INTRO ── -->
+    <div class="ar-slide" id="slideModeIntro">
+      <div id="modeIntroText" style="background:rgba(0,20,40,0.85);border:1px solid rgba(0,200,255,0.3);border-radius:16px;padding:32px 44px;max-width:600px;margin:0 auto;font-size:20px;color:white;line-height:1.7;text-align:center;">
+      </div>
+    </div>
+
+    <!-- ── PHASE 1: FIND IT ──  [P09][P10] ── -->
+    <div class="ar-slide" id="slidePhase1">
+      <!-- No button — auto-transitions after gaze reaches target -->
+    </div>
+
+    <!-- ── PHASE 2: SMASH IT ──  [P11][P12] ── -->
+    <div class="ar-slide" id="slidePhase2">
+      <div class="countdown-display" id="countdownDisplay">&nbsp;</div>
+      <!-- No visible button — click triggers animation, then auto-advances -->
+    </div>
+
+    <!-- ── PHASE 3: HEAR IT ──  [P15][P16] ── -->
+    <div class="ar-slide" id="slidePhase3">
+      <button class="btn-ar-primary" id="startPhase3" style="display:none;">🎉 Bestätigung auslösen</button>
+    </div>
+
+  </div><!-- /ar-content -->
+
+  <!-- ── SUCCESS OVERLAY (centered, large) ──  [P15] ── -->
+  <div id="successOverlay" style="display:none;position:fixed;top:62%;left:50%;transform:translate(-50%,-50%);z-index:120;text-align:center;width:90%;max-width:680px;">
+    <div id="p3Success" style="font-size:72px;line-height:1.2;"></div>
+    <button id="btnBackToStart" onclick="window.location.reload();" style="display:none;margin-top:30px;background:#0064b0;color:white;border:none;border-radius:9px;padding:15px 40px;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(0,100,176,0.5);">
+      ↻ Zum Anfang
+    </button>
+  </div>
+
+  <!-- Hidden download trigger -->
+  <a id="pdfDownloadLink" href="Work_instruction_Type_label.pdf" download="Work_instruction_Type_label.pdf" style="display:none;"></a>
+
+  <!-- Preloaded audio elements for file:// compatibility -->
+  <audio id="sndKopfball"  src="jonathanslattermusic-fx0394-football-commentary-with-goal-scored-486924.mp3" preload="auto"></audio>
+  <audio id="sndKopfImpact" src="freesound_community-soccer-ball-kick-37625.mp3" preload="auto"></audio>
+  <audio id="sndBoxer"    src="lazychillzone-boxing-bell-1-232450.mp3" preload="auto"></audio>
+  <audio id="sndPunch"    src="universfield-classic-punch-impact-352711.mp3" preload="auto"></audio>
+  <audio id="sndHadouken" src="yodguard-energy-beam-blast-5-482509.mp3" preload="auto"></audio>
+  <audio id="sndBlinzeln" src="freesound_community-bell-meditation-75335.mp3" preload="auto"></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>

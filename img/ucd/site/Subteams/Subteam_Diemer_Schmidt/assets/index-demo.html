@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<!--
+  index.html — improved SAP OMM Business Documents screen (everyday version)
+  ============================================================================
+  Created by Jonas Schmidt & Johanna Diemer, in collaboration with the AI tool
+  Claude (Claude Code, Anthropic). All content was produced together with the tool.
+  The triggering prompts are marked with tags like [P01] and listed in the prompt
+  document PROMPTS-Erstellungsverlauf.pdf.
+  (UCDD SS26, HNU — Subgroup Schmidt & Diemer)
+  ============================================================================
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAP OMM – Business Documents (Verbessert)</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Source: jQuery 3.7.1 https://code.jquery.com/jquery-3.7.1.min.js -->
+  <script src="../../../jquery.min.js"></script>
+</head>
+<body>
+
+  <!-- SAP HEADER  [P01][P04] -->
+  <header class="sap-header">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="SAP_2011_logo.svg.png" alt="SAP" style="height:26px;width:auto;display:block;">
+      <span style="opacity:0.7;font-size:13px;">Business Documents ▾</span>
+      <span style="opacity:0.5;font-size:13px;">APP / 100</span>
+    </div>
+    <div class="header-icons">
+      <span title="Suchen" style="font-size:14px;">🔍</span>
+      <span title="Hilfe" style="font-size:14px;">?</span>
+      <span title="Benachrichtigungen" style="font-size:14px;">🔔</span>
+      <span style="background:rgba(255,255,255,0.2);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;">H</span>
+    </div>
+  </header>
+
+  <!-- ORDER INFO -->
+  <div class="sap-order-info" style="display:flex;justify-content:space-between;align-items:flex-start;">
+    <div>
+      <strong>Auftrag: 1004901</strong> &nbsp;&nbsp;
+      Sollmenge: 1.00 ST &nbsp;&nbsp;
+      Serialnummer: 129<br>
+      Material: DROHNE KOMPLETT – Drohne komplett
+    </div>
+    <div style="display:flex;gap:20px;font-size:12px;color:#0064b0;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+      <span style="cursor:pointer;" title="Drucken">🖨</span>
+      <span style="cursor:pointer;">📋 Komponenten</span>
+      <span style="cursor:pointer;">🔢 FHM</span>
+      <span style="cursor:pointer;">🛡 Serial-Nr.</span>
+      <span style="cursor:pointer;">▶▶ Flow</span>
+      <span style="cursor:pointer;">📝 Notizen</span>
+      <span style="cursor:pointer;">📤 Anlagen</span>
+    </div>
+  </div>
+
+  <!-- NAVIGATION ROW -->
+  <div class="sap-nav-row">
+    <a class="nav-btn">← Vorheriger</a>
+    <span style="font-size:13px;color:#32363a;">
+      Vorgang: <strong>0010</strong> – Montage Typenschild &nbsp;&nbsp;
+      <em style="color:#6a6d70;">wird bearbeitet von doe jean (1)</em>
+    </span>
+    <a class="nav-btn">Nächster →</a>
+  </div>
+
+  <!-- WORK DETAILS -->
+  <div class="sap-work-details">
+    <span>Arbeitsplatz: <strong>ASSEMBLY – Montage</strong></span>
+    <span>Rüstzeit: <strong>0.00 MIN</strong></span>
+    <span>Maschinenzeit: <strong>10.00 MIN</strong></span>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="sap-content">
+
+    <!-- Search + Toggle + Start -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+      <div style="position:relative;flex:1;max-width:280px;">
+        <input type="text" placeholder="Suchen" style="width:100%;padding:6px 30px 6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;color:#32363a;outline:none;">
+        <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#6a6d70;font-size:13px;">🔍</span>
+      </div>
+      <span style="font-size:13px;color:#32363a;">Alle anzeigen</span>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+        <span style="display:inline-block;width:36px;height:20px;background:#ddd;border-radius:10px;position:relative;flex-shrink:0;">
+          <span style="position:absolute;left:2px;top:2px;width:16px;height:16px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.2);display:block;"></span>
+        </span>
+        <span style="font-size:12px;color:#6a6d70;">AUS</span>
+      </label>
+      <div style="flex:1;"></div>
+      <button style="background:#0064b0;color:white;border:none;border-radius:4px;padding:7px 20px;font-size:13px;font-weight:bold;cursor:pointer;">Start</button>
+    </div>
+
+    <div class="sap-section-header">
+      <span class="sap-section-title">Standard ▾</span>
+      <div class="sap-section-controls">
+        <span style="font-size:16px;color:#6a6d70;cursor:pointer;">⚙</span>
+      </div>
+    </div>
+
+    <!-- V4 TABLE: Download button left (UCD improvement based on eye-tracking)  [P01] -->
+    <table class="sap-table" style="width:100%;min-width:700px;">
+      <thead>
+        <tr>
+          <th style="width:200px;">Aktion</th>
+          <th style="width:180px;">Dokument</th>
+          <th style="width:130px;">Dokumentversion</th>
+          <th style="width:120px;">Teildokument</th>
+          <th style="width:120px;">Dokumentart</th>
+          <th>Dateiname</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-row"><td colspan="6">Kopf</td></tr>
+        <tr id="docRow">
+          <td>
+            <button class="btn-download" id="downloadBtn">⬇ Download</button>
+          </td>
+          <td style="color:#32363a;font-size:13px;">TYPE LABEL DRONE</td>
+          <td style="color:#6a6d70;font-size:13px;">00</td>
+          <td style="color:#6a6d70;font-size:13px;">000</td>
+          <td style="color:#6a6d70;font-size:13px;">DRW</td>
+          <td>
+            <div class="file-cell">
+              <span class="file-icon">📄</span>
+              <div>
+                <div class="file-name">Work instruction Type label.pdf</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SUCCESS TOAST  [P02] -->
+    <div class="sap-toast" id="downloadToast">
+      <span class="toast-icon">✅</span>
+      <div>
+        <div class="toast-title">Download abgeschlossen</div>
+        <div class="toast-text">Work instruction Type label.pdf erfolgreich heruntergeladen.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="sap-bottom-bar">
+    <a>⟳ Erfassung von Produktionsdaten</a>
+    <a>🏠 Home</a>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+/*
+  ============================================================
+  HINWEIS ZUR ENTSTEHUNG DES QUELLCODES
+  ============================================================
+  Der vorliegende Quellcode (HTML, CSS und JavaScript) wurde
+  vollständig mittels generativer KI (Claude Code, Anthropic via Integration in VS Code)
+  erstellt. Sämtliche Code-Zeilen dieser Datei stammen aus der
+  KI-generierten Ausgabe; eine manuelle Erstellung oder
+  Bearbeitung des Codes durch das Team fand nicht statt.
+
+  Verantwortlich für Konzeption, Anforderungen, Prompts sowie
+  Überprüfung und Weiterentwicklung der generierten Ergebnisse:
+  Miller, Felix.
+
+  Dieser Hinweis dient der Transparenz im Rahmen des Kurses
+  "User-Centered Design & Development" (Prof. Dr. Andrea
+  Kohlhase, HNU), Sommersemester 2026, IMUK 5.
+  ============================================================
+/*
+/* ==========================================================================
+   teamIntro.css
+   Seiten-spezifische Styles für die "Team Intro"-Seite.
+   ==========================================================================
+   Bindet die gemeinsame base.css (Design-Variablen, Basis-Styles, Navigation,
+   Footer) ein. base.css MUSS vor allen eigenen Styles geladen werden, damit
+   die CSS-Variablen (z. B. var(--color-primary), var(--space-md) ...) hier
+   verfügbar sind. @import-Regeln müssen daher ganz oben stehen.
+   ========================================================================== */
+@import url('../base.css');
+
+/* ==========================================================================
+   Lokale Tokens (nur für diese Seite)
+   ==========================================================================
+   base.css lädt keine Monospace-Schrift; die technisch anmutenden Labels
+   (Eyebrow, Platzhalter-Beschriftungen) nutzen daher eine System-Monospace.
+   -------------------------------------------------------------------------- */
+:root {
+  --ti-font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ti-placeholder-bg: #f4f4f5; /* Lade-Hintergrund für Foto/Video, bis die Datei angezeigt wird */
+}
+
+/* --------------------------------------------------------------------------
+   Hero / "Who we are"
+   -------------------------------------------------------------------------- */
+.ti-hero {
+  background-color: var(--color-primary-light);
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-lg);
+  text-align: center;
+}
+
+.ti-eyebrow {
+  margin: 0 0 var(--space-md) 0;
+  font-family: var(--ti-font-mono);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.ti-hero-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm) var(--space-md);
+  margin: 0;
+  color: var(--color-text);           /* überschreibt die orange h1-Farbe aus base.css */
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  line-height: 1.05;
+}
+
+/* Logo im Titel. Die Logo-SVG hat viel vertikalen Leerraum in ihrer viewBox
+   (der Schriftzug sitzt mittig, ~80 % oben/unten sind leer). Damit das Logo
+   nicht winzig wirkt, wird es in eine breit-flache Box gelegt und der Leerraum
+   per object-fit: cover weggeschnitten (der Schriftzug bleibt zentriert erhalten). */
+.ti-hero-logo {
+  /* Höhe relativ zur Titelschrift (em), damit das Logo bei JEDER
+     Bildschirmgröße gleich groß wie "We are the" bleibt. 1.15em bringt die
+     Wortmarke auf dieselbe Buchstabenhöhe; translateY richtet die Grundlinie
+     der Buchstaben auf die von "We are the" aus (das Förderband darf leicht
+     darunter stehen – das gehört zum Logo). */
+  height: 1.15em;
+  width: auto;
+  aspect-ratio: 6.2 / 1;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center;
+  display: inline-block;
+  transform: translateY(0.15em);
+}
+
+/* --------------------------------------------------------------------------
+   Intro: Gruppenfoto + Text
+   -------------------------------------------------------------------------- */
+.ti-intro {
+  background-color: var(--color-primary-light);
+  padding-bottom: var(--space-xl);
+}
+
+.ti-photo--group {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 2;               /* wieder breiter/kürzer wie zuvor */
+  object-fit: cover;
+  /* Y-Wert > 50% verschiebt den sichtbaren Ausschnitt nach unten, damit der
+     weiße Deckenstreifen oben weggeschnitten wird statt gleichmäßig oben
+     und unten zu beschneiden */
+  object-position: center 70%;
+  border: 2px solid var(--color-primary); /* Orange statt Schwarz, gleiche Dicke wie bei den Mitglieder-Videos */
+  border-radius: var(--radius-image);
+  background-color: var(--ti-placeholder-bg);
+  margin-bottom: var(--space-lg);
+}
+
+.ti-intro-text {
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.ti-lead {
+  margin: 0 0 var(--space-md) 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h4);
+  line-height: 1.35;
+  color: var(--color-text);
+}
+
+.ti-copy {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Untergruppen
+   -------------------------------------------------------------------------- */
+.ti-teams {
+  /* Kein padding-bottom nötig: das letzte Team bringt seinen eigenen
+     unteren Abstand mit (siehe .ti-team padding-bottom). */
+  padding-bottom: 0;
+}
+
+.ti-team {
+  /* Gleicher Abstand oben wie unten, damit der orange Trennstrich (border-top)
+     rundum denselben Freiraum hat wie beim ersten Strich (Intro -> Team 1).
+     Ohne padding-bottom säße der Strich des nächsten Teams sonst direkt im
+     "See this team's work"-Button des vorherigen Teams. */
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+  border-top: 1px solid var(--color-primary);
+}
+
+.ti-team-head {
+  max-width: 720px;
+  margin: 0 auto var(--space-lg);
+  text-align: center;
+}
+
+.ti-team-title {
+  margin: 0 0 var(--space-sm) 0;
+  font-size: var(--fs-h2);
+}
+
+.ti-team-desc {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.ti-members {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  margin: 0 auto var(--space-lg);
+}
+
+/* .ti-members--3 (1152px) ist die technische Obergrenze: der Seiten-Container
+   wird nirgends breiter als --content-max-width (1200px) minus dessen
+   Padding (2x var(--space-md)) – das darf ohne base.css-Änderung nicht
+   überschritten werden. Daraus ergibt sich die Karten-Breite bei 3 Spalten:
+   (1152 - 2 Gaps á 24px) / 3 = 368px pro Karte.
+   .ti-members--2 ist bewusst so gewählt, dass bei 2 Spalten exakt dieselbe
+   368px-Kartenbreite herauskommt (2 x 368 + 1 Gap á 24px = 760px) – Karten
+   sind dadurch in allen Teams gleich groß, unabhängig von 2er/3er-Reihe. */
+.ti-members--2 { max-width: 760px; }
+.ti-members--3 { max-width: 1152px; }
+
+@media (min-width: 640px) {
+  .ti-members--2 { grid-template-columns: repeat(2, 1fr); }
+  .ti-members--3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 900px) {
+  .ti-members--3 { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Personen-Card: erbt Grundstil von .card (base.css), ergänzt die
+   orangefarbene, abgerundete Oberkante aus dem Entwurf */
+.ti-member {
+  position: relative;
+  text-align: center;
+  padding-top: var(--space-lg);
+}
+
+.ti-member::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--radius-image);
+  border: 3px solid var(--color-primary);
+  border-bottom: none;
+  border-top-left-radius: var(--radius-image);
+  border-top-right-radius: var(--radius-image);
+  pointer-events: none;
+}
+
+/* Mitglieder-Vorschauvideo: zeigt in Ruhe das erste Frame (poster) als
+   Standbild; bei Hover/Tap spielt das kurze, stumme Video ab und zoomt
+   sanft rein. overflow:hidden auf dem Wrapper sorgt dafür, dass der Zoom
+   die runden Ecken nie verlässt und die Card daneben nicht verschiebt. */
+.ti-member-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  margin-bottom: var(--space-md);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-image);
+  overflow: hidden;
+  background-color: var(--ti-placeholder-bg);
+}
+
+.ti-member-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+  transform: scale(1);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ti-member-media:hover video,
+.ti-member-media.is-active video {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ti-member-media video {
+    transition: none;
+  }
+}
+
+.ti-member-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h4);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.ti-member-tags {
+  margin: var(--space-xs) 0 0 0;
+  font-family: var(--ti-font-mono);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+}
+
+.ti-team-cta {
+  text-align: center;
+}
+
+/* .btn-secondary ist hier ein <a>-Link außerhalb von Header/Hero/Footer,
+   wo base.css text-decoration:none setzt – daher hier gezielt die
+   Browser-Standard-Unterstreichung entfernen (Pfeil "→" bleibt erhalten) */
+.ti-team-cta .btn-secondary {
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   Abschluss-Sektion (Orange, volle Breite)
+   -------------------------------------------------------------------------- */
+.ti-closing {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-hover);
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ti-closing-inner {
+  max-width: 820px;
+  text-align: center;
+  /* Size-Container: macht die tatsächlich verfügbare Breite dieses
+     (bereits gepolsterten) Elements als "cqi"-Einheit für .ti-closing-title
+     nutzbar – die Schrift skaliert dadurch exakt zur verfügbaren Breite und
+     kann bei white-space: nowrap auf keiner Bildschirmgröße überlaufen. */
+  container-type: inline-size;
+}
+
+.ti-closing-title {
+  margin: 0 0 var(--space-md) 0;
+  color: var(--color-primary-hover);  /* dunkles Orange auf hellem Orange-Hintergrund */
+  /* 5.4cqi ist so bemessen, dass "Four teams, one front line." bei JEDER
+     Container-Breite sicher in eine Zeile passt (siehe white-space: nowrap);
+     1.25rem/3.25rem verhindern nur, dass die Schrift auf sehr kleinen bzw.
+     sehr breiten Containern unleserlich klein bzw. unnötig riesig wird. */
+  font-size: clamp(1.25rem, 5.4cqi, 3.25rem);
+  font-weight: 900;                   /* max. geladenes Gewicht ist 700 – der
+     Browser synthetisiert bei 900 zusätzliche Fettung ("noch fetter") */
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ti-closing-text {
+  margin: 0 auto;
+  max-width: 680px;
+  font-size: var(--fs-h4);
+  line-height: 1.5;
+  color: var(--color-primary-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion: Scroll-Reveal-Bewegung abschalten (Inhalt bleibt sichtbar)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .animate-on-scroll[data-animation="fly-in"] {
+    transform: none;
+    transition: opacity 0.01ms;
+  }
+}

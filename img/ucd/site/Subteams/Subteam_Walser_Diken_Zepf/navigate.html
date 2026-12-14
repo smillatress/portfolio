@@ -1,0 +1,511 @@
+<!--
+  ============================================================
+  HINWEIS ZUR ENTSTEHUNG DES QUELLCODES
+  ============================================================
+  Der vorliegende Quellcode (HTML, CSS und JavaScript) wurde
+  vollständig mittels generativer KI (Claude Code, Anthropic via Integration in VS Code)
+  erstellt. Sämtliche Code-Zeilen dieser Datei stammen aus der
+  KI-generierten Ausgabe; eine manuelle Erstellung oder
+  Bearbeitung des Codes durch das Team fand nicht statt.
+
+  Verantwortlich für Konzeption, Anforderungen, Prompts sowie
+  Überprüfung und Weiterentwicklung der generierten Ergebnisse:
+  Sümeye Gamze Diken
+  
+  Dieser Hinweis dient der Transparenz im Rahmen des Kurses
+  "User-Centered Design & Development" (Prof. Dr. Andrea
+  Kohlhase, HNU), Sommersemester 2026, IMUK 5.
+  ============================================================
+-->
+<!-- Built with assistance from Claude Code -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAP Manufacturing Manager — FrontLINER</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../../base.css">
+  <link rel="stylesheet" href="navigate.css">
+
+  <!-- Lucide-Icons (wie im Claude-Design-Export genutzt), passiv per CDN eingebunden -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+  <!-- ============ HEADER ============
+       1:1 aus index.html übernommen (gleiche Klassen/IDs wie ".site-header"
+       aus base.css), nur Pfade auf "../../" angepasst. -->
+  <header class="site-header" id="site-header">
+    <div class="container site-header-inner">
+      <a href="../../index.html" class="logo" aria-label="FrontLINER — Home">
+        <img src="../../Assets/FrontLINER_Logo_white.svg" alt="FrontLINER logo">
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-list">
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <ul class="nav-list" id="nav-list">
+        <li class="nav-cta-ghost" aria-hidden="true"><a href="#" tabindex="-1" class="btn-secondary nav-cta">Contact us</a></li>
+        <li class="nav-spacer" aria-hidden="true"></li>
+        <li><a href="../../TeamIntro/teamIntro.html">The Crew</a></li>
+        <li class="nav-logo-slot" aria-hidden="true"></li>
+        <li class="nav-dropdown" id="line-dropdown">
+          <button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-controls="line-dropdown-menu">
+            <span class="nav-dropdown-label">The Line</span>
+            <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+          <!-- TODO: echte Pfade zu den 4 Subgroup-Seiten einsetzen, sobald Ordnerstruktur final steht -->
+          <ul class="nav-dropdown-menu" id="line-dropdown-menu">
+            <li><a href="navigate.html" aria-current="page">Navigators</a></li>
+            <li><a href="../Subteam_Diemer_Schmidt/download-station.html">Loaders</a></li>
+            <li><a href="../Subteam_Nufer_Miller/controllers.html">Controllers</a></li>
+            <li><a href="../Subteam_Tress_Doering/scanners.html">Scanners</a></li>
+          </ul>
+        </li>
+        <li class="nav-spacer" aria-hidden="true"></li>
+        <li><a href="https://www.instagram.com/__frontliner" class="btn-secondary nav-cta" target="_blank" rel="noopener">Contact us</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="omm">
+
+    <!-- ============ HERO ============ -->
+    <section class="omm-hero omm-reveal is-visible" id="hero">
+      <div class="container omm-hero-inner">
+        <div class="omm-hero-text">
+          <span class="omm-eyebrow omm-reveal-item" style="--d:0s">
+            <span class="omm-eyebrow-dot"></span>
+            UX Concept · SAP Manufacturing Manager
+          </span>
+          <h1 class="omm-hero-title">
+            <span class="omm-hero-line1"><span id="hero-typed-1"></span><span class="omm-type-cursor" id="hero-cursor-1"></span></span><br>
+            <span class="omm-hero-line2"><span id="hero-typed-2"></span><span class="omm-type-cursor omm-cursor-hidden" id="hero-cursor-2"></span></span>
+          </h1>
+          <p class="omm-hero-lead omm-reveal-item" style="--d:0.4s">A new interaction concept for the <button type="button" class="term" aria-describedby="term-sap-omm">SAP Manufacturing Manager<span class="term-tooltip" role="tooltip" id="term-sap-omm">SAP OMM (Manufacturing Manager) is the SAP module shop-floor workers use to manage and document their production orders.</span></button> that takes the path to the right order off the worker's hands — from scan to the correct step.</p>
+          <div class="omm-hero-actions omm-reveal-item" style="--d:0.52s">
+            <a href="#prototyp" class="btn-primary">View prototype</a>
+            <a href="#befund" class="btn-secondary">To the findings</a>
+          </div>
+          <div class="omm-hero-stats omm-reveal-item" style="--d:0.64s">
+            <div class="omm-stat">
+              <div class="omm-stat-value">18</div>
+              <div class="omm-stat-label">Participants</div>
+            </div>
+            <div class="omm-stat">
+              <div class="omm-stat-value">83,1s</div>
+              <div class="omm-stat-label">Fixation on "Business Documents"</div>
+            </div>
+            <div class="omm-stat">
+              <div class="omm-stat-value">4</div>
+              <div class="omm-stat-label">Design goals</div>
+            </div>
+          </div>
+        </div>
+        <div class="omm-img-frame omm-hero-image">
+          <img src="Assets/PHOTO-2026-07-15-15-33-25.jpg" alt="Illustration of the scan-to-order flow for the SAP Manufacturing Manager">
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE CASE ============ -->
+    <section class="omm-section omm-section--tint omm-reveal" id="case">
+      <div class="container omm-case">
+        <span class="omm-eyebrow"><i data-lucide="route"></i> The case</span>
+        <h2 class="omm-h2">From interviews to a working prototype.</h2>
+        <p class="omm-case-text">In this case, we analyzed how quickly users can identify and understand the "Business Documents" tile in the SAP OMM dashboard. The goal was to assess whether users immediately recognize that it contains assembly instructions for orders. Based on our findings, we improved the placement of the tile and streamlined the navigation path to the "Manufacturing Manager" to enhance orientation and ease of access.</p>
+      </div>
+    </section>
+
+    <!-- ============ CASE TIMELINE ============ -->
+    <section class="omm-section omm-reveal">
+      <div class="container">
+        <div class="omm-timeline-card">
+          <div class="omm-timeline">
+            <div class="omm-timeline-line"></div>
+            <div class="omm-timeline-dot"></div>
+
+            <div class="omm-timeline-step omm-reveal-item" style="--d:0s; --ic:0.2s">
+              <span class="omm-timeline-icon"><i data-lucide="users"></i></span>
+              <div>
+                <div class="omm-timeline-title">Research</div>
+                <div class="omm-timeline-sub">18 interviews with workers</div>
+              </div>
+            </div>
+            <div class="omm-timeline-step omm-reveal-item" style="--d:0.15s; --ic:0.7s">
+              <span class="omm-timeline-icon"><i data-lucide="scan-eye"></i></span>
+              <div>
+                <div class="omm-timeline-title">Eye tracking</div>
+                <div class="omm-timeline-sub">Testing User Experience</div>
+              </div>
+            </div>
+            <div class="omm-timeline-step omm-reveal-item" style="--d:0.3s; --ic:1.2s">
+              <span class="omm-timeline-icon"><i data-lucide="eye"></i></span>
+              <div>
+                <div class="omm-timeline-title">Findings</div>
+                <div class="omm-timeline-sub"><button type="button" class="term" aria-describedby="term-heatmap-timeline">Heatmap<span class="term-tooltip" role="tooltip" id="term-heatmap-timeline">Color-codes where users looked most: red zones drew the most and longest attention.</span></button>, <button type="button" class="term" aria-describedby="term-aoi-timeline">AOI<span class="term-tooltip" role="tooltip" id="term-aoi-timeline">Area of Interest: a defined region of the screen used to measure where and how long users look.</span></button> &amp; <button type="button" class="term" aria-describedby="term-gazeplot-timeline">Gaze Plot<span class="term-tooltip" role="tooltip" id="term-gazeplot-timeline">Replays recorded eye movements as numbered circles (fixations) connected by lines (saccades).</span></button> Analysis</div>
+              </div>
+            </div>
+            <div class="omm-timeline-step omm-reveal-item" style="--d:0.45s; --ic:1.7s">
+              <span class="omm-timeline-icon"><i data-lucide="target"></i></span>
+              <div>
+                <div class="omm-timeline-title">Concept</div>
+                <div class="omm-timeline-sub">Four design goals</div>
+              </div>
+            </div>
+            <div class="omm-timeline-step omm-reveal-item" style="--d:0.6s; --ic:2.2s">
+              <span class="omm-timeline-icon"><i data-lucide="mouse-pointer-click"></i></span>
+              <div>
+                <div class="omm-timeline-title">Prototype</div>
+                <div class="omm-timeline-sub">Click-through concept</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE PROBLEM, EVIDENCED ============ -->
+    <section class="omm-section omm-section--tint omm-section--border omm-reveal">
+      <div class="container omm-problem">
+        <span class="omm-eyebrow"><i data-lucide="search"></i> The problem, evidenced</span>
+        <h2 class="omm-h2 omm-problem-title">Workers search for the order instead of starting it right away.</h2>
+        <div class="omm-stat-grid">
+          <div class="omm-stat-item">
+            <div class="omm-stat-num" style="--d:0.1s">44,4%</div>
+            <div class="omm-stat-desc">prefer typing over voice input</div>
+          </div>
+          <div class="omm-stat-item">
+            <div class="omm-stat-num" style="--d:0.6s">68,8%</div>
+            <div class="omm-stat-desc">know systems like SAP by name only</div>
+          </div>
+          <div class="omm-stat-item">
+            <div class="omm-stat-num" style="--d:1.1s">55,6%</div>
+            <div class="omm-stat-desc">expect to truly understand the application</div>
+          </div>
+          <div class="omm-stat-item">
+            <div class="omm-stat-num" style="--d:1.6s">83,1s</div>
+            <div class="omm-stat-desc">longest viewing duration: "Business Documents"</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PERSONA ============ -->
+    <section class="omm-section omm-reveal">
+      <div class="container omm-persona">
+        <span class="omm-eyebrow"><i data-lucide="users"></i> Who works with it</span>
+        <div class="omm-persona-grid">
+          <figure class="omm-persona-figure">
+            <div class="omm-img-frame">
+              <img src="Assets/Persona_Joseph.jpg" alt="Persona: worker on the shop floor with a tablet">
+            </div>
+            <figcaption class="omm-persona-caption"><button type="button" class="term" aria-describedby="term-persona">Persona<span class="term-tooltip" role="tooltip" id="term-persona">A persona is a fictional but data-based profile of a typical user, with realistic goals, frustrations and daily context.</span></button> — operates the tablet between machines, often with just one hand.</figcaption>
+          </figure>
+          <ul class="omm-persona-list">
+            <li class="omm-reveal-item" style="--d:0s"><span class="omm-persona-dot"></span><span class="omm-persona-text">44.4% prefer typing on their smartphone over using voice — text input remains the default, even though it's often a hindrance in a work context.</span></li>
+            <li class="omm-reveal-item" style="--d:0.25s"><span class="omm-persona-dot"></span><span class="omm-persona-text">Only 37.5% have hands-on experience with systems like SAP, which is why 55.6% expect to truly understand the application.</span></li>
+            <li class="omm-reveal-item" style="--d:0.5s"><span class="omm-persona-dot"></span><span class="omm-persona-text">Respondents are generally open to digital change (55.6% open, 16.7% very open) — provided the benefit is immediately noticeable.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EYETRACKING FINDINGS (Accordion) ============ -->
+    <section class="omm-section omm-section--tint omm-section--border" id="befund">
+      <div class="container omm-findings">
+        <span class="omm-eyebrow omm-findings-eyebrow"><i data-lucide="eye"></i> Experience it, don't just describe it</span>
+
+        <div class="omm-accordion-row">
+          <button type="button" class="omm-accordion-header omm-accordion-header--locked" data-accordion-toggle="0" aria-expanded="true" aria-controls="finding-panel-0">
+            <span class="omm-accordion-num">01</span>
+            <span class="omm-accordion-title">HEATMAP</span>
+            <span class="omm-accordion-chevron open"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="omm-accordion-panel open" id="finding-panel-0">
+            <div class="omm-accordion-panel-inner">
+              <div class="omm-accordion-content">
+                <div class="omm-img-frame omm-finding-media">
+                  <img src="Assets/BusinessDocumentsHEATMAP.jpg" alt="Heatmap of the Business Documents tile in the SAP Manufacturing Manager">
+                  <div class="omm-scan-sweep"></div>
+                </div>
+                <p class="omm-finding-text">The <button type="button" class="term" aria-describedby="term-heatmap">heatmap<span class="term-tooltip" role="tooltip" id="term-heatmap">Color-codes where users looked most: red zones drew the most and longest attention.</span></button> shows how much attention and search effort workers currently spend finding the right entry point — this is exactly where our concept comes in.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="omm-accordion-row">
+          <button type="button" class="omm-accordion-header" data-accordion-toggle="1" aria-expanded="false" aria-controls="finding-panel-1">
+            <span class="omm-accordion-num">02</span>
+            <span class="omm-accordion-title">AREA OF INTEREST</span>
+            <span class="omm-accordion-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="omm-accordion-panel" id="finding-panel-1">
+            <div class="omm-accordion-panel-inner">
+              <div class="omm-accordion-content">
+                <div class="omm-img-frame omm-finding-media">
+                  <img src="Assets/AOI_WalserDikenZepf.jpeg" alt="Area of Interest analysis highlighting the Business Documents tile">
+                </div>
+                <p class="omm-finding-text">The <button type="button" class="term" aria-describedby="term-aoi">AOI<span class="term-tooltip" role="tooltip" id="term-aoi">Area of Interest: a defined region of the screen used to measure where and how long users look.</span></button> analysis revealed that the 'Business Documents' tile was generally visible to users but did not attract immediate attention, indicating only basic visibility rather than strong visual prominence.</p>
+                <h3 class="omm-finding-results-title">Results</h3>
+                <div class="omm-finding-table-wrap">
+                  <table class="omm-finding-table">
+                    <thead>
+                      <tr><th>Metric</th><th>Value</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>AOI duration (ms)</td><td>83147.1</td></tr>
+                      <tr><td>AOI duration (%)</td><td>100</td></tr>
+                      <tr><td>Size (cm²)</td><td>18.6</td></tr>
+                      <tr><td>Size (%)</td><td>1.1</td></tr>
+                      <tr><td>Respondent base</td><td>18</td></tr>
+                      <tr><td>Respondent count</td><td>16</td></tr>
+                      <tr><td>Respondent ratio (%)</td><td>88.9</td></tr>
+                      <tr><td>Dwells with fixations</td><td>6.6</td></tr>
+                      <tr><td>Revisit count</td><td>5.6</td></tr>
+                      <tr><td>Fixation count</td><td>9.8</td></tr>
+                      <tr><td>TTFF AOI (ms)</td><td>6355.9</td></tr>
+                      <tr><td>TTFF parent (ms)</td><td>6355.9</td></tr>
+                      <tr><td>TTFF max. (ms)</td><td>19578</td></tr>
+                      <tr><td>Dwell time (ms)</td><td>2928.2</td></tr>
+                      <tr><td>Dwell time (%)</td><td>3.6</td></tr>
+                      <tr><td>Fixation duration (ms)</td><td>251.3</td></tr>
+                      <tr><td>First fixation duration (ms)</td><td>254.5</td></tr>
+                      <tr><td>Last fixation duration (ms)</td><td>383.7</td></tr>
+                      <tr><td>Dispersion (deg)</td><td>0.4</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="omm-accordion-row">
+          <button type="button" class="omm-accordion-header" data-accordion-toggle="2" aria-expanded="false" aria-controls="finding-panel-2">
+            <span class="omm-accordion-num">03</span>
+            <span class="omm-accordion-title">GAZEPLOT VIDEO</span>
+            <span class="omm-accordion-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="omm-accordion-panel" id="finding-panel-2">
+            <div class="omm-accordion-panel-inner">
+              <div class="omm-accordion-content">
+                <div class="omm-img-frame omm-finding-media omm-video-wrap" data-video-wrap>
+                  <video src="Assets/Gazeplot_BusinessDocuments.mp4" poster="Assets/gazeplot-poster.png" controls playsinline preload="none"></video>
+                  <button type="button" class="omm-video-play" data-video-play aria-label="Play video">
+                    <i data-lucide="play"></i>
+                  </button>
+                </div>
+                <p class="omm-finding-text">The <button type="button" class="term" aria-describedby="term-gazeplot">gaze plot<span class="term-tooltip" role="tooltip" id="term-gazeplot">Replays recorded eye movements as numbered circles (fixations) connected by lines (saccades).</span></button> video traces the actual eye movements over time — showing the scattered path workers take before finding the right entry point.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GOALS ============ -->
+    <section class="omm-section omm-reveal">
+      <div class="container omm-goals">
+        <span class="omm-eyebrow"><i data-lucide="target"></i> Goals, straight from the data</span>
+        <h2 class="omm-h2 omm-goals-title">Four design goals from the heatmap findings.</h2>
+        <div class="omm-goals-grid">
+          <div class="omm-goal-nav">
+            <button type="button" class="omm-goal-nav-row active" data-goal="0">
+              <span class="omm-goal-nav-bar"></span>
+              <span class="omm-goal-nav-num">01</span>
+              <span class="omm-goal-nav-title">Instant order start</span>
+            </button>
+            <button type="button" class="omm-goal-nav-row" data-goal="1">
+              <span class="omm-goal-nav-bar"></span>
+              <span class="omm-goal-nav-num">02</span>
+              <span class="omm-goal-nav-title">Less text input</span>
+            </button>
+            <button type="button" class="omm-goal-nav-row" data-goal="2">
+              <span class="omm-goal-nav-bar"></span>
+              <span class="omm-goal-nav-num">03</span>
+              <span class="omm-goal-nav-title">Clear orientation</span>
+            </button>
+            <button type="button" class="omm-goal-nav-row" data-goal="3">
+              <span class="omm-goal-nav-bar"></span>
+              <span class="omm-goal-nav-num">04</span>
+              <span class="omm-goal-nav-title">More trust</span>
+            </button>
+          </div>
+          <div class="omm-goal-panel" id="goal-panel">
+            <div class="omm-goal-panel-content" data-goal-content="0">
+              <span class="omm-goal-icon"><i data-lucide="zap"></i></span>
+              <span class="omm-goal-title">Instant order start</span>
+              <p class="omm-goal-desc">Instead of searching across multiple tiles, the order starts right after the scan.</p>
+              <div class="omm-goal-compare">
+                <span class="omm-goal-before">before: searching through tiles</span>
+                <i data-lucide="arrow-right"></i>
+                <span class="omm-goal-after">after: start in &lt;3 sec.</span>
+              </div>
+            </div>
+            <div class="omm-goal-panel-content" data-goal-content="1" hidden>
+              <span class="omm-goal-icon"><i data-lucide="keyboard"></i></span>
+              <span class="omm-goal-title">Less text input</span>
+              <p class="omm-goal-desc">Less typing means fewer error sources and faster workflows on the shop floor.</p>
+              <div class="omm-goal-compare">
+                <span class="omm-goal-before">before: manual input required</span>
+                <i data-lucide="arrow-right"></i>
+                <span class="omm-goal-after">after: scan instead of typing</span>
+              </div>
+            </div>
+            <div class="omm-goal-panel-content" data-goal-content="2" hidden>
+              <span class="omm-goal-icon"><i data-lucide="compass"></i></span>
+              <span class="omm-goal-title">Clear orientation</span>
+              <p class="omm-goal-desc">The home screen leads straight to the goal instead of drawing attention to side paths.</p>
+              <div class="omm-goal-compare">
+                <span class="omm-goal-before">before: 83.1s on "Business Documents"</span>
+                <i data-lucide="arrow-right"></i>
+                <span class="omm-goal-after">after: direct entry</span>
+              </div>
+            </div>
+            <div class="omm-goal-panel-content" data-goal-content="3" hidden>
+              <span class="omm-goal-icon"><i data-lucide="shield-check"></i></span>
+              <span class="omm-goal-title">More trust</span>
+              <p class="omm-goal-desc">Clear, understandable workflows build trust in the system and in one's own handling of it.</p>
+              <div class="omm-goal-compare">
+                <span class="omm-goal-before">before: uncertain workflows</span>
+                <i data-lucide="arrow-right"></i>
+                <span class="omm-goal-after">after: clear steps</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROTOTYPE ============ -->
+    <section class="omm-section omm-section--tint omm-section--border-top omm-reveal" id="prototyp">
+      <div class="container omm-prototype">
+        <span class="omm-eyebrow omm-prototype-eyebrow"><i data-lucide="mouse-pointer-click"></i> Clickable prototype</span>
+        <div class="omm-proto-window">
+          <div class="omm-proto-titlebar">
+            <span class="omm-proto-dot"></span>
+            <span class="omm-proto-dot"></span>
+            <span class="omm-proto-dot omm-proto-dot--active"></span>
+            <span class="omm-proto-label">SAP OMM · Prototype</span>
+          </div>
+          <div class="omm-proto-frame-wrap">
+            <iframe src="prototype/index.html" title="SAP Manufacturing Manager — clickable UX prototype" class="omm-proto-iframe" loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT US ============ -->
+    <section class="omm-section omm-about">
+      <div class="container omm-about-inner">
+        <span class="omm-eyebrow"><i data-lucide="sparkles"></i> About us</span>
+        <div class="omm-about-heading">
+          <span class="omm-about-typed-row"><span class="omm-about-typed" id="about-typed"></span><span class="omm-type-cursor" id="about-cursor"></span></span>
+          <h2 class="omm-h2 omm-about-sub" id="about-subheading">The team behind this concept.</h2>
+        </div>
+        <div class="omm-team-grid">
+          <div class="omm-team-card omm-team-card--left" data-team-card style="--d:0s">
+            <div class="omm-avatar-frame">
+              <img src="Assets/Gamze.jpg" alt="Portrait of Sümeye Gamze Diken">
+            </div>
+            <div class="omm-team-info">
+              <div class="omm-team-name">Sümeye Gamze Diken</div>
+            </div>
+          </div>
+          <div class="omm-team-card omm-team-card--up" data-team-card style="--d:0.15s">
+            <div class="omm-avatar-frame">
+              <img src="Assets/Simona.jpg" alt="Portrait of Simona Zepf">
+            </div>
+            <div class="omm-team-info">
+              <div class="omm-team-name">Simona Zepf</div>
+            </div>
+          </div>
+          <div class="omm-team-card omm-team-card--right" data-team-card style="--d:0.3s">
+            <div class="omm-avatar-frame">
+              <img src="Assets/Diandra.jpg" alt="Portrait of Diandra Walser">
+            </div>
+            <div class="omm-team-info">
+              <div class="omm-team-name">Diandra Walser</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============
+       1:1 aus index.html übernommen (gleiche Klassen/Struktur wie
+       ".site-footer" aus base.css), nur Pfade auf "../../" bzw. "../" (für
+       die anderen Subteam-Seiten) angepasst. "Navigate" verweist hier auf
+       diese Seite selbst. -->
+  <footer class="site-footer">
+    <div class="footer-container container">
+
+      <!-- SPALTE 1: Logo -->
+      <div class="footer-col footer-col-logo">
+        <img src="../../Assets/FrontLINER_Logo_white.svg" alt="Frontliner Logo" class="footer-logo-img">
+      </div>
+
+      <!-- SPALTE 2: Pages -->
+      <div class="footer-col footer-col-links">
+        <h4 class="footer-heading">Pages</h4>
+        <ul class="footer-links">
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../TeamIntro/teamIntro.html">The Crew</a></li>
+        </ul>
+      </div>
+
+      <!-- SPALTE 3: The Line (Subteam-Seiten) -->
+      <div class="footer-col footer-col-line">
+        <h4 class="footer-heading">The Line</h4>
+        <ul class="footer-links">
+          <li><a href="navigate.html" aria-current="page">Navigators</a></li>
+          <li><a href="../Subteam_Diemer_Schmidt/download-station.html">Loaders</a></li>
+          <li><a href="../Subteam_Nufer_Miller/controllers.html">Controllers</a></li>
+          <li><a href="../Subteam_Tress_Doering/scanners.html">Scanners</a></li>
+        </ul>
+      </div>
+
+      <!-- SPALTE 4: Kontakt -->
+      <div class="footer-col footer-col-contact">
+        <h4 class="footer-heading">Contact</h4>
+        <a href="https://www.instagram.com/__frontliner" class="footer-social" aria-label="Instagram" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+            <circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom-container container">
+      <div class="footer-bottom">
+        <p class="footer-copyright">&copy; 2026 Frontliner</p>
+        <a href="../../impressum.html" class="footer-legal">Impressum</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ SCROLL-TO-TOP (siehe base.css/base.js) ============ -->
+  <button type="button" class="scroll-top-btn" id="scroll-top-btn" aria-label="Scroll to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M12 19V5"></path>
+      <path d="M5 12l7-7 7 7"></path>
+    </svg>
+  </button>
+
+  <script src="../../base.js"></script>
+  <script src="navigate.js"></script>
+</body>
+</html>

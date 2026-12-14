@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAP OMM – Mengenrückmeldung | UX Prototyp Döring &amp; Treß</title>
+  <!--
+    ─────────────────────────────────────────────────────────────────
+    UX PROTOTYP – Mengenrückmeldung / SAP Orise Manufacturing Manager
+    Projekt: User Centered Design & Development, HNU, SS 2026
+    Gruppe:  SubGroup Döring & Treß
+    ─────────────────────────────────────────────────────────────────
+    QUELLEN:
+    - jQuery 3.7.1 (MIT): https://jquery.com/
+    - SAP-Screenshot: Orise Digital GmbH – https://orise.com/de/
+    - KI-Assistenz: Claude Code (Anthropic) – https://claude.ai/code
+    - Usability-Studie: Eye-Tracking-Report Szenario 3, HNU SS 2026
+    ─────────────────────────────────────────────────────────────────
+  -->
+  <script src="../../../jquery.min.js"></script>
+  <style>
+    /* ── Reset ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; overflow: hidden; background: #1c1c1e; }
+
+    /* ── Factory Hall ──────────────────────────────────────────────────
+       Szene: Werkstatt-Foto nur im oberen Wandbereich (weniger Hochskalierung
+       = schärfer), eigene CSS-Werkbank unten – MacBook "steht" davor. */
+    #factory-hall {
+      position: relative;
+      width: 100vw; height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background-color: #2c2d30;
+      overflow: hidden;
+    }
+
+    /* Wand-Foto – nur oberer Bereich, dadurch weniger Skalierung/Unschärfe
+       als bei voller Bildschirmhöhe */
+    .wall-photo {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url('assets/image_industriehalle.png');
+      background-size: cover;
+      background-position: center 38%;
+      background-repeat: no-repeat;
+      filter: contrast(1.1) brightness(0.95) saturate(1.08);
+      z-index: 0;
+    }
+
+    /* dunkler Scrim über dem Foto, damit Monitor/Buzzer gut lesbar bleiben */
+    #factory-hall::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(8,9,11,0.55) 0%, rgba(8,9,11,0.42) 55%, rgba(8,9,11,0.18) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* zusätzlicher warmer Glow über der Werkbank für mehr Tiefe */
+    #factory-hall::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 30%;
+      background: linear-gradient(to top, rgba(255,255,255,0.05) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ── Metal Struts (warehouse shelf uprights) ──────────────────── */
+    .strut {
+      position: absolute; top: 0; bottom: 0; width: 26px;
+      z-index: 5; pointer-events: none;
+    }
+    .strut-left  { left: 0; }
+    .strut-right { right: 0; }
+    .strut-left::before, .strut-right::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(180deg,
+          #232326 0px, #232326 28px,
+          #1a1a1c 28px, #1a1a1c 32px,
+          #2a2a2e 32px, #2a2a2e 34px,
+          #1a1a1c 34px, #1a1a1c 36px
+        );
+    }
+    .strut-left::after {
+      content: '';
+      position: absolute; top: 0; bottom: 0; right: 0; width: 3px;
+      background: linear-gradient(to right, #3a3a40, #2a2a2e);
+    }
+    .strut-right::after {
+      content: '';
+      position: absolute; top: 0; bottom: 0; left: 0; width: 3px;
+      background: linear-gradient(to left, #3a3a40, #2a2a2e);
+    }
+
+    /* ── Speech Bubble (Screen 1 only) ────────────────────────────── */
+    #speech-bubble {
+      display: none; /* JS shows/hides */
+      position: absolute;
+      /* unten links über dem grünen Start-Buzzer – rein informativ, nicht klickbar.
+         Breite orientiert sich am freien Platz links vom Monitor, damit die
+         Blase nie in den MacBook-Bildschirm hineinragt. */
+      --monitor-gap: calc((100vw - min(82vw, 1050px)) / 2);
+      bottom: clamp(110px, 20vh, 170px); left: 6px;
+      background: #fff;
+      border: 2px solid #2c2c2e;
+      border-radius: 14px;
+      padding: clamp(12px, 1.8vw, 16px) clamp(14px, 2vw, 18px);
+      width: clamp(195px, calc(var(--monitor-gap) - 46px), 300px);
+      cursor: default;
+      z-index: 30;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+    }
+    /* Zeiger unten – zeigt nach unten Richtung Start-Buzzer */
+    #speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -14px; left: 110px;
+      border: 7px solid transparent;
+      border-top-color: #fff;
+    }
+    #speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -17px; left: 108px;
+      border: 9px solid transparent;
+      border-top-color: #2c2c2e;
+    }
+    /* Männchen über dem Text statt daneben – Text bekommt dadurch die
+       komplette Breite der Blase zur Verfügung */
+    .bubble-body {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .bubble-worker { flex-shrink: 0; }
+    .bubble-worker svg { width: clamp(30px, 3.6vw, 36px); height: auto; }
+    .bubble-content { flex: 1; min-width: 0; width: 100%; }
+    .bubble-text {
+      font-size: clamp(12px, 1.4vw, 14px); color: #1c1c1e; line-height: 1.45;
+      font-weight: 500; margin: 0; text-align: center;
+      /* verhindert, dass lange Wörter wie "Mengenrückmeldung" die Blase überlaufen */
+      overflow-wrap: break-word; word-break: break-word; hyphens: auto;
+    }
+
+    /* ── Monitor ───────────────────────────────────────────────────── */
+    #monitor-wrapper {
+      position: relative;
+      width: 82%; max-width: 1050px;
+      z-index: 10;
+    }
+    /* Kontaktschatten unter dem Gerät – wirkt wie auf der Werkbank stehend,
+       Monitor selbst (Größe/Position/Inhalt) bleibt unverändert */
+    #monitor-wrapper::after {
+      content: '';
+      position: absolute; bottom: -8px; left: 50%;
+      transform: translateX(-50%);
+      width: 72%; height: 28px;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 45%, transparent 75%);
+      filter: blur(2px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    #monitor-bezel {
+      width: 100%;
+      background: #c8c8ca;
+      border: 1px solid #9a9a9c;
+      border-radius: 8px 8px 4px 4px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px #8a8a8c, 0 25px 70px rgba(0,0,0,0.85), inset 0 1px 0 #e0e0e2;
+      aspect-ratio: 1898 / 1066;
+      /* Flex column so screens can fill remaining height */
+      display: flex;
+      flex-direction: column;
+    }
+    .monitor-chrome {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 12px;
+      background: linear-gradient(180deg, #d4d4d6 0%, #b8b8ba 100%);
+      border-bottom: 1px solid #9a9a9c;
+      flex-shrink: 0;
+    }
+    .monitor-chrome .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .monitor-chrome .dot.r { background: #e05252; }
+    .monitor-chrome .dot.y { background: #e0b852; }
+    .monitor-chrome .dot.g { background: #52e080; }
+    .monitor-chrome .label { margin-left: 8px; font-size: 10px; color: #3a3a3c; letter-spacing: 0.05em; }
+    .monitor-neck { width: 80px; height: 20px; background: linear-gradient(180deg, #b8b8ba 0%, #a8a8aa 100%); margin: 0 auto; }
+    .monitor-foot { width: 220px; height: 11px; background: linear-gradient(180deg, #a8a8aa 0%, #989899 100%); margin: 0 auto; border-radius: 0 0 6px 6px; }
+
+    /* ── Screen Management ──────────────────────────────────────────── */
+    .screen { display: none; width: 100%; }
+    /* flex: 1 fills the bezel height (bezel is now flex-column) */
+    .screen.active { display: block; flex: 1; min-height: 0; overflow: hidden; }
+    /* column screens need their own flex layout for children */
+    #screen-2.active, #screen-3.active, #screen-4.active, #screen-5.active {
+      display: flex; flex-direction: column;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       SCREEN 1 – SAP Image Map (Bereit)
+    ───────────────────────────────────────────────────────────────── */
+    /* height:100% + zentriert, damit das Bild bei Platzmangel lieber etwas
+       schmaler dargestellt wird, statt unten (Toolbar-Leiste) abgeschnitten
+       zu werden – so sieht die Leiste auf jedem Screen gleich aus. */
+    .sap-img-wrap {
+      position: relative; line-height: 0; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #sap-img { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; cursor: default; }
+
+    /* ─────────────────────────────────────────────────────────────────
+       SCREEN 2 – Scanner (volle Breite)
+    ───────────────────────────────────────────────────────────────── */
+    .sap-strip {
+      background: linear-gradient(to right, #0a4080, #0d2e5e);
+      color: #a0c8f0; font-size: 11px; font-weight: 600;
+      padding: 5px 12px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      flex-shrink: 0; border-bottom: 1px solid #1a4070;
+    }
+    .sap-logo { color: #5aaeff; font-weight: 800; font-size: 12px; }
+    .sap-breadcrumb { color: #5888b8; font-size: 10px; }
+
+    /* ── Gemeinsame SAP-Navbar (Screens 2–5) ────────────────────────── */
+    .sap-navbar { flex-shrink: 0; width: 100%; }
+    .sap-navbar-title {
+      background: #354a5e; color: rgba(255,255,255,0.9);
+      padding: 4px 14px; font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px;
+    }
+    /* SAP-Logo: weißer Text auf blauem Block */
+    .sap-logo-block {
+      background: #0070f2; color: #fff; font-weight: 700;
+      font-size: 12px; padding: 2px 7px; border-radius: 2px;
+      letter-spacing: 0.05em; flex-shrink: 0;
+    }
+    .sap-navbar-sep   { color: rgba(255,255,255,0.35); }
+    .sap-navbar-app   { color: rgba(255,255,255,0.8); }
+    .sap-navbar-crumb { color: rgba(255,255,255,0.45); font-size: 10px; }
+    .sap-navbar-header {
+      background: #fff; border-bottom: 1px solid #d9d9d9;
+      padding: 0 14px; height: 42px;
+      display: flex; align-items: center; gap: 16px;
+      font-size: 12px;
+    }
+    .sap-navbar-info {
+      flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px;
+      white-space: nowrap; overflow: hidden;
+    }
+    .sap-navbar-auftnr { font-weight: 700; color: #1a1a1a; font-size: 13px; }
+    .sap-navbar-meta   { color: #6a6d70; font-size: 11px; }
+    .sap-navbar-actions {
+      display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+    }
+    .sap-navbar-action {
+      color: #1b6db5; font-size: 11px; font-weight: 500; white-space: nowrap;
+    }
+    /* Mini-Player-Chip innerhalb der Navbar (Screens 2–5) */
+    .sap-nav-mini-player {
+      display: none; align-items: center; gap: 6px;
+      background: #1a1a1a; border: 1px solid #333;
+      border-radius: 20px; padding: 4px 12px 4px 10px;
+      font-size: 11px; color: #fff; margin-left: 8px; flex-shrink: 0;
+    }
+    .sap-nav-mini-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #1DB954; flex-shrink: 0;
+      animation: blink 1s step-start infinite;
+    }
+    .sap-nav-mini-player button {
+      background: none; border: none; color: #ccc;
+      cursor: pointer; font-size: 13px; padding: 0; line-height: 1;
+    }
+    .sap-nav-mini-player button:hover { color: #fff; }
+
+    #scan-area {
+      flex: 1;
+      position: relative; overflow: hidden;
+      background: #051205 url('assets/dji-lito-x1-fly-more-combo-nur-drohne-ohne-fernsteuerung-4.jpg.webp') center / cover no-repeat;
+      min-height: 0;
+    }
+    /* dark overlay over drone photo */
+    #scan-area::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(5, 12, 20, 0.65);
+      z-index: 1;
+    }
+    /* Kamera-Ecken: L-förmige Linien (top-left) */
+    .scan-corner {
+      position: absolute; width: 24px; height: 24px; z-index: 5; pointer-events: none;
+    }
+    .scan-corner::before, .scan-corner::after { content: ''; position: absolute; background: #4ade80; border-radius: 1px; }
+    .scan-corner::before { width: 3px; height: 24px; }
+    .scan-corner::after  { width: 24px; height: 3px; }
+    .sc-tl { top: 14px; left: 14px; }
+    .sc-tl::before { top: 0; left: 0; }
+    .sc-tl::after  { top: 0; left: 0; }
+    .sc-tr { top: 14px; right: 14px; }
+    .sc-tr::before { top: 0; right: 0; }
+    .sc-tr::after  { top: 0; right: 0; }
+    .sc-bl { bottom: 50px; left: 14px; }
+    .sc-bl::before { bottom: 0; left: 0; }
+    .sc-bl::after  { bottom: 0; left: 0; }
+    .sc-br { bottom: 50px; right: 14px; }
+    .sc-br::before { bottom: 0; right: 0; }
+    .sc-br::after  { bottom: 0; right: 0; }
+    #scan-active-label {
+      position: absolute; top: 20px; left: 44px;
+      color: #4ade80; font-size: 9px; font-family: 'Courier New', monospace;
+      font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+      z-index: 5; pointer-events: none;
+      text-shadow: 0 0 8px rgba(74,222,128,0.8);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    #scan-area.scanning-active #scan-active-label { opacity: 1; }
+
+    /* green scan line – full width */
+    #scan-line {
+      position: absolute; left: 0; right: 0; top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent 0%, rgba(74,222,128,0.4) 15%, #4ade80 50%, rgba(74,222,128,0.4) 85%, transparent 100%);
+      box-shadow: 0 0 14px 4px rgba(74,222,128,0.55), 0 0 30px 10px rgba(74,222,128,0.15);
+      opacity: 0; z-index: 3;
+    }
+    #scan-line.scanning {
+      opacity: 1;
+      animation: sweep 3s linear forwards;
+    }
+    @keyframes sweep { from { top: 0; } to { top: calc(100% - 3px); } }
+
+    /* large % counter */
+    #progress-pct-large {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(36px, 6vw, 64px); font-weight: 800; color: #fff;
+      text-shadow: 0 0 30px rgba(74,222,128,0.7), 0 0 60px rgba(74,222,128,0.3);
+      z-index: 4; pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* bottom progress + status */
+    #scan-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 10px 16px 8px;
+      background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%);
+      z-index: 4;
+    }
+    #scan-bar-wrap {
+      height: 4px; background: rgba(255,255,255,0.1);
+      border-radius: 2px; overflow: hidden; margin-bottom: 6px;
+    }
+    #scan-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(74,222,128,0.5);
+      transition: width 0.1s linear;
+    }
+    #scan-status-text {
+      display: flex; align-items: center; gap: 6px;
+      color: #86efac; font-size: 11px;
+    }
+    .blink-dot {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+      animation: blink 0.9s step-start infinite;
+    }
+    .blink-dot.green { background: #4ade80; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ─────────────────────────────────────────────────────────────────
+       SCREEN 3 / 5 – Result overlay
+    ───────────────────────────────────────────────────────────────── */
+    .result-backdrop {
+      flex: 1; position: relative; width: 100%; min-height: 0; overflow: hidden;
+    }
+    .result-backdrop > img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; object-fit: cover;
+      opacity: 0.28; filter: grayscale(30%);
+    }
+    .result-overlay {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 88%; max-width: 640px; max-height: 90%;
+      background: #fff; border-radius: 8px;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.6);
+      line-height: 1.5;
+      /* Overlay-Außenmaße bleiben fix, Inhalt scrollt komplett als Ganzes
+         statt abgeschnitten zu werden (z.B. wenn "Manuell anpassen" offen ist) */
+      overflow-y: auto; overflow-x: hidden;
+    }
+    .result-header {
+      padding: 14px 22px; font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; gap: 10px;
+      /* bleibt beim Scrollen des Overlays oben sichtbar */
+      position: sticky; top: 0; z-index: 2;
+    }
+    .result-header.ok    { background: #f0fdf4; color: #166534; border-bottom: 2px solid #86efac; }
+    .result-header.error { background: #fef2f2; color: #991b1b; border-bottom: 2px solid #fca5a5; }
+    .result-orderbar {
+      background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+      padding: 8px 22px; font-size: 12px; color: #475569;
+    }
+    .result-body {
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    /* Gemeinsames Grid für ALLE Zeilen → konsistente Spaltenbreiten */
+    .result-grid {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      column-gap: 20px;
+      row-gap: 10px;
+      align-items: center;
+      margin: 0 auto; /* zentriert sich im flex-container */
+    }
+    .r-row { display: contents; } /* Kinder werden direkte Grid-Items */
+    .r-row:last-child { border-bottom: none; }
+    .r-label {
+      font-size: 13px; color: #374151; font-weight: 600;
+      text-align: right; white-space: nowrap;
+    }
+
+    /* badges – larger, no emojis */
+    .badge { font-size: 12px; padding: 5px 13px; border-radius: 20px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .badge.green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge.blue  { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .badge.red   { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+    .badge svg { flex-shrink: 0; }
+    /* grey read-only chip for actual values (e.g. "1 ST") */
+    .r-chips { display: inline-flex; align-items: center; gap: 8px; }
+    .value-chip {
+      background: #e8e8e8; border: 1px solid #c0c0c0; border-radius: 6px;
+      padding: 4px 10px; font-size: 13px; color: #374151; white-space: nowrap;
+    }
+
+    /* action hint box */
+    .action-hint {
+      background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px;
+      padding: 12px 16px; font-size: 13px; color: #166534; line-height: 1.5;
+    }
+
+    /* error box */
+    .error-box {
+      background: #fff7ed; border: 1px solid #fdba74; border-radius: 6px;
+      padding: 12px 16px; font-size: 13px; color: #9a3412; line-height: 1.5;
+    }
+
+    /* Accordion – eine Box für Header + Inhalt */
+    .manual-accordion {
+      margin-top: -6px; /* gap:14px – 6px = 8px visueller Abstand oben */
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      background: #f4f4f4;
+      overflow: hidden;
+    }
+    .manual-toggle {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; cursor: pointer;
+      font-size: 15px; color: #444444;
+      transition: background 0.12s;
+      user-select: none;
+    }
+    .manual-toggle:hover { background: #ebebeb; }
+    /* SVG-Chevron dreht sich beim Öffnen */
+    .manual-chevron { transition: transform 0.22s ease; flex-shrink: 0; }
+    .manual-chevron.open { transform: rotate(180deg); }
+    /* Inhaltsbereich – Trennlinie oben, gleicher Hintergrund */
+    .manual-section {
+      border-top: 1px solid #d0d0d0;
+      background: #f4f4f4;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .m-row { display: flex; align-items: center; gap: 10px; }
+    .m-label { width: 90px; font-size: 12px; color: #374151; }
+    .f-input {
+      width: 70px; padding: 5px 8px;
+      border: 1.5px solid #93c5fd; border-radius: 4px;
+      font-size: 14px; font-weight: 700; color: #1e3a5f;
+      background: #eff6ff; text-align: right;
+    }
+    .f-unit { font-size: 12px; color: #6b7280; }
+    #manual-confirm-hint {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #fff8e6;
+      border: 1px solid #f0c040;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #7a5000;
+      line-height: 1.5;
+    }
+
+    /* footer row */
+    .result-footer-note {
+      padding: 10px 22px 12px;
+      border-top: 1px solid #e5e7eb;
+      background: #f9fafb;
+      display: flex; justify-content: flex-start;
+      /* bleibt beim Scrollen des Overlays unten sichtbar */
+      position: sticky; bottom: 0; z-index: 2;
+    }
+
+    /* buttons */
+    .btn {
+      padding: 6px 16px; border-radius: 4px; font-size: 12px;
+      font-weight: 600; cursor: pointer; border: none;
+      transition: filter 0.15s, transform 0.08s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-ghost { background: transparent; border: 1px solid #cbd5e1; color: #475569; }
+    .btn-ghost:hover { background: #f1f5f9; }
+    .btn-sap { background: linear-gradient(135deg, #0057c7, #003d8f); color: #fff; box-shadow: 0 2px 6px rgba(0,60,140,0.3); }
+    .btn-sap:hover { filter: brightness(1.1); }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; box-shadow: 0 2px 6px rgba(140,0,0,0.35); }
+    .btn-danger:hover { filter: brightness(1.1); }
+
+    /* ─────────────────────────────────────────────────────────────────
+       SCREEN 4 – Erfolg
+    ───────────────────────────────────────────────────────────────── */
+    .success-bg {
+      flex: 1; position: relative; overflow: hidden;
+      background: linear-gradient(160deg, #f0fdf4 0%, #ffffff 100%);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 20px; gap: 16px;
+    }
+    /* confetti canvas – full overlay, pointer-events none */
+    #confetti-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 10;
+      opacity: 1; transition: opacity 0.8s ease;
+    }
+    .success-svg-icon {
+      animation: popIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+      position: relative; z-index: 11;
+    }
+    @keyframes popIn { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .success-title {
+      color: #166534; font-size: 34px; font-weight: 800;
+      text-align: center; letter-spacing: -0.01em; line-height: 1.2;
+      position: relative; z-index: 11;
+    }
+    .success-card {
+      background: #ffffff; border: 2px solid #86efac;
+      border-radius: 8px; padding: 20px 32px;
+      display: flex; justify-content: center;
+      position: relative; z-index: 11;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .success-grid {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      column-gap: 24px;
+      row-gap: 8px;
+      align-items: baseline;
+      font-size: 13px;
+    }
+    .sk { color: #475569; text-align: right; }
+    .sv { color: #1a1a1a; font-size: 18px; font-weight: 600; text-align: left; line-height: 1.15; }
+    .success-ts { color: #6b7280; font-size: 14px; position: relative; z-index: 11; }
+    .success-daily-count {
+      position: relative; z-index: 11;
+      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px;
+      padding: 10px 28px; text-align: center;
+      font-size: 13px; color: #166534; font-weight: 500;
+      width: 280px; box-sizing: border-box;
+    }
+    #btn-next-order {
+      background: linear-gradient(135deg, #0057c7, #003d8f);
+      color: #fff; border: none; border-radius: 5px;
+      padding: 11px 34px; font-size: 14px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(0,60,140,0.5);
+      position: relative; z-index: 11;
+      transition: filter 0.15s, transform 0.08s;
+      width: 280px; box-sizing: border-box;
+    }
+    #btn-next-order:hover { filter: brightness(1.12); }
+    #btn-next-order:active { transform: scale(0.97); }
+
+    /* ── Buzzer (Start = grün links, Fertigstellen = rot rechts) ────────── */
+    .buzzer-wrap {
+      position: absolute; bottom: clamp(36px, 5.5vh, 60px);
+      width: clamp(64px, 10vw, 100px);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      z-index: 20;
+    }
+    #buzzer-save  { right: 3.5%; }
+    #buzzer-start { left: 3.5%; width: clamp(110px, 14vw, 160px); }
+    .buzzer-btn {
+      width: clamp(50px, 8vw, 78px); height: clamp(50px, 8vw, 78px); border-radius: 50%; border: none;
+      cursor: pointer; font-size: clamp(18px, 2.6vw, 26px);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .buzzer-btn:active { transform: translateY(4px) !important; box-shadow: none !important; }
+    .buzzer-btn:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(60%); }
+    .buzzer-btn:disabled:active { transform: none !important; }
+    .buzzer-btn.red {
+      background: radial-gradient(circle at 36% 34%, #ff6060, #cc0000);
+      box-shadow: 0 5px 0 #7a0000, 0 8px 18px rgba(0,0,0,0.6);
+      color: #fff;
+    }
+    .buzzer-btn.green {
+      background: radial-gradient(circle at 36% 34%, #6ee89a, #16a34a);
+      box-shadow: 0 5px 0 #0d5c2a, 0 8px 18px rgba(0,0,0,0.6);
+      color: #fff;
+    }
+    .buzzer-btn.red.pulsing   { animation: buzzerGlowRed 1.6s ease-in-out infinite; }
+    .buzzer-btn.green.pulsing { animation: buzzerGlowGreen 1.6s ease-in-out infinite; }
+    @keyframes buzzerGlowRed {
+      0%,100% { box-shadow: 0 5px 0 #7a0000, 0 8px 18px rgba(0,0,0,0.6), 0 0 0 0 rgba(204,0,0,0.5); }
+      50%      { box-shadow: 0 5px 0 #7a0000, 0 8px 18px rgba(0,0,0,0.6), 0 0 0 16px rgba(204,0,0,0); }
+    }
+    @keyframes buzzerGlowGreen {
+      0%,100% { box-shadow: 0 5px 0 #0d5c2a, 0 8px 18px rgba(0,0,0,0.6), 0 0 0 0 rgba(22,163,74,0.5); }
+      50%      { box-shadow: 0 5px 0 #0d5c2a, 0 8px 18px rgba(0,0,0,0.6), 0 0 0 16px rgba(22,163,74,0); }
+    }
+    .buzzer-label {
+      width: 100%;
+      color: rgba(200,220,200,0.6); font-size: clamp(8px, 1vw, 10px);
+      text-align: center; line-height: 1.3;
+      font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+
+    /* ── Demo Bar ──────────────────────────────────────────────────────── */
+    #demo-bar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 5px; align-items: center; flex-wrap: wrap;
+      justify-content: center;
+      max-width: 96vw;
+      background: rgba(5,10,20,0.94); border-top: 1px solid #1e3a5a;
+      padding: 5px 14px; z-index: 100;
+      border-radius: 8px 8px 0 0;
+      backdrop-filter: blur(8px);
+    }
+    .demo-btn {
+      background: rgba(20,50,90,0.7); border: 1px solid #1e4a7a;
+      color: #78a8d8; border-radius: 4px;
+      padding: 4px 10px; font-size: 10px; cursor: pointer; white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .demo-btn:hover { background: rgba(30,80,140,0.8); color: #b8d8f8; }
+    /* aktueller Schritt – nur Farbänderung (hellgrau), keine Größenänderung;
+       gilt auch für den Fehlerfall (Screen 5 zählt dabei als "3 Ergebnis") */
+    .demo-btn.active {
+      background: #c4c8cd; border-color: #c4c8cd;
+      color: #15233a; font-weight: 700;
+    }
+    .demo-btn.active:hover { background: #d2d5da; color: #15233a; }
+
+    /* ── Dev Tools (Reset / Fehlerfall) ───────────────────────────────────
+       Interne Werkzeuge für Präsentierende, kein Teil des SAP-Prototyps –
+       daher bewusst am linken Rand und optisch abgesetzt (gestricheltes
+       Panel statt der durchgezogenen Demo-Bar-Optik). */
+    #dev-tools {
+      /* etwas weiter oben als die Bildschirmmitte, damit links unten Platz
+         für die (jetzt schmalere/längliche) Sprechblase über dem Start-Buzzer bleibt */
+      position: fixed; top: 32%; left: 10px; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 7px;
+      background: rgba(10,10,12,0.82); border: 1px dashed #6a6a6a;
+      padding: 9px; border-radius: 8px; z-index: 100;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .dev-btn {
+      background: rgba(90,90,94,0.85); border: 1px solid #8a8a8e;
+      color: #e4e4e6; border-radius: 4px; font-weight: 600;
+      padding: 5px 12px; font-size: 11px; cursor: pointer; white-space: nowrap;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .dev-btn:hover { background: rgba(150,150,156,0.95); color: #15151a; border-color: #c4c4c8; }
+
+    /* ── Toast + Tooltip ───────────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 54px; left: 50%; transform: translateX(-50%);
+      background: rgba(30,30,35,0.95); color: #9ca3af;
+      padding: 7px 18px; border-radius: 20px; font-size: 12px;
+      z-index: 200; opacity: 0; transition: opacity 0.2s;
+      pointer-events: none; white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+    #toast.show { opacity: 1; }
+    #sap-tooltip {
+      position: fixed; background: rgba(10,20,45,0.95); color: #7ecaee;
+      border: 1px solid #1e4a7e; border-radius: 4px;
+      padding: 4px 10px; font-size: 11px;
+      pointer-events: none; z-index: 9999; display: none; white-space: nowrap;
+    }
+
+    /* ── Musik-Feature ─────────────────────────────────────────────────── */
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes vinylGlow {
+      0%,100% {
+        filter: drop-shadow(0 0 4px rgba(27,109,181,0.6))
+                drop-shadow(0 0 8px rgba(27,109,181,0.3));
+      }
+      50% {
+        filter: drop-shadow(0 0 8px rgba(27,109,181,1))
+                drop-shadow(0 0 16px rgba(27,109,181,0.7))
+                drop-shadow(0 0 24px rgba(27,109,181,0.4));
+      }
+    }
+    .vinyl-icon {
+      animation: spin 3s linear infinite, vinylGlow 2s ease-in-out infinite;
+      cursor: pointer; display: block; flex-shrink: 0;
+    }
+    /* 2. Headerzeile (Drucker, Komponenten, FHM ...), direkt neben Drucker-Icon
+       (Drucker ≈ x=1095,y=90 im 1898×1066 Bild – neu vermessen) */
+    #music-overlay {
+      position: absolute;
+      left: 44.5%; top: 6.7%;
+      display: flex; align-items: center; gap: 3px;
+      z-index: 20; cursor: pointer;
+    }
+    #music-overlay:hover .vinyl-icon { animation-play-state: paused; }
+    .music-label {
+      color: #1b6db5; font-size: 10.5px; font-weight: 400;
+      white-space: nowrap; pointer-events: none;
+      text-shadow: 0 0 6px rgba(27,109,181,0.5);
+    }
+    /* ── Mini-Player – eigenständig positioniert, unabhängig vom Icon,
+       solange eine Playlist ausgewählt ist (Screen 1) ──────────────────── */
+    #mini-player {
+      position: absolute;
+      left: 43.5%; top: 6.7%;
+      background: #1a1a1a;
+      color: #ffffff;
+      border: 1px solid #333;
+      border-radius: 20px;
+      padding: 4px 10px 4px 8px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      z-index: 20;
+      cursor: pointer;
+    }
+    /* blinkender Punkt via HTML-Element (.sap-nav-mini-dot), kein ::before mehr */
+    #mini-player button {
+      background: none;
+      border: none;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0;
+      line-height: 1;
+    }
+    #mini-player button:hover { color: #fff; }
+    /* ── Musik-Modal (Spotify-Stil) ──────────────────────────────────── */
+    #music-modal {
+      position: absolute;
+      top: 7.5%; left: 18%;
+      width: min(380px, 92vw);
+      max-height: 520px;
+      background: #121212; border: 1px solid #282828;
+      border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.72);
+      z-index: 50; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .mm-header {
+      padding: 24px 48px 18px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .mm-title { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 14px; }
+    .mm-sub   { color: #aaaaaa; font-size: 13px; margin-top: 14px; line-height: 1.5; }
+    .spotify-badge {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid #2a2a2a;
+      font-size: 12px; color: #888;
+    }
+    .spotify-open-link {
+      color: #1DB954; text-decoration: none;
+      margin-left: auto; font-size: 11px;
+    }
+    .spotify-open-link:hover { text-decoration: underline; }
+    .mm-close {
+      position: absolute; top: 16px; right: 16px;
+      background: none; border: none; color: #888;
+      font-size: 16px; cursor: pointer; padding: 4px 7px;
+      border-radius: 4px; transition: color 0.12s, background 0.12s; line-height: 1;
+    }
+    .mm-close:hover { color: #fff; background: rgba(255,255,255,0.1); }
+    .mm-list {
+      padding: 14px 0 8px;
+      max-height: 380px; overflow-y: auto;
+      scrollbar-width: thin; scrollbar-color: #333 transparent;
+    }
+    .mm-list::-webkit-scrollbar { width: 4px; }
+    .mm-list::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+    .playlist-section-label {
+      font-size: 11px; font-weight: 600; color: #888;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 16px 16px 8px;
+    }
+    /* Playlist-Zeilen */
+    .playlist-row {
+      display: flex; align-items: center; gap: 16px;
+      padding: 14px 20px; cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: background 0.15s, border-color 0.12s;
+    }
+    .playlist-row:hover  { background: rgba(29,185,84,0.1); }
+    .playlist-row.active { background: rgba(29,185,84,0.18); border-left-color: #1DB954; }
+    /* Cover-Thumbnails – Spotify-artig: Gradient + zentriertes Icon statt Buchstabe */
+    .pl-cover {
+      width: 56px; height: 56px; border-radius: 8px; flex-shrink: 0;
+      position: relative; overflow: hidden;
+    }
+    .pl-cover::after {
+      content: attr(data-icon);
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+    }
+    .pl-cover-focus      { background: linear-gradient(135deg, #0d1b2a 0%, #1a3a5c 50%, #0070f2 100%); }
+    .pl-cover-energy     { background: linear-gradient(135deg, #f7971e, #ffd200); }
+    .pl-cover-rock       { background: linear-gradient(135deg, #1a1a1a, #434343); }
+    .pl-cover-chill      { background: linear-gradient(135deg, #2193b0, #6dd5ed); }
+    .pl-cover-werkshalle { background: linear-gradient(135deg, #2a2a2e, #4a4a4e); }
+    .pl-cover-morgen     { background: linear-gradient(135deg, #f7971e, #ffe066); }
+    .pl-cover-tophits    { background: linear-gradient(135deg, #7b2ff7, #b13cf0); }
+    .pl-cover-deepfocus  { background: linear-gradient(135deg, #0a1a3a, #16275c); }
+    .liked-songs-cover {
+      width: 56px; height: 56px; border-radius: 8px; flex-shrink: 0;
+      background: linear-gradient(135deg, #450af5, #c4efd9);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: #fff;
+    }
+    .pl-info { flex: 1; min-width: 0; }
+    .playlist-title { color: #fff; font-size: 15px; font-weight: 500; line-height: 1.4; letter-spacing: 0.01em; }
+    .playlist-sub   { color: #aaa; font-size: 12px; margin-top: 3px; line-height: 1.4; }
+    .pl-play { flex-shrink: 0; opacity: 0.6; transition: opacity 0.12s; }
+    .playlist-row:hover .pl-play,
+    .playlist-row.active .pl-play { opacity: 1; }
+    /* "Kein Musik" Trennzeile */
+    .mm-divider { border: none; border-top: 1px solid #2a2a2a; margin: 16px 0 0; }
+    .none-option {
+      padding: 14px 24px; cursor: pointer; color: #888; font-size: 13px;
+      transition: background 0.12s, color 0.12s;
+    }
+    .none-option:hover  { background: rgba(255,255,255,0.05); color: #ccc; }
+    .none-option.active { color: #1DB954; }
+    /* ── Mini-Player-Chip (Screen 2 + 3) ───────────────────────────── */
+    .mini-chip {
+      margin-left: auto; display: none;
+      align-items: center; gap: 7px;
+      background: #1a1a1a; border: 1px solid #333;
+      border-radius: 20px; padding: 3px 10px 3px 8px; flex-shrink: 0;
+    }
+    .mini-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #1DB954;
+      animation: blink 1s step-start infinite; flex-shrink: 0;
+    }
+    .mini-name  { color: #ffffff; font-size: 10px; font-weight: 600; white-space: nowrap; }
+    .mini-pause {
+      background: none; border: none; color: #1DB954;
+      font-size: 12px; cursor: pointer; padding: 0; line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+<div id="sap-tooltip"></div>
+
+<div id="factory-hall">
+  <div class="strut strut-left"></div>
+  <div class="strut strut-right"></div>
+
+  <!-- ── Wand-Foto (Werkstatt) + Werkbank, auf der das Gerät "physisch" steht ── -->
+  <div class="wall-photo" aria-hidden="true"></div>
+
+  <!-- ── Speech Bubble (Screen 1 only) – rein informativ, nicht klickbar ── -->
+  <div id="speech-bubble">
+    <div class="bubble-body">
+      <!-- stilisierter Produktionsarbeiter (Helm + orangefarbene Weste) -->
+      <div class="bubble-worker">
+        <svg viewBox="0 0 44 58" width="48" height="58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Schutzhelm -->
+          <ellipse cx="22" cy="10" rx="13" ry="5.5" fill="#f59e0b"/>
+          <rect x="9" y="9" width="26" height="6" rx="2.5" fill="#f59e0b"/>
+          <rect x="7" y="14" width="30" height="3" rx="1.5" fill="#d97706"/>
+          <!-- Kopf -->
+          <circle cx="22" cy="21" r="7.5" fill="#fde68a"/>
+          <!-- Schutzbrille -->
+          <rect x="13.5" y="19" width="7" height="4.5" rx="2" fill="none" stroke="#1e40af" stroke-width="1.6"/>
+          <rect x="23.5" y="19" width="7" height="4.5" rx="2" fill="none" stroke="#1e40af" stroke-width="1.6"/>
+          <line x1="20.5" y1="21.2" x2="23.5" y2="21.2" stroke="#1e40af" stroke-width="1.6"/>
+          <!-- Körper / orangefarbene Sicherheitsweste -->
+          <rect x="12" y="30" width="20" height="20" rx="4" fill="#ea580c"/>
+          <!-- Arme -->
+          <rect x="5"  y="31" width="7" height="14" rx="3.5" fill="#ea580c"/>
+          <rect x="32" y="31" width="7" height="14" rx="3.5" fill="#ea580c"/>
+          <!-- Reflexstreifen -->
+          <line x1="12" y1="36" x2="32" y2="36" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="12" y1="42" x2="32" y2="42" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Beine -->
+          <rect x="14" y="49" width="7" height="9" rx="2" fill="#1e3a5f"/>
+          <rect x="23" y="49" width="7" height="9" rx="2" fill="#1e3a5f"/>
+        </svg>
+      </div>
+      <div class="bubble-content">
+        <p class="bubble-text">Drohne in den Scanner legen und anschließend unten am grünen Start-Buzzer die Mengenrückmeldung starten.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Monitor ───────────────────────────────────────────────────── -->
+  <div id="monitor-wrapper">
+    <div id="monitor-bezel">
+      <div class="monitor-chrome">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="label">SAP Orise Manufacturing Manager – Mengenrückmeldung</span>
+      </div>
+
+      <!-- ─── SCREEN 1 – Bereit ──────────────────────────────────── -->
+      <div class="screen active" id="screen-1">
+        <div class="sap-img-wrap">
+          <!--
+            SAP-Screenshot: Orise Digital GmbH – https://orise.com/de/
+            Originalgröße: 1898 × 1066 px
+            Koordinaten (data-coords) = Original-Pixel, werden via rescaleMap() skaliert
+            Hinweis: Koordinaten ggf. im Browser-DevTool feinabstimmen
+          -->
+          <img src="assets/sap_screenshot_neu.png" id="sap-img"
+               usemap="#sap-map" alt="SAP OMM Mengenrückmeldung"
+               draggable="false">
+          <map name="sap-map" id="sap-map">
+            <area shape="rect"
+                  data-coords="28,87,150,114" coords="28,87,150,114"
+                  href="#" alt="Vorheriger" onclick="sapClick(event,'prev'); return false;">
+            <area shape="rect"
+                  data-coords="1750,87,1893,114" coords="1750,87,1893,114"
+                  href="#" alt="Nächster" onclick="sapClick(event,'next'); return false;">
+            <area shape="rect"
+                  data-coords="300,255,455,280" coords="300,255,455,280"
+                  href="#" alt="Verarbeitung starten" onclick="sapClick(event,'vs'); return false;">
+            <area shape="rect"
+                  data-coords="1380,508,1555,552" coords="1380,508,1555,552"
+                  data-tip="Mengenrückmeldung – Scan starten"
+                  style="cursor:pointer;"
+                  href="#" alt="Mengenrückmeldung" onclick="sapClick(event,'mr'); return false;">
+            <area shape="default" href="#"
+                  data-tip="In dieser Demo nicht verfügbar"
+                  onclick="sapClick(event,'default'); return false;">
+          </map>
+
+          <!-- ── Musik-Vinyl-Icon (über SAP-Header schwebend) ─── -->
+          <div id="music-overlay" title="Musik auswählen" onclick="openMusicModal(); event.stopPropagation();">
+            <svg class="vinyl-icon" viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="11"   fill="#1a1a1a" stroke="rgba(255,255,255,0.22)" stroke-width="0.7"/>
+              <circle cx="12" cy="12" r="8.4"  fill="none"   stroke="rgba(255,255,255,0.09)" stroke-width="0.8"/>
+              <circle cx="12" cy="12" r="5.8"  fill="none"   stroke="rgba(255,255,255,0.09)" stroke-width="0.8"/>
+              <circle cx="12" cy="12" r="3.6"  fill="#1b6db5"/>
+              <circle cx="12" cy="12" r="1.3"  fill="#111"/>
+            </svg>
+            <span class="music-label">Playlist auswählen</span>
+          </div>
+          <div id="mini-player" style="display:none;" title="Musik auswählen" onclick="openMusicModal(); event.stopPropagation();">
+            <span class="sap-nav-mini-dot"></span>
+            <span id="mini-player-name">–</span>
+            <button id="mini-player-toggle" onclick="toggleMiniPlayer(); event.stopPropagation();" title="Pause/Weiter">⏸</button>
+          </div>
+          <!-- Demo-Song für die Playlist "Lieblingssongs" -->
+          <audio id="liked-audio" src="assets/lieblingssong.mp3" loop preload="auto"></audio>
+
+          <!-- ── Musik-Auswahl-Modal ──────────────────────────────── -->
+          <div id="music-modal" style="display:none;">
+            <div class="mm-header">
+              <button class="mm-close" onclick="closeMusicModal(); event.stopPropagation();">×</button>
+              <div class="mm-title">Musik für deinen Auftrag</div>
+              <div class="mm-sub">Läuft automatisch während dem Scan</div>
+              <div class="spotify-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#1DB954">
+                  <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                </svg>
+                <span>Powered by Spotify</span>
+                <a href="https://open.spotify.com" target="_blank" class="spotify-open-link">In Spotify öffnen ↗</a>
+              </div>
+            </div>
+            <div class="mm-list" id="mm-list"><!-- wird per JS befüllt --></div>
+            <div class="mm-footer">Musik startet beim Scan-Start und stoppt danach.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── SCREEN 2 – Scanner ─────────────────────────────────── -->
+      <div class="screen" id="screen-2">
+        <!-- sap-navbar wird per JS eingefügt (buildSapNavbar) -->
+        <div id="scan-area">
+          <!-- Kamera-Sucher-Ecken -->
+          <div class="scan-corner sc-tl"></div>
+          <div class="scan-corner sc-tr"></div>
+          <div class="scan-corner sc-bl"></div>
+          <div class="scan-corner sc-br"></div>
+          <div id="scan-active-label">SCAN AKTIV</div>
+          <div id="scan-line"></div>
+          <div id="progress-pct-large">0%</div>
+          <div id="scan-bottom">
+            <div id="scan-bar-wrap"><div id="scan-bar-fill"></div></div>
+            <div id="scan-status-text">
+              <span class="blink-dot green"></span>
+              <span id="scan-msg-text">Scanner wird initialisiert...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── SCREEN 3 – Ergebnis OK ─────────────────────────────── -->
+      <div class="screen" id="screen-3">
+        <div class="result-backdrop">
+          <img src="assets/sap_screenshot_neu.png" alt="" aria-hidden="true">
+          <div class="result-overlay">
+            <div class="result-header ok">
+              <!-- SVG check icon statt Emoji -->
+              <svg viewBox="0 0 18 18" width="18" height="18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="8" fill="#166534" opacity="0.12"/>
+                <polyline points="5,9.5 7.5,12 13,6" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Scan abgeschlossen – Drohne erkannt
+            </div>
+            <div class="result-orderbar">Auftrag <strong>1004813</strong> &nbsp;·&nbsp; DROHNE KOMPLETT &nbsp;·&nbsp; Vorgang 0010</div>
+            <div class="result-body">
+              <div class="result-grid">
+                <div class="r-row">
+                  <span class="r-label">Gutmenge</span>
+                  <span class="r-chips">
+                    <span class="value-chip">1 ST</span>
+                    <span class="badge green">
+                      <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true"><polyline points="2,6.5 5,9.5 10,3" stroke="#166534" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      automatisch erkannt
+                    </span>
+                  </span>
+                </div>
+                <div class="r-row">
+                  <span class="r-label">Typenschild</span>
+                  <span class="badge green">
+                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true"><polyline points="2,6.5 5,9.5 10,3" stroke="#166534" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    korrekt angebracht
+                  </span>
+                </div>
+                <div class="r-row">
+                  <span class="r-label">Techn. Prüfung</span>
+                  <span class="badge green">
+                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true"><polyline points="2,6.5 5,9.5 10,3" stroke="#166534" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    bestanden
+                  </span>
+                </div>
+              </div>
+              <div class="action-hint">
+                Alles korrekt? Dann <strong>Fertigstellen-Button</strong> (roter Buzzer rechts) drücken.
+              </div>
+              <div class="manual-accordion">
+                <div class="manual-toggle" onclick="toggleManual('s3')">
+                  <span>Manuell anpassen</span>
+                  <svg class="manual-chevron" id="chevron-s3"
+                       viewBox="0 0 12 12" width="16" height="16"
+                       fill="none" aria-hidden="true">
+                    <polyline points="2,4 6,8 10,4"
+                              stroke="#444" stroke-width="1.8"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="manual-section" id="manual-s3" style="display:none">
+                  <div class="m-row">
+                    <span class="m-label">Gutmenge</span>
+                    <input type="number" class="f-input" id="in-gutmenge" value="1" min="0" max="99">
+                    <span class="f-unit">ST</span>
+                  </div>
+                  <div class="m-row">
+                    <span class="m-label">Ausschuss</span>
+                    <input type="number" class="f-input" id="in-ausschuss" value="0" min="0" max="99">
+                    <span class="f-unit">ST</span>
+                  </div>
+                  <div id="manual-confirm-hint" style="display:none;">
+                    ✎ Werte angepasst — bitte Fertigstellen-Button (roter Buzzer) drücken.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="result-footer-note">
+              <button class="btn btn-ghost" onclick="rescan()">↻ Neu scannen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── SCREEN 4 – Erfolg ─────────────────────────────────────── -->
+      <div class="screen" id="screen-4">
+        <!-- sap-navbar wird per JS eingefügt (buildSapNavbar) -->
+        <div class="success-bg">
+          <!-- Konfetti-Canvas (pure JS, kein Framework) -->
+          <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+          <!-- SVG-Icon statt Emoji -->
+          <svg class="success-svg-icon" viewBox="0 0 80 80" width="72" height="72" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="36" fill="rgba(74,222,128,0.1)" stroke="#4ade80" stroke-width="2"/>
+            <polyline points="24,42 34,53 57,27" stroke="#4ade80" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <div class="success-title">Rückmeldung erfolgreich gesichert</div>
+          <div class="success-card">
+            <div class="success-grid">
+              <span class="sk">Auftrag</span><span class="sv">1004813</span>
+              <span class="sk">Gutmenge</span><span class="sv" id="s4-gutmenge">1 ST</span>
+              <span class="sk">Ausschuss</span><span class="sv" id="s4-ausschuss">0 ST</span>
+              <span class="sk">Typenschild</span><span class="sv">DROHNE KOMPLETT</span>
+            </div>
+          </div>
+          <div class="success-ts" id="s4-timestamp"></div>
+          <div class="success-daily-count">
+            Heute fertiggestellte Drohnen: <span id="s4-daily-count">0</span>
+          </div>
+          <button id="btn-next-order" onclick="nextOrder()">Nächster Auftrag &nbsp;→</button>
+        </div>
+      </div>
+
+      <!-- ─── SCREEN 5 – Fehler ─────────────────────────────────────── -->
+      <div class="screen" id="screen-5">
+        <div class="result-backdrop">
+          <img src="assets/sap_screenshot_neu.png" alt="" aria-hidden="true">
+          <div class="result-overlay">
+            <div class="result-header error">
+              <!-- SVG X icon statt Emoji – zugleich Schließen-Button für das Modal -->
+              <svg viewBox="0 0 18 18" width="18" height="18" fill="none"
+                   onclick="resetAll()" style="cursor:pointer;" title="Schließen"
+                   role="button" aria-label="Modal schließen">
+                <circle cx="9" cy="9" r="8" fill="#991b1b" opacity="0.12"/>
+                <line x1="5.5" y1="5.5" x2="12.5" y2="12.5" stroke="#991b1b" stroke-width="2" stroke-linecap="round"/>
+                <line x1="12.5" y1="5.5" x2="5.5" y2="12.5" stroke="#991b1b" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Typenschild nicht lesbar
+            </div>
+            <div class="result-orderbar">Auftrag <strong>1004813</strong> &nbsp;·&nbsp; DROHNE KOMPLETT &nbsp;·&nbsp; Vorgang 0010</div>
+            <div class="result-body">
+              <div class="result-grid">
+                <div class="r-row">
+                  <span class="r-label">Gutmenge</span>
+                  <span class="badge green">
+                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true"><polyline points="2,6.5 5,9.5 10,3" stroke="#166534" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    1 Stück &mdash; automatisch erkannt
+                  </span>
+                </div>
+                <div class="r-row">
+                  <span class="r-label">Typenschild</span>
+                  <span class="badge red">
+                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5" stroke="#991b1b" stroke-width="1.8" stroke-linecap="round"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5" stroke="#991b1b" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    nicht lesbar &mdash; bitte prüfen
+                  </span>
+                </div>
+                <div class="r-row">
+                  <span class="r-label">Techn. Prüfung</span>
+                  <span class="badge green">
+                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true"><polyline points="2,6.5 5,9.5 10,3" stroke="#166534" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    bestanden
+                  </span>
+                </div>
+              </div>
+              <div class="error-box">
+                Typenschild nicht erkannt – bitte Typenschild prüfen und neu scannen.
+              </div>
+              <div class="manual-accordion">
+                <div class="manual-toggle" onclick="toggleManual('s5')">
+                  <span>Trotzdem manuell sichern</span>
+                  <!-- SVG-Chevron, identisch zu Screen 3 (gleiche Größe/Proportion) -->
+                  <svg class="manual-chevron" id="chevron-s5"
+                       viewBox="0 0 12 12" width="16" height="16"
+                       fill="none" aria-hidden="true">
+                    <polyline points="2,4 6,8 10,4"
+                              stroke="#444" stroke-width="1.8"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="manual-section" id="manual-s5" style="display:none">
+                  <div class="m-row">
+                    <span class="m-label">Gutmenge</span>
+                    <input type="number" class="f-input" id="in-gutmenge-err" value="1" min="0" max="99">
+                    <span class="f-unit">ST</span>
+                  </div>
+                  <button class="btn btn-danger" style="margin-top:8px;width:100%;" onclick="saveResult()">Trotzdem sichern</button>
+                </div>
+              </div>
+            </div>
+            <div class="result-footer-note">
+              <button class="btn btn-sap" onclick="rescan()">↻ Neu scannen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /monitor-bezel -->
+    <div class="monitor-neck"></div>
+    <div class="monitor-foot"></div>
+  </div><!-- /monitor-wrapper -->
+
+  <!-- ── Grüner Buzzer (Start, unten links) ──────────────────────────────── -->
+  <div class="buzzer-wrap" id="buzzer-start">
+    <button class="buzzer-btn green" id="btn-start" onclick="startScan()" disabled>▶</button>
+    <div class="buzzer-label">Mengenrückmeldung starten</div>
+  </div>
+
+  <!-- ── Roter Buzzer (Fertigstellen, unten rechts) ───────────────────────── -->
+  <div class="buzzer-wrap" id="buzzer-save">
+    <button class="buzzer-btn red" id="btn-save" onclick="saveBuzzer()" disabled>✓</button>
+    <div class="buzzer-label">Fertigstellen</div>
+  </div>
+
+</div><!-- /factory-hall -->
+
+<!-- ── Dev Tools (intern, nicht Teil des Prototyps) ────────────────────── -->
+<div id="dev-tools">
+  <button class="dev-btn" onclick="playResetSound(); hardReset();">↺ Reset</button>
+  <button class="dev-btn" onclick="runError()">⚠ Fehlerfall</button>
+</div>
+
+<!-- ── Demo Controls ─────────────────────────────────────────────────── -->
+<div id="demo-bar">
+  <button class="demo-btn" data-step="1" onclick="go(1)">1 Bereit</button>
+  <button class="demo-btn" data-step="2" onclick="go(2)">2 Scanner</button>
+  <button class="demo-btn" data-step="3" onclick="go(3)">3 Ergebnis</button>
+  <button class="demo-btn" data-step="4" onclick="go(4)">4 Erfolg</button>
+</div>
+
+<!--
+  JavaScript
+  Bibliothek: jQuery 3.7.1 (MIT) – https://jquery.com/
+  KI-Assistenz: Claude Code (Anthropic) – https://claude.ai/code
+-->
+<script>
+$(function () {
+
+  /* ── State ─────────────────────────────────────────────────────── */
+  var state = { scanTimer: null, isError: false };
+  var completedToday = 0;
+
+  /* ── Screen Management ────────────────────────────────────────────── */
+  function showScreen(id) {
+    $('.screen').removeClass('active');
+    $('#screen-' + id).addClass('active');
+    /* Demo-Bar: aktuellen Schritt hervorheben – Fehlerfall (5) zählt
+       dabei wie "3 Ergebnis", da es derselbe Ablaufschritt ist */
+    var demoStep = (id === 5) ? 3 : id;
+    $('.demo-btn').removeClass('active');
+    $('.demo-btn[data-step="' + demoStep + '"]').addClass('active');
+    /* speech bubble only on screen 1 */
+    if (id === 1) { $('#speech-bubble').fadeIn(250); }
+    else          { $('#speech-bubble').fadeOut(150); }
+    /* green start buzzer: only active on screen 1 (Bereit) */
+    if (id === 1) { activateStartBuzzer(); }
+    else          { deactivateStartBuzzer(); }
+    /* red buzzer: only active after successful scan (screen 3) */
+    if (id === 3) { activateSaveBuzzer(); }
+    else          { deactivateSaveBuzzer(); }
+    /* Mini-Player-Chip auf allen Screens synchron halten */
+    updateMusicOverlayView();
+    /* Konfetti nur bei echtem Erfolg – nicht wenn über den Fehlerfall
+       ("Trotzdem sichern") zum Erfolgs-Screen gewechselt wurde */
+    if (id === 4 && !state.isError) { setTimeout(launchConfetti, 80); }
+  }
+
+  /* ── Konfetti-Animation (Canvas, kein externes Framework) ──────── */
+  function launchConfetti() {
+    var canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    canvas.width  = canvas.offsetWidth  || canvas.parentElement.offsetWidth  || 600;
+    canvas.height = canvas.offsetHeight || canvas.parentElement.offsetHeight || 400;
+    canvas.style.opacity = '1';
+
+    var COLORS = ['#4ade80','#60a5fa','#fbbf24','#f472b6','#a78bfa','#ffffff','#34d399'];
+    var particles = [];
+    var N = 130;
+
+    for (var i = 0; i < N; i++) {
+      particles.push({
+        x  : Math.random() * canvas.width,
+        y  : -20 - Math.random() * canvas.height * 0.6,
+        w  : 5 + Math.random() * 9,
+        h  : 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        rs : (Math.random() - 0.5) * 0.14,
+        vy : 2.5 + Math.random() * 3.5,
+        vx : (Math.random() - 0.5) * 1.8,
+        col: COLORS[Math.floor(Math.random() * COLORS.length)]
+      });
+    }
+
+    var START  = Date.now();
+    var FALL   = 3500; /* ms of active falling */
+    var FADE   = 800;  /* ms of fade-out */
+
+    function tick() {
+      var elapsed = Date.now() - START;
+      if (elapsed > FALL + FADE) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.style.opacity = '0';
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      var globalAlpha = elapsed > FALL
+        ? Math.max(0, 1 - (elapsed - FALL) / FADE)
+        : 1;
+
+      particles.forEach(function (p) {
+        p.y   += p.vy;
+        p.x   += p.vx;
+        p.rot += p.rs;
+        /* wrap from bottom back to top for continuous rain */
+        if (p.y > canvas.height + 10) { p.y = -12; p.x = Math.random() * canvas.width; }
+        ctx.save();
+        ctx.globalAlpha = globalAlpha;
+        ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.col;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  /* ── Image Map: responsive coordinate scaling ───────────────────── */
+  /*
+   * <area> coords sind in Original-Pixeln (1898×1066).
+   * Bei responsiver Darstellung skalieren wir über data-coords.
+   */
+  function rescaleMap() {
+    var img = document.getElementById('sap-img');
+    if (!img || !img.naturalWidth) return;
+    var sx = img.offsetWidth  / img.naturalWidth;
+    var sy = img.offsetHeight / img.naturalHeight;
+    $('#sap-map area').each(function () {
+      var orig = $(this).data('coords');
+      if (!orig) return;
+      var parts  = String(orig).split(',').map(Number);
+      var scaled = parts.map(function (v, i) {
+        return Math.round(v * (i % 2 === 0 ? sx : sy));
+      });
+      $(this).attr('coords', scaled.join(','));
+    });
+  }
+  $('#sap-img').on('load', rescaleMap);
+  if ($('#sap-img')[0] && $('#sap-img')[0].complete) rescaleMap();
+  $(window).on('resize', rescaleMap);
+
+  /* ── Tooltip on hover ─────────────────────────────────────────────── */
+  $('#sap-map area').on('mousemove', function (e) {
+    var tip = $(this).data('tip');
+    if (tip) {
+      $('#sap-tooltip').text(tip).css({ left: e.clientX + 14, top: e.clientY - 30 }).show();
+    }
+  }).on('mouseleave', function () { $('#sap-tooltip').hide(); });
+
+  /* ── Toast ─────────────────────────────────────────────────────────── */
+  var toastTimer;
+  function showToast(msg) {
+    clearTimeout(toastTimer);
+    $('#toast').text(msg).addClass('show');
+    toastTimer = setTimeout(function () { $('#toast').removeClass('show'); }, 2200);
+  }
+
+  /* ── Scan Messages (30ms × 100 steps = 3 s) ─────────────────────── */
+  var SCAN_MSGS = [
+    { at:  5, text: 'Scanner aktiv – Drohne wird analysiert...' },
+    { at: 25, text: 'Geometrie erfasst – prüfe Typenschild...' },
+    { at: 50, text: 'Typenschild wird analysiert...' },
+    { at: 70, text: 'Menge wird gezählt...' },
+    { at: 85, text: 'Technische Prüfung läuft...' },
+    { at: 97, text: 'Scan abgeschlossen – übertrage Daten...' }
+  ];
+
+  function startScanAnim() {
+    var pct = 0;
+    $('#scan-line').addClass('scanning');
+    $('#scan-area').addClass('scanning-active');
+    $('#scan-bar-fill').css('width', '0%');
+    $('#progress-pct-large').text('0%');
+    $('#scan-msg-text').text('Scanner wird initialisiert...');
+
+    /* Scan-Sound nur wenn keine Musik ausgewählt ist */
+    state.scanTimer = setInterval(function () {
+      pct++;
+      $('#progress-pct-large').text(pct + '%');
+      $('#scan-bar-fill').css('width', pct + '%');
+      SCAN_MSGS.forEach(function (m) { if (pct === m.at) $('#scan-msg-text').text(m.text); });
+      if (pct >= 100) {
+        clearInterval(state.scanTimer);
+        state.scanTimer = null;
+        $('#scan-area').removeClass('scanning-active');
+        setTimeout(function () {
+          showScreen(state.isError ? 5 : 3);
+        }, 400);
+      }
+    }, 30);
+  }
+
+  /* ── Buzzer ─────────────────────────────────────────────────────────── */
+  function activateSaveBuzzer()    { $('#btn-save').prop('disabled', false).addClass('pulsing'); }
+  function deactivateSaveBuzzer()  { $('#btn-save').prop('disabled', true).removeClass('pulsing'); }
+  function activateStartBuzzer()   { $('#btn-start').prop('disabled', false).addClass('pulsing'); }
+  function deactivateStartBuzzer() { $('#btn-start').prop('disabled', true).removeClass('pulsing'); }
+
+  /* ── SAP Hotspot Handler ─────────────────────────────────────────── */
+  window.sapClick = function (e, area) {
+    switch (area) {
+      case 'mr': case 'vs': startScan(); break;
+      case 'prev': case 'next': resetAll(); break;
+      default: showToast('In dieser Demo nicht verfügbar'); break;
+    }
+  };
+
+  /* ── Manual expand/collapse ───────────────────────────────────────── */
+  window.toggleManual = function (id) {
+    var $section = $('#manual-' + id);
+    var willOpen  = !$section.is(':visible');
+    var $overlay  = $section.closest('.result-overlay');
+
+    $section.stop(true).slideToggle(260);
+    $('#chevron-' + id).toggleClass('open');
+
+    /* Scroll läuft parallel zum Aufklappen mit, statt erst danach zu starten –
+       so wächst der sichtbare Bereich am Stück mit, ohne Ruckler/Stocken.
+       Header/Footer bleiben dabei sticky, der Screen bleibt normal scrollbar. */
+    if (willOpen && $overlay.length) {
+      var overlayEl = $overlay[0];
+      var start = Date.now();
+      var DURATION = 320;
+      (function followScroll() {
+        overlayEl.scrollTop = overlayEl.scrollHeight;
+        if (Date.now() - start < DURATION) requestAnimationFrame(followScroll);
+      })();
+    }
+  };
+
+  /* ── Hinweis nach manueller Eingabe (Screen 3, "Manuell anpassen") ──── */
+  $('#in-gutmenge, #in-ausschuss').on('input', function () {
+    $('#manual-confirm-hint').show();
+    var overlayEl = $(this).closest('.result-overlay')[0];
+    if (overlayEl) {
+      var start = Date.now();
+      var DURATION = 320;
+      (function followScroll() {
+        overlayEl.scrollTop = overlayEl.scrollHeight;
+        if (Date.now() - start < DURATION) requestAnimationFrame(followScroll);
+      })();
+    }
+  });
+
+  /* ── Music System ─────────────────────────────────────────────────── */
+  var PLAYLISTS = [
+    { id:'werkshalle', cover:'werkshalle', icon:'🏭', name:'Werkshalle Beats', desc:'Speziell für die Produktion', freq:140, wave:'sawtooth', lfo:0.5,  sectionLabel:'Für dich' },
+    { id:'morgen',     cover:'morgen',     icon:'☀️', name:'Guten Morgen',     desc:'Für den Schichtstart',        freq:196, wave:'sine',     lfo:1.2  },
+    { id:'tophits',    cover:'tophits',    icon:'🎵', name:'Top Hits 2025',    desc:'Aktuelle Charts',             freq:175, wave:'triangle', lfo:1.6  },
+    { id:'deepfocus',  cover:'deepfocus',  icon:'🤫', name:'Deep Focus',       desc:'Ohne Text, nur Musik',        freq:65,  wave:'sine',     lfo:0.12 },
+    { id:'focus',      cover:'focus',      icon:'🎯', name:'Focus Flow',       desc:'Konzentrierte Beats',         freq:110, wave:'sine',     lfo:0.4  },
+    { id:'energy',     cover:'energy',     icon:'⚡', name:'Energy Boost',     desc:'Motivierende Tracks',         freq:220, wave:'triangle', lfo:2.0  },
+    { id:'rock',       cover:'rock',       icon:'🎸', name:'Rock Classics',    desc:'Klassiker für die Halle',     freq:165, wave:'sawtooth', lfo:0.9  },
+    { id:'chill',      cover:'chill',      icon:'🌊', name:'Chill Vibes',      desc:'Entspannte Hintergrundmusik', freq:82,  wave:'sine',     lfo:0.18 }
+  ];
+  var selectedPlaylist = null;
+  var musicPaused = false;
+  var audioCtx    = null;
+  var likedAudio  = document.getElementById('liked-audio');
+  var musicNodes  = null;
+
+  function playIcon(active) {
+    return active
+      ? '<svg class="pl-play" viewBox="0 0 16 16" width="16" height="16" fill="none"><circle cx="8" cy="8" r="7" fill="#1DB954"/><polygon points="6.5,5 12,8 6.5,11" fill="#000"/></svg>'
+      : '<svg class="pl-play" viewBox="0 0 16 16" width="16" height="16" fill="none"><circle cx="8" cy="8" r="7" stroke="#555" stroke-width="1.5"/><polygon points="6.5,5 12,8 6.5,11" fill="#555"/></svg>';
+  }
+
+  function buildMusicModal() {
+    var $list = $('#mm-list').empty();
+
+    /* Lieblingssongs – eigene Zeile ganz oben, wie Spotifys "Liked Songs" */
+    var likedActive = selectedPlaylist === 'liked';
+    $list.append(
+      '<div class="playlist-row' + (likedActive ? ' active' : '') + '" data-id="liked" onclick="selectPlaylist(\'liked\'); event.stopPropagation();">' +
+        '<div class="liked-songs-cover">♥</div>' +
+        '<div class="pl-info">' +
+          '<div class="playlist-title">Lieblingssongs</div>' +
+          '<div class="playlist-sub">Deine gespeicherten Tracks</div>' +
+        '</div>' +
+        playIcon(likedActive) +
+      '</div>'
+    );
+
+    PLAYLISTS.forEach(function (pl) {
+      if (pl.sectionLabel) {
+        $list.append('<div class="playlist-section-label">' + pl.sectionLabel + '</div>');
+      }
+      var isActive = pl.id === selectedPlaylist;
+      var cls = 'playlist-row' + (isActive ? ' active' : '');
+      $list.append(
+        '<div class="' + cls + '" data-id="' + pl.id + '" onclick="selectPlaylist(\'' + pl.id + '\'); event.stopPropagation();">' +
+          '<div class="pl-cover pl-cover-' + pl.cover + '" data-icon="' + pl.icon + '"></div>' +
+          '<div class="pl-info">' +
+            '<div class="playlist-title">' + pl.name + '</div>' +
+            '<div class="playlist-sub">' + pl.desc + '</div>' +
+          '</div>' +
+          playIcon(isActive) +
+        '</div>'
+      );
+    });
+    /* Kein Musik als Trennzeile + eigene Option */
+    var noneActive = selectedPlaylist === 'none';
+    $list.append('<hr class="mm-divider">');
+    $list.append(
+      '<div class="none-option' + (noneActive ? ' active' : '') + '" data-id="none" onclick="selectPlaylist(\'none\'); event.stopPropagation();">Keine Musik</div>'
+    );
+  }
+
+  window.openMusicModal  = function ()  { buildMusicModal(); $('#music-modal').fadeIn(140); };
+  window.closeMusicModal = function ()  { $('#music-modal').fadeOut(110); };
+  window.selectPlaylist  = function (id) {
+    /* Erneuter Klick auf die bereits aktive Playlist hebt die Auswahl wieder auf */
+    selectedPlaylist = (id === selectedPlaylist) ? null : id;
+    buildMusicModal(); /* rebuild to update active states + play icons */
+    startMusic(); /* sofortiges Feedback: Auswahl spielt direkt, Mini-Player erscheint */
+  };
+
+  /* Play/Pause-Toggle im Mini-Player – Player bleibt sichtbar, damit man
+     sofort wieder starten kann. Nur der globale Reset setzt ihn zurück. */
+  window.toggleMiniPlayer = function () {
+    musicPaused = !musicPaused;
+    var icon = musicPaused ? '▶' : '⏸';
+    $('#mini-player-toggle').text(icon);
+    $('.mini-pause').text(icon);
+    /* Navbar-Chips auf Screens 2-5 synchron halten */
+    $('.sap-nav-mini-player button').text(icon);
+    if (selectedPlaylist === 'liked' && likedAudio) {
+      if (musicPaused) likedAudio.pause(); else likedAudio.play().catch(function () {});
+    }
+  };
+
+  /* Zeigt entweder Icon+"Playlist auswählen" oder den Mini-Player,
+     je nachdem ob aktuell eine Playlist ausgewählt ist. */
+  function updateMusicOverlayView() {
+    var name = null;
+    if (selectedPlaylist === 'liked') {
+      name = 'Lieblingssongs';
+    } else if (selectedPlaylist && selectedPlaylist !== 'none') {
+      var pl = PLAYLISTS.find(function (p) { return p.id === selectedPlaylist; });
+      if (pl) name = pl.name;
+    }
+    if (name) {
+      $('#music-overlay').hide();
+      $('#mini-player-name').text(name);
+      $('#mini-player').css('display', 'flex');
+      /* Navbar-Chips auf Screens 2-5 synchron anzeigen */
+      $('.sap-nav-mini-name').text(name);
+      $('.sap-nav-mini-player').css('display', 'flex');
+    } else {
+      $('#mini-player').hide();
+      $('#music-overlay').css('display', 'flex');
+      $('.sap-nav-mini-player').hide();
+    }
+  }
+
+  $(document).on('click', function (e) {
+    if (!$(e.target).closest('#music-modal, #music-overlay').length) {
+      $('#music-modal').fadeOut(110);
+    }
+  });
+
+  function startMusic() {
+    /* Nur "Lieblingssongs" spielt echten Ton, alle anderen Playlists bleiben
+       bewusst stumm – nur die visuelle Auswahl/Anzeige wird aktualisiert. */
+    stopMusic();
+    musicPaused = false;
+    if (selectedPlaylist === 'liked' && likedAudio) {
+      likedAudio.currentTime = 0;
+      likedAudio.play().catch(function () {});
+    }
+    updateMiniChips();
+    updateMusicOverlayView();
+  }
+
+  function stopMusic() {
+    if (likedAudio) { likedAudio.pause(); likedAudio.currentTime = 0; }
+    if (musicNodes) {
+      try {
+        var t = audioCtx ? audioCtx.currentTime : 0;
+        musicNodes.gain.gain.linearRampToValueAtTime(0, t + 0.35);
+        var nodes = musicNodes;
+        setTimeout(function () { try { nodes.osc.stop(); nodes.lfo.stop(); } catch (ex) {} }, 450);
+      } catch (ex) {}
+      musicNodes = null;
+    }
+    musicPaused = false;
+    $('.mini-chip').hide();
+    $('#mini-player').hide();
+    $('.sap-nav-mini-player').hide();
+  }
+
+  /* ── Reset-Sound: kurzer, klar hörbarer absteigender Doppelton ──────────
+     Signalisiert eindeutig "zurückgesetzt" – per Web Audio erzeugt,
+     keine externe Audiodatei. Nutzt den vorhandenen audioCtx der Musik. */
+  window.playResetSound = function () {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var now = audioCtx.currentTime;
+      [880, 587].forEach(function (freq, i) {
+        var osc  = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        var t0 = now + i * 0.11;
+        gain.gain.setValueAtTime(0, t0);
+        gain.gain.linearRampToValueAtTime(0.22, t0 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.15);
+      });
+    } catch (ex) { /* Web Audio nicht verfügbar */ }
+  };
+
+  window.toggleMusicPause = function () {
+    musicPaused = !musicPaused;
+    $('.mini-pause').text(musicPaused ? '▶' : '⏸');
+    $('#mini-player-toggle').text(musicPaused ? '▶' : '⏸');
+    if (selectedPlaylist === 'liked' && likedAudio) {
+      if (musicPaused) likedAudio.pause(); else likedAudio.play().catch(function () {});
+    }
+  };
+
+  function updateMiniChips() {
+    var name = null;
+    if (selectedPlaylist === 'liked') {
+      name = 'Lieblingssongs';
+    } else {
+      var pl = PLAYLISTS.find(function (p) { return p.id === selectedPlaylist; });
+      if (pl) name = pl.name;
+    }
+    if (!name) {
+      $('.mini-chip').hide();
+      $('#mini-player').hide();
+      return;
+    }
+    $('.mini-name').text(name);
+    $('.mini-pause').text('⏸');
+    $('.mini-chip').css('display', 'flex');
+    $('#mini-player-name').text(name);
+    $('#mini-player').css('display', 'flex');
+  }
+
+  /* ── Public Actions ─────────────────────────────────────────────────── */
+  window.startScan = function () {
+    if (state.scanTimer) { clearInterval(state.scanTimer); state.scanTimer = null; }
+    $('#scan-line').removeClass('scanning');
+    closeMusicModal();
+    showScreen(2);
+    /* Start-Button bewusst lautlos – kein Sound-Feedback beim Klick */
+    setTimeout(startScanAnim, 80);
+  };
+
+  window.rescan = function () { showScreen(1); };
+
+  window.saveResult = function () {
+    var g = parseInt($('#in-gutmenge').val(), 10);
+    var a = parseInt($('#in-ausschuss').val(), 10);
+    if (isNaN(g)) g = 1;
+    if (isNaN(a)) a = 0;
+    $('#s4-gutmenge').text(g + ' ST');
+    $('#s4-ausschuss').text(a + ' ST');
+    var now = new Date();
+    $('#s4-timestamp').text(
+      'Gesichert am ' + now.toLocaleDateString('de-DE') +
+      ' um ' + now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+    );
+    completedToday++;
+    $('#s4-daily-count').text(completedToday);
+    showScreen(4);
+  };
+
+  window.saveBuzzer = function () {
+    if ($('#screen-3').hasClass('active')) saveResult();
+  };
+
+  window.nextOrder = function () { resetAll(); }; /* Zähler läuft weiter */
+
+  /* Vollständiger Reset inkl. Tageszähler – nur über den Reset-Button */
+  window.hardReset = function () {
+    completedToday = 0;
+    $('#s4-daily-count').text(0);
+    resetAll();
+  };
+
+  window.resetAll = function () {
+    if (state.scanTimer) { clearInterval(state.scanTimer); state.scanTimer = null; }
+    state.isError = false;
+    stopMusic();
+    selectedPlaylist = null;
+    musicPaused = false;
+    buildMusicModal();
+    updateMusicOverlayView();
+    $('#scan-line').removeClass('scanning');
+    $('#scan-area').removeClass('scanning-active');
+    $('#in-gutmenge').val(1);
+    $('#in-ausschuss').val(0);
+    $('#in-gutmenge-err').val(1);
+    $('#manual-s3, #manual-s5').hide();
+    $('#manual-confirm-hint').hide();
+    showScreen(1);
+  };
+
+  /* ── Demo Controls ───────────────────────────────────────────────── */
+  window.go = function (id) {
+    if (state.scanTimer) { clearInterval(state.scanTimer); state.scanTimer = null; }
+    stopMusic();
+    $('#scan-line').removeClass('scanning');
+    $('#scan-area').removeClass('scanning-active');
+    /* Demo-Shortcut zu Screen 4: Timestamp setzen damit er sichtbar ist */
+    if (id === 4) {
+      var now = new Date();
+      $('#s4-timestamp').text(
+        'Gesichert am ' + now.toLocaleDateString('de-DE') +
+        ' um ' + now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+      );
+      $('#s4-daily-count').text(completedToday);
+    }
+    showScreen(id);
+  };
+
+  window.runError = function () {
+    if (state.scanTimer) { clearInterval(state.scanTimer); state.scanTimer = null; }
+    state.isError = true;
+    closeMusicModal();
+    showScreen(2);
+    startMusic();
+    setTimeout(startScanAnim, 80);
+  };
+
+  /* ── Shared SAP Navbar ──────────────────────────────────────────────── */
+  function buildSapNavbar(crumb) {
+    return (
+      '<div class="sap-navbar">' +
+        '<div class="sap-navbar-title">' +
+          '<span class="sap-logo-block">SAP</span>' +
+          '<span class="sap-navbar-sep">|</span>' +
+          '<span class="sap-navbar-app">Orise Manufacturing Manager</span>' +
+          '<span class="sap-navbar-crumb">&rsaquo; ' + crumb + '</span>' +
+        '</div>' +
+        '<div class="sap-navbar-header">' +
+          '<div class="sap-navbar-info">' +
+            '<span class="sap-navbar-auftnr">Auftrag: 1004813</span>' +
+            '<span class="sap-navbar-meta">&middot; Sollmenge: 1.00 ST &middot; Material: DROHNE KOMPLETT</span>' +
+          '</div>' +
+          '<div class="sap-navbar-actions">' +
+            '<span class="sap-navbar-action">Komponenten</span>' +
+            '<span class="sap-navbar-action">FHM</span>' +
+            '<span class="sap-navbar-action">Serial-Nr.</span>' +
+            '<span class="sap-navbar-action">&raquo; Flow</span>' +
+            '<span class="sap-navbar-action">Notizen</span>' +
+            '<span class="sap-navbar-action">&uarr; Anlagen</span>' +
+          '</div>' +
+          '<div class="sap-nav-mini-player">' +
+            '<span class="sap-nav-mini-dot"></span>' +
+            '<span class="sap-nav-mini-name"></span>' +
+            '<button class="sap-nav-mini-btn" onclick="toggleMiniPlayer(); event.stopPropagation();" title="Pause/Weiter">⏸</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+  $('#screen-2').prepend(buildSapNavbar('Mengenrückmeldung'));
+  $('#screen-3').prepend(buildSapNavbar('Scan abgeschlossen'));
+  $('#screen-4').prepend(buildSapNavbar('Rückmeldung gesichert'));
+  $('#screen-5').prepend(buildSapNavbar('Typenschild nicht lesbar'));
+
+  /* ── Init ───────────────────────────────────────────────────────────── */
+  showScreen(1);
+});
+</script>
+</body>
+</html>

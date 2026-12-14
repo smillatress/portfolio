@@ -1,0 +1,1167 @@
+/* scanners.css – Subteam_Tress_Doering
+   Bindet die zentrale base.css ein (CI-Variablen: Farben, Fonts, Spacing,
+   Radius, Transitions). Alle eigenen, seitenspezifischen Styles für
+   scanners.html kommen ausschließlich hier rein, nicht in base.css.
+
+   Umgesetzt nach dem Claude-Design-Export "Scanners.dc.html": Struktur/
+   Inhalte 1:1 übernommen, aber alle Farben/Fonts/Radien/Abstände auf
+   unsere base.css-Variablen gemappt (kein Hex/px aus dem Export
+   übernommen, wo es dafür schon eine Variable gibt). Navbar/Footer/
+   Eyebrow-Label/Card-Hover nutzen bewusst dieselben Klassen wie die
+   Homepage (.site-header, .hero-eyebrow, .card ...) für einheitliches
+   Erscheinungsbild über die ganze Website hinweg. */
+
+   
+@import url("../../base.css");
+
+
+/*
+  ============================================================
+  HINWEIS ZUR ENTSTEHUNG DES QUELLCODES
+  ============================================================
+  Der vorliegende Quellcode (HTML, CSS und JavaScript) wurde
+  vollständig mittels generativer KI (Claude Code, Anthropic via Integration in VS Code)
+  erstellt. Sämtliche Code-Zeilen dieser Datei stammen aus der
+  KI-generierten Ausgabe; eine manuelle Erstellung oder
+  Bearbeitung des Codes durch das Team fand nicht statt.
+
+  Verantwortlich für Konzeption, Anforderungen, Prompts sowie
+  Überprüfung und Weiterentwicklung der generierten Ergebnisse:
+  Treß, Smilla und Döring, Marie.
+
+  Dieser Hinweis dient der Transparenz im Rahmen des Kurses
+  "User-Centered Design & Development" (Prof. Dr. Andrea
+  Kohlhase, HNU), Sommersemester 2026, IMUK 5.
+  ============================================================
+/*
+/* --------------------------------------------------------------------------
+   Vertikaler Abstand zwischen Page-Sections (analog .process-section/
+   .cases-section aus home.css)
+   -------------------------------------------------------------------------- */
+.section {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+}
+
+.section-light {
+  background-color: var(--color-primary-light);
+}
+
+.section-heading-center {
+  text-align: center;
+}
+
+.section-lead-center {
+  text-align: center;
+  max-width: 760px;
+  margin: var(--space-md) auto 0;
+  color: var(--color-text-muted);
+}
+
+/* Eyebrow/Kicker-Label über Section-Überschriften (z. B. "About us",
+   "Our Case") — 1:1 aus home.css übernommen, da scanners.css home.css
+   nicht einbindet (jede Seite bekommt ihre eigenen CSS-Regeln). */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: var(--space-sm);
+}
+
+.hero-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  animation: pulse-dot 2.2s ease-in-out infinite;
+}
+
+/* Eyebrow-Label zentriert (Standard .hero-eyebrow oben ist inline-flex,
+   hier zusätzlich zentriert für Sections mit mittigem Textblock) */
+.center-eyebrow {
+  justify-content: center;
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Hero-Intro-Section (neue oberste Section, direkt unter der Navbar)
+   Text links / Bild-Platzhalter rechts, weißer Hintergrund. Spalten-Layout
+   1:1 nach dem Muster von ".case-columns" weiter unten (Stack auf Mobile,
+   Row ab 768px, "min-width:0" gegen zu breite Flex-Items).
+   -------------------------------------------------------------------------- */
+.hero-intro {
+  background-color: var(--color-white);
+}
+
+.hero-intro-columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 768px) {
+  .hero-intro-columns {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .hero-intro-text,
+  .hero-intro-visual-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.hero-intro-title {
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+  margin: 0 0 var(--space-md) 0;
+}
+
+.hero-intro-title-accent {
+  color: var(--color-primary);
+}
+
+.hero-intro-title-muted {
+  color: var(--color-text-muted);
+}
+
+.hero-intro-lead {
+  color: var(--color-text-muted);
+  font-size: var(--fs-body);
+  max-width: 520px;
+  margin: 0 0 var(--space-lg) 0;
+}
+
+.hero-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* .btn-primary/.btn-secondary selbst setzen kein text-decoration:none -
+   das übernehmen sonst die geteilten "a"-Reset-Regeln für .hero/.site-
+   footer/.site-header aus base.css. Diese Buttons sitzen in keiner davon,
+   deshalb hier explizit setzen (sonst rendert der Browser-Standard-
+   Linkunterstrich). */
+.hero-intro-actions a {
+  text-decoration: none;
+}
+
+/* Freigestelltes "floating" Bild rechts (Scan-Station-Foto). Border-radius/
+   object-fit/max-width/display kommen schon vom globalen "img"-Reset in
+   base.css - hier nur noch das Seitenverhältnis (deckt sich mit der realen
+   Bildgröße 1536x1024, daher keine Croppping-Überraschungen durch
+   object-fit:cover) und der weiche, große Schwebeschatten dazu. Zwei
+   gestapelte Schatten (groß+diffus weiter unten, kleiner+dichter direkt am
+   Bild) wirken plastischer als ein einzelner box-shadow. */
+.hero-intro-visual {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.25), 0 12px 24px -8px rgba(0, 0, 0, 0.15);
+}
+
+/* --------------------------------------------------------------------------
+   Hero / Statement-Zitat (ehemals oberste Section, jetzt weiter unten)
+   -------------------------------------------------------------------------- */
+.quote-hero {
+  max-width: 900px;
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+}
+
+.quote-hero-text {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-white);
+  font-size: var(--fs-h2);
+  line-height: 1.25;
+  margin: 0 0 var(--space-md) 0;
+}
+
+.quote-hero-attribution {
+  font-family: var(--font-body);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Kompakte Variante: jetzt ein kurzes Abschluss-Zitat vor der Team-
+   Vorstellung statt der vollen Hero-Section ganz oben — weniger Padding,
+   kleinere Schrift. */
+.quote-hero--compact {
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-lg);
+}
+
+.quote-hero--compact .quote-hero-text {
+  font-size: var(--fs-h3);
+}
+
+/* --------------------------------------------------------------------------
+   About us / Team-Section
+   -------------------------------------------------------------------------- */
+.about-content {
+  max-width: 1000px;
+  text-align: center;
+}
+
+/* Überschreibt die globale h1-Größe (base.css setzt keine h1-Schriftgröße)
+   auf unsere vorhandene fs-h2-Stufe, statt einen neuen Wert zu erfinden */
+.section-title-lg {
+  font-size: var(--fs-h2);
+  text-transform: uppercase;
+  margin-bottom: var(--space-sm);
+}
+
+.about-subtitle {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-text);
+  font-size: var(--fs-h4);
+  margin: 0 0 var(--space-xl) 0;
+}
+
+.team-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-lg);
+}
+
+.team-member {
+  width: 200px;
+}
+
+/* Echtes Teamfoto, rechteckig mit abgerundeten Ecken (statt rund) —
+   gleicher Radius wie Bilder/Cards sonst auf der Seite */
+.team-photo {
+  width: 200px;
+  height: 240px;
+  margin: 0 auto var(--space-sm);
+  border-radius: var(--radius-image);
+  object-fit: cover;
+  transition: transform var(--transition);
+}
+
+.team-member:hover .team-photo {
+  transform: scale(1.04);
+}
+
+.team-member-name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-text);
+  font-size: var(--fs-body);
+  margin-bottom: var(--space-xs);
+}
+
+.team-member-role {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Case-Section (zweispaltig: Text + Bild-Platzhalter)
+   -------------------------------------------------------------------------- */
+/* Etwas mehr Luft für die gesamte Case-Section, zusätzlich zum
+   .section-Standardpadding */
+#case {
+  padding-top: calc(var(--space-xl) + var(--space-md));
+  padding-bottom: calc(var(--space-xl) + var(--space-md));
+}
+
+.case-columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 768px) {
+  .case-columns {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .case-text,
+  .case-image-wrap {
+    flex: 1;
+    /* Ohne das hier würde das Bild als Flex-Item nicht unter seine
+       intrinsische (sehr breite) Originalgröße schrumpfen können und
+       aus der Section herauslaufen. */
+    min-width: 0;
+  }
+}
+
+.case-text {
+  /* Verhindert, dass lange, nicht trennbare Wörter (z. B. "Mengenrückmeldung")
+     aus der Textspalte heraus ins Bild danaben laufen */
+  overflow-wrap: break-word;
+}
+
+.case-lead {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-size: var(--fs-h4);
+  margin: 0 0 var(--space-sm) 0;
+}
+
+/* height:auto statt fester Höhe + object-fit:cover, damit das Bild
+   komplett sichtbar bleibt (nichts wird abgeschnitten) und einfach im
+   eigenen Seitenverhältnis mitwächst */
+.case-image {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+}
+
+/* Wrapper, damit der Hervorhebungs-Rahmen absolut relativ zum Bild
+   positioniert werden kann */
+.case-image-wrap {
+  position: relative;
+}
+
+/* Rahmen um den Bereich "Endrückmeldung" bis "Sichern"/"Abbrechen" im Bild.
+   Position/Größe in % der Bildmaße kalibriert (Originalbild
+   vorher_cropped.png, 2873×1636px, Box ca. 1820,930 –
+   2580,1470px) – bleibt dadurch bei jeder gerenderten Bildgröße am
+   richtigen Fleck. Fliegt beim Scrollen ins Bild ein und bleibt stehen. */
+.case-image-highlight {
+  position: absolute;
+  left: 62%;
+  top: 55.3%;
+  width: 29%;
+  height: 36%;
+  border: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(28px) scale(0.9);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s,
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+  -webkit-transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s,
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+}
+
+.case-image-highlight.is-visible {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  -webkit-transform: translateX(0) scale(1);
+}
+
+/* --------------------------------------------------------------------------
+   Grauer Bild-Platzhalter (Case/Prototype/Carousel), bis echte Bilder da sind
+   -------------------------------------------------------------------------- */
+.placeholder-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  background-color: var(--color-white);
+  border: 2px dashed var(--color-text-muted);
+  border-radius: var(--radius-image);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  text-align: center;
+  padding: var(--space-sm);
+}
+
+.section-light .placeholder-image {
+  background-color: var(--color-white);
+}
+
+/* --------------------------------------------------------------------------
+   Keyword-Cards (Problem-Section)
+   -------------------------------------------------------------------------- */
+.keyword-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: var(--space-lg) 0;
+}
+
+@media (min-width: 768px) {
+  .keyword-row {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .keyword-row > .keyword-card {
+    flex: 1;
+  }
+
+  /* Mittlere Karte etwas größer + leicht nach oben versetzt, für mehr
+     visuelle Bewegung statt drei identischer Kacheln. Der Versatz läuft
+     über margin-top (statt transform), damit er sich mit dem
+     Hover-transform (Anheben) nicht in die Quere kommt. */
+  .keyword-row > .keyword-card:nth-child(2) {
+    flex: 1.12;
+    margin-top: calc(var(--space-md) * -1);
+  }
+}
+
+/* Karte selbst ist nur noch der 3D-Bühnenraum (perspective) für den Flip;
+   Hintergrund/Schatten/Padding wandern auf Vorder- und Rückseite, weil
+   beide Flächen unabhängig voneinander sichtbar/unsichtbar sind. Feste
+   Höhe nötig, da .keyword-card-front/-back absolut positioniert sind und
+   sonst nichts zur Höhe des Elternelements beitragen würden. */
+.keyword-card {
+  height: 320px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  perspective: 1200px;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+/* Höhere Spezifität als ".animate-on-scroll[data-animation=fly-in].is-visible"
+   aus base.css nötig (3 Klassen-Selektoren), sonst gewinnt dessen
+   "transform: scale(1) translateY(0)" nach Abschluss der Einfliege-
+   Animation und der Hover-Lift greift optisch nicht. Der Flip selbst
+   sitzt auf ".keyword-card-inner" (siehe unten), damit sich Lift- und
+   Flip-Transform nicht gegenseitig überschreiben. */
+.keyword-row .keyword-card:hover {
+  transform: translateY(-8px);
+}
+
+/* Gestaffeltes Einfliegen — gleiches Prinzip wie .cases-grid .case-card
+   in home.css, nur mit eigenen Selektoren für die Keyword-Cards hier. */
+.keyword-row .keyword-card:nth-child(1) { transition-delay: 0s; }
+.keyword-row .keyword-card:nth-child(2) { transition-delay: 0.12s; }
+.keyword-row .keyword-card:nth-child(3) { transition-delay: 0.24s; }
+
+/* --------------------------------------------------------------------------
+   3D-Flip (Hover, Tastatur-Fokus, ".is-flipped" per Klick über script.js
+   als Touch-Fallback siehe initKeywordCardFlip)
+   -------------------------------------------------------------------------- */
+.keyword-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.55s ease;
+  transform-style: preserve-3d;
+}
+
+.keyword-row .keyword-card:hover .keyword-card-inner,
+.keyword-row .keyword-card:focus-within .keyword-card-inner,
+.keyword-row .keyword-card.is-flipped .keyword-card-inner {
+  transform: rotateY(180deg);
+}
+
+.keyword-card-front,
+.keyword-card-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-lg) var(--space-md);
+  background-color: var(--color-white);
+  border-top: 3px solid var(--color-primary);
+  border-radius: var(--radius-image);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.keyword-card-back {
+  transform: rotateY(180deg);
+}
+
+.keyword-card-back-text {
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Icon-Kreis über der Nummer/dem Stichwort — dezenter blasser Kreis mit
+   orangenem Icon, Nummer als kleines Label darunter (Ergänzung, kein
+   Ersatz). */
+.keyword-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-sm);
+  border-radius: 50%;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.keyword-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.keyword-number {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--fs-small);
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-xs);
+}
+
+.keyword-text {
+  font-family: var(--font-heading);
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: var(--fs-h4);
+}
+
+/* --------------------------------------------------------------------------
+   Process-Accordion ("Our Process")
+   --------------------------------------------------------------------------
+   4 Items, immer nur eins gleichzeitig offen (Logik in script.js,
+   initProcessAccordion). Auf-/Zuklappen läuft rein über CSS via
+   grid-template-rows 0fr -> 1fr (in aktuellen Chrome/Firefox/Safari-
+   Versionen unterstützt) - dadurch passt sich die Höhe automatisch an den
+   Inhalt an, ganz ohne JS-Höhenmessung.
+   -------------------------------------------------------------------------- */
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.accordion-item {
+  background-color: var(--color-white);
+  border-radius: var(--radius-image);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.accordion-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  background: none;
+  border: none;
+  padding: var(--space-md) var(--space-lg) var(--space-xs);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Kurzer, immer sichtbarer Teaser-Satz unter der Überschrift (auch
+   zugeklappt), damit die Balken nicht so leer wirken. Bewusst AUSSERHALB
+   von .accordion-panel, damit er nicht mit ein-/ausklappt. */
+.accordion-subtitle {
+  margin: 0 var(--space-lg) var(--space-md);
+  padding-left: calc(var(--fs-h3) + var(--space-md));
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}
+
+.accordion-number {
+  flex-shrink: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: var(--fs-h3);
+}
+
+.accordion-title {
+  flex: 1;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: var(--fs-h4);
+}
+
+.accordion-chevron {
+  flex-shrink: 0;
+  color: var(--color-primary);
+  font-size: var(--fs-h4);
+  transition: transform var(--transition);
+  -webkit-transition: transform var(--transition);
+}
+
+.accordion-item.is-open .accordion-chevron {
+  transform: rotate(180deg);
+  -webkit-transform: rotate(180deg);
+}
+
+.accordion-panel {
+  display: grid;
+  /* WICHTIG: "0fr" allein hat implizit eine automatische Mindesthöhe
+     (entspricht minmax(auto, 0fr)) und kollabiert dadurch NICHT vollständig,
+     wenn der Inhalt (Bilder etc.) eine eigene Mindesthöhe mitbringt -
+     deshalb explizit minmax(0, ...), damit der Balken im zugeklappten
+     Zustand wirklich auf 0 zusammenfällt. */
+  grid-template-rows: minmax(0, 0fr);
+  opacity: 0;
+  transition: grid-template-rows 0.4s ease, opacity 0.4s ease;
+}
+
+.accordion-item.is-open .accordion-panel {
+  grid-template-rows: minmax(0, 1fr);
+  opacity: 1;
+}
+
+.accordion-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+  /* Mehr Abstand oben, wenn aufgeklappt, damit es nicht zu eng wirkt */
+  padding: var(--space-md) var(--space-lg) var(--space-xl);
+}
+
+.accordion-intro {
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-md) 0;
+}
+
+/* Zweispaltiges Layout innerhalb eines Accordion-Items (Persona-Foto +
+   Stichpunkte, bzw. die beiden AOI-Bilder nebeneinander) */
+.accordion-columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+@media (min-width: 768px) {
+  .accordion-columns {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .accordion-columns > * {
+    flex: 1;
+    /* ohne dies könnten Bilder als Flex-Items nicht unter ihre
+       intrinsische Breite schrumpfen und die Spalte sprengen */
+    min-width: 0;
+  }
+}
+
+.accordion-image {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-image);
+}
+
+.accordion-video {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-image);
+  background-color: var(--color-text);
+  display: block;
+}
+
+/* Persona-Stichpunktliste: kleine orange Punkte statt Standard-Bullets */
+.persona-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+}
+
+.persona-list li {
+  position: relative;
+  padding-left: var(--space-md);
+  margin-bottom: var(--space-sm);
+}
+
+.persona-list li:last-child {
+  margin-bottom: 0;
+}
+
+.persona-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+}
+
+.persona-highlight {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: var(--fs-h4);
+}
+
+/* --------------------------------------------------------------------------
+   Main Findings (Karten-Grid)
+   -------------------------------------------------------------------------- */
+.findings-container {
+  max-width: 1100px;
+}
+
+.findings-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+@media (min-width: 480px) {
+  .findings-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .findings-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.finding-card {
+  position: relative;
+  text-align: center;
+  padding: var(--space-lg) var(--space-sm);
+  border-top: 3px solid var(--color-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Höhere Spezifität als ".animate-on-scroll[data-animation=fly-in].is-visible"
+   aus base.css nötig (3 Klassen-Selektoren), sonst gewinnt dessen
+   "transform: scale(1) translateY(0)" nach Abschluss der Einfliege-
+   Animation und der Hover-Lift greift optisch nicht (gleicher Fund wie bei
+   .usp-card/.keyword-card). */
+.findings-grid .finding-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.22);
+}
+
+/* Gestaffeltes Einfliegen, gleiches Prinzip wie bei .usp-card. */
+.findings-grid .finding-card:nth-child(1) { transition-delay: 0s; }
+.findings-grid .finding-card:nth-child(2) { transition-delay: 0.12s; }
+.findings-grid .finding-card:nth-child(3) { transition-delay: 0.24s; }
+.findings-grid .finding-card:nth-child(4) { transition-delay: 0.36s; }
+
+/* Dezenter Punkt zwischen den Karten als visueller Rhythmus, nur wenn alle
+   vier tatsächlich in einer Zeile nebeneinander stehen (4-spaltiges Grid
+   ab 900px). Reines Pseudo-Element, kein zusätzliches DOM-Element nötig;
+   Position mittig im Grid-Gap über calc() aus --space-md berechnet. */
+@media (min-width: 900px) {
+  .findings-grid .finding-card:not(:nth-child(4n+1))::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--space-md) / -2 - 3px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    z-index: 1;
+  }
+}
+
+.finding-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto var(--space-sm);
+  border-radius: 50%;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.finding-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Kreisförmiger Rahmen um jede Kennzahl — bei den drei Prozent-Karten liegt
+   zusätzlich ein Fortschrittsring (".finding-ring-fill") über der blassen
+   Kreisspur; bei "Fixations" (keine Prozentzahl) bleibt nur die Kreisspur
+   als dezenter Rahmen ohne Füllung. */
+.finding-stat-visual {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  margin: 0 auto var(--space-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.finding-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.finding-ring-track {
+  fill: none;
+  stroke: var(--color-primary-light);
+  stroke-width: 5;
+}
+
+/* Kreisumfang bei r=28 ist 2*pi*28 ≈ 175.93 — als Startzustand (Ring leer)
+   bereits per CSS gesetzt, damit die Karte auch ohne JS/vor dem Scroll-
+   Trigger korrekt "leer" aussieht. script.js (playRingFill) berechnet den
+   Umfang zur Laufzeit erneut aus dem tatsächlichen Radius und animiert
+   stroke-dashoffset synchron zur Count-Up-Zahl. */
+.finding-ring-fill {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 175.93;
+  stroke-dashoffset: 175.93;
+  transition: stroke-dashoffset 1.2s ease-out;
+}
+
+.finding-number {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--fs-h4);
+  color: var(--color-primary);
+  line-height: 1;
+}
+
+/* "83–94%" ist deutlich breiter als die übrigen Kennzahlen und braucht
+   etwas mehr Platz im 104px-Kreis. */
+.finding-number--range {
+  font-size: var(--fs-body);
+}
+
+.finding-label {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  margin-bottom: var(--space-xs);
+}
+
+.finding-text {
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Prototype-Section
+   -------------------------------------------------------------------------- */
+.prototype-section {
+  text-align: center;
+}
+
+.prototype-heading {
+  max-width: 700px;
+}
+
+/* Ehemaliges "Our Motto" (eigene Claim-Section) jetzt als hervorgehobene
+   Unterzeile direkt unter der "Our Solution"-Überschrift — deutlich
+   kleiner als das h2, aber klar größer/kräftiger als Fließtext. */
+.prototype-motto {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--fs-h4);
+  color: var(--color-primary);
+  margin: 0 0 var(--space-lg) 0;
+}
+
+/* Container um den iframe: dezenter Rahmen/Schatten wie bei den
+   Card-Elementen an anderer Stelle der Seite. "overflow: hidden" sorgt
+   dafür, dass der Prototyp innerhalb des iframes an den abgerundeten
+   Ecken des Containers sichtbar beschnitten wird (der iframe selbst hat
+   keine eigene Rundung, füllt den Container einfach zu 100%). */
+.prototype-embed {
+  margin-left: var(--space-sm);
+  margin-right: var(--space-sm);
+  border-radius: var(--radius-image);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .prototype-embed {
+    margin-left: 80px;
+    margin-right: 80px;
+  }
+}
+
+.prototype-iframe {
+  display: block;
+  width: 100%;
+  height: 500px;
+  border: none;
+}
+
+@media (min-width: 768px) {
+  .prototype-iframe {
+    height: 800px;
+  }
+}
+
+.prototype-fallback {
+  margin-top: var(--space-sm);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.prototype-fallback a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   USP-Cards
+   -------------------------------------------------------------------------- */
+.usp-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+@media (min-width: 640px) {
+  .usp-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Basis-Größe gilt für die vier unterstützenden Karten (kompakter als
+   zuvor); ".usp-card--hero" (erste Karte, "Zero manual input") skaliert
+   Padding/Icon/Schrift gezielt wieder hoch, damit sie klar als
+   Haupt-Argument der Section hervorsticht. */
+.usp-card {
+  text-align: left;
+  padding: var(--space-md) var(--space-sm);
+  border-top: 3px solid var(--color-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Höhere Spezifität als ".animate-on-scroll[data-animation=fly-in].is-visible"
+   aus base.css nötig (3 Klassen-Selektoren), sonst gewinnt dessen
+   "transform: scale(1) translateY(0)" nach Abschluss der Einfliege-
+   Animation und der Hover-Lift greift optisch nicht (gleicher Fund wie bei
+   .keyword-card in der Problem-Section). */
+.usp-grid .usp-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.22);
+}
+
+/* Gestaffeltes Einfliegen, gleiches Prinzip wie bei .keyword-card */
+.usp-grid .usp-card:nth-child(1) { transition-delay: 0s; }
+.usp-grid .usp-card:nth-child(2) { transition-delay: 0.1s; }
+.usp-grid .usp-card:nth-child(3) { transition-delay: 0.2s; }
+.usp-grid .usp-card:nth-child(4) { transition-delay: 0.3s; }
+.usp-grid .usp-card:nth-child(5) { transition-delay: 0.4s; }
+
+/* Erste Karte ("Zero manual input") ist der Haupt-USP: eigene Zeile statt
+   im 2er-Grid mitzulaufen, aber bewusst zurückhaltend dimensioniert (nicht
+   mehr die volle Breite ausreizend) — ab dem 2-Spalten-Breakpoint zusätzlich
+   seitlich eingerückt (max-width abzüglich Insets, zentriert) und als
+   Icon-links/Text-rechts-Zeile statt gestapeltem Inhalt. */
+.usp-grid .usp-card--hero {
+  grid-column: 1 / -1;
+  padding: var(--space-lg) var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .usp-grid .usp-card--hero {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    max-width: calc(100% - 2 * var(--space-lg));
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .usp-card--hero .usp-card-icon {
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+
+  .usp-card--hero .usp-card-body {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.usp-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: var(--space-xs);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.usp-card-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.usp-card--hero .usp-card-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-sm);
+}
+
+.usp-card--hero .usp-card-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.usp-card-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: var(--fs-body);
+  margin-bottom: var(--space-xs);
+}
+
+.usp-card--hero .usp-card-title {
+  font-size: var(--fs-h4);
+  margin-bottom: var(--space-xs);
+}
+
+.usp-card-text {
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+  margin: 0 0 var(--space-sm) 0;
+}
+
+.usp-card--hero .usp-card-text {
+  font-size: var(--fs-small);
+  margin-bottom: var(--space-sm);
+}
+
+.usp-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.usp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.usp-badge--before {
+  border: 1.5px solid var(--color-text-muted);
+  color: var(--color-text-muted);
+}
+
+.usp-badge--after {
+  border: 1.5px solid var(--color-primary);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   "Scanners" als aktuelle Seite im "The Line"-Dropdown hervorheben
+   -------------------------------------------------------------------------- */
+.nav-dropdown-menu a[aria-current="page"] {
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Tooltip term — Trigger-Button; das eigentliche Popover (.term-tooltip)
+   wird zur Laufzeit von initTermTooltips() in script.js an <body> gehängt
+   und dort per JS positioniert (siehe Kommentar dort für den Grund: mehrere
+   Begriffe stecken in Accordion-Panels/Cards mit "overflow:hidden", das
+   einen rein CSS-positionierten Tooltip an dessen Rand abschneiden würde).
+   Sichtbarkeit läuft deshalb über die JS-gesetzte Klasse ".is-visible"
+   statt über :hover/:focus-Selektoren.
+   -------------------------------------------------------------------------- */
+/* Ständig (nicht erst bei Hover) orange + fett + deutlich dickere/
+   abgesetzte gepunktete Linie, damit erkennbare Begriffe nicht mit
+   "color: inherit" im Fließtext untergehen - vorher war der einzige
+   Hinweis eine dünne, textfarbene gepunktete Linie, die kaum auffiel. */
+.term {
+  position: relative;
+  display: inline;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: underline solid;
+  text-decoration-color: var(--color-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.term:hover,
+.term:focus-visible {
+  color: var(--color-primary-hover);
+  text-decoration-color: var(--color-primary-hover);
+}
+
+.term-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 2 * var(--space-md)));
+  background-color: var(--color-text);
+  color: var(--color-white);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  text-decoration: none;
+  text-align: left;
+  line-height: 1.4;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity var(--transition), transform var(--transition);
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.term-tooltip.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+

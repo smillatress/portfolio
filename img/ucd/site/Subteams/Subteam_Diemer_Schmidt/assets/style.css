@@ -1,0 +1,555 @@
+/* style.css
+ * ============================================================================
+ * Created by Jonas Schmidt & Johanna Diemer, in collaboration with the AI tool
+ * Claude (Claude Code, Anthropic). All content was produced together with the tool.
+ * The triggering prompts are marked with tags like [P03] and listed in the prompt
+ * document PROMPTS-Erstellungsverlauf.pdf.
+ * (UCDD SS26, HNU — Subgroup Schmidt & Diemer)
+ * ============================================================================
+ * Source: SAP Fiori Design Guidelines https://experience.sap.com/fiori-design-web/
+ * SAP color tokens hand-picked from SAP UI5 theme base
+ */
+
+/* === RESET & BASE === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "72", Arial, Helvetica, sans-serif; font-size: 14px; background: #f7f7f7; color: #32363a; }
+
+/* === SAP FIORI COLOR TOKENS === */
+:root {
+  --sap-blue:       #0064b0;
+  --sap-blue-dark:  #00427c;
+  --sap-green:      #107e3e;
+  --sap-bg:         #f7f7f7;
+  --sap-white:      #ffffff;
+  --sap-border:     #d9d9d9;
+  --sap-text:       #32363a;
+  --sap-text-sub:   #6a6d70;
+  --sap-hover:      #f0f7ff;
+  --sap-header-h:   44px;
+}
+
+/* === SAP HEADER BAR ===  [P01][P04] */
+.sap-header {
+  background: var(--sap-blue);
+  color: white;
+  height: var(--sap-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-weight: bold;
+  font-size: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.sap-header .header-icons { display: flex; gap: 16px; font-size: 18px; opacity: 0.9; align-items: center; }
+.sap-header .header-icons span:last-child { font-size: 13px; width: 24px; height: 24px; }
+
+/* === ORDER INFO BLOCK === */
+.sap-order-info {
+  background: var(--sap-bg);
+  border-bottom: 1px solid var(--sap-border);
+  padding: 8px 16px;
+  font-size: 12px;
+  color: var(--sap-text);
+  line-height: 1.6;
+}
+
+/* === NAVIGATION ROW === */
+.sap-nav-row {
+  background: var(--sap-white);
+  border-bottom: 1px solid var(--sap-border);
+  padding: 0 16px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.sap-nav-row .nav-btn {
+  color: var(--sap-blue);
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 500;
+}
+.sap-nav-row .nav-btn:hover { text-decoration: underline; }
+
+/* === WORK DETAILS ROW === */
+.sap-work-details {
+  background: var(--sap-white);
+  border-bottom: 1px solid #eeeeee;
+  padding: 8px 16px;
+  font-size: 12px;
+  color: var(--sap-text-sub);
+}
+.sap-work-details span { margin-right: 24px; }
+.sap-work-details strong { color: var(--sap-text); }
+
+/* === MAIN CONTENT AREA === */
+.sap-content { background: var(--sap-white); padding: 16px; }
+
+/* === SECTION HEADER === */
+.sap-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.sap-section-title { font-weight: bold; color: var(--sap-blue); font-size: 13px; cursor: pointer; }
+.sap-section-controls { font-size: 11px; color: var(--sap-text-sub); display: flex; align-items: center; gap: 8px; }
+
+/* === TABLE === */
+.sap-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sap-table thead tr {
+  background: #f0f4f8;
+  border-bottom: 2px solid var(--sap-blue);
+}
+.sap-table th {
+  padding: 9px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--sap-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sap-table td { padding: 10px 12px; border-bottom: 1px solid #eeeeee; vertical-align: middle; }
+.sap-table tbody tr:hover { background: var(--sap-hover); }
+.sap-table .group-row td { background: #fafafa; padding: 4px 12px; font-size: 11px; color: var(--sap-text-sub); font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* === DOWNLOAD BUTTON ===  [P01] */
+.btn-download {
+  background: var(--sap-blue);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.btn-download:hover { background: var(--sap-blue-dark); }
+.btn-download.downloaded {
+  background: var(--sap-green);
+  cursor: default;
+}
+
+/* === FILE CELL === */
+.file-cell { display: flex; align-items: center; gap: 10px; }
+.file-icon { font-size: 20px; flex-shrink: 0; }
+.file-name { font-weight: 600; color: var(--sap-text); font-size: 13px; }
+.file-meta { font-size: 11px; color: var(--sap-text-sub); margin-top: 2px; }
+
+/* === SUCCESS TOAST ===  [P02] */
+.sap-toast {
+  display: none;
+  margin-top: 14px;
+  background: #ebf5ee;
+  border: 1px solid var(--sap-green);
+  border-left: 4px solid var(--sap-green);
+  border-radius: 4px;
+  padding: 12px 16px;
+  font-size: 13px;
+  align-items: center;
+  gap: 12px;
+  animation: slideIn 0.3s ease-out;
+}
+.sap-toast.visible { display: flex; }
+.sap-toast .toast-icon { font-size: 18px; }
+.sap-toast .toast-title { font-weight: 600; color: var(--sap-green); }
+.sap-toast .toast-text { color: var(--sap-text-sub); font-size: 12px; margin-top: 2px; }
+
+/* Error toast variant */
+.sap-toast-error {
+  background: #fff0f0;
+  border-color: #bb0000;
+  border-left-color: #bb0000;
+}
+.sap-toast-error .toast-icon { font-size: 18px; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* === EVIDENCE MODE OVERLAY === */
+.aoi-box {
+  position: fixed;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 1000;
+}
+.aoi-correct {
+  border: 2px solid #107e3e;
+  background: rgba(16,126,62,0.08);
+  box-shadow: 0 0 0 3px rgba(16,126,62,0.2);
+}
+.aoi-wrong {
+  border: 2px dashed #bb0000;
+  background: rgba(187,0,0,0.06);
+  box-shadow: 0 0 0 3px rgba(187,0,0,0.15);
+}
+.aoi-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  background: rgba(0,0,0,0.85);
+  color: white;
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.aoi-correct .aoi-label { border-left: 3px solid #107e3e; }
+.aoi-wrong .aoi-label { border-left: 3px solid #bb0000; }
+
+/* === BOTTOM BAR === */
+.sap-bottom-bar {
+  background: var(--sap-bg);
+  border-top: 1px solid var(--sap-border);
+  padding: 8px 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--sap-blue);
+}
+.sap-bottom-bar a { color: var(--sap-blue); text-decoration: none; cursor: pointer; }
+.sap-bottom-bar a:hover { text-decoration: underline; }
+
+/* === AR LINK (floating) === */
+.ar-link {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--sap-blue);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0,100,176,0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+  z-index: 100;
+}
+.ar-link:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,100,176,0.5); }
+
+/* ============================================================
+   AR DEMO STYLES
+   ============================================================ */
+
+/* === AR PAGE BASE === */
+.ar-page { background: #0a0a1a; min-height: 100vh; color: white; position: relative; overflow: hidden; }
+
+/* === AR PASSTHROUGH — SAP interface visible through headset ===  [P03] */
+#ar-passthrough {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.55;
+  pointer-events: none;
+  filter: saturate(0.8) brightness(1.0);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #f7f7f7;
+}
+
+/* === AR VIGNETTE OVERLAY ===  [P03][P10] */
+.ar-vignette {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 20, 0.48);
+  pointer-events: none;
+  z-index: 1;
+  box-shadow: inset 0 0 0px 0px transparent;
+  transition: box-shadow 0.4s ease;
+}
+
+/* === SCAN LINES === */
+.ar-scanlines {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 100, 176, 0.04) 2px,
+    rgba(0, 100, 176, 0.04) 4px
+  );
+  pointer-events: none;
+  z-index: 2;
+  animation: scanScroll 8s linear infinite;
+}
+@keyframes scanScroll {
+  from { background-position: 0 0; }
+  to   { background-position: 0 100vh; }
+}
+
+/* === HUD CORNERS === */
+.ar-hud::before, .ar-hud::after {
+  content: '';
+  position: fixed;
+  width: 40px;
+  height: 40px;
+  z-index: 3;
+  pointer-events: none;
+}
+.ar-hud::before {
+  top: 16px; left: 16px;
+  border-top: 2px solid rgba(0,200,255,0.6);
+  border-left: 2px solid rgba(0,200,255,0.6);
+}
+.ar-hud::after {
+  bottom: 16px; right: 16px;
+  border-bottom: 2px solid rgba(0,200,255,0.6);
+  border-right: 2px solid rgba(0,200,255,0.6);
+}
+
+/* === AR CONTENT LAYER === */
+.ar-content {
+  position: fixed;
+  bottom: 110px;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 20px 32px;
+  text-align: center;
+}
+
+/* === AR SLIDES === */
+.ar-slide { display: none; width: 100%; max-width: 760px; }
+.ar-slide.active { display: block; }
+
+/* === AR TYPOGRAPHY === */
+.ar-title {
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, #00c8ff, #0064b0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.ar-subtitle { font-size: 16px; color: rgba(255,255,255,0.7); margin-bottom: 20px; line-height: 1.5; }
+.ar-phase-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(0,200,255,0.6);
+  margin-bottom: 4px;
+}
+
+/* === STAT BOX === */
+.ar-stats { display: flex; gap: 16px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+.ar-stat {
+  background: rgba(0,100,176,0.2);
+  border: 1px solid rgba(0,100,176,0.4);
+  border-radius: 8px;
+  padding: 16px 24px;
+  min-width: 200px;
+}
+.ar-stat .stat-num { font-size: 32px; font-weight: 900; color: #ff6b6b; }
+.ar-stat .stat-label { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+/* === BUTTONS === */
+.btn-ar-primary {
+  background: linear-gradient(135deg, #0064b0, #00427c);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 32px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 16px rgba(0,100,176,0.4);
+}
+.btn-ar-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,100,176,0.5); }
+.btn-ar-primary:disabled { opacity: 0.6; transform: none; cursor: default; }
+
+.btn-ar-next {
+  background: rgba(255,255,255,0.1);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 8px;
+  padding: 12px 28px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 24px;
+  transition: background 0.2s;
+  display: none;
+}
+.btn-ar-next.visible { display: inline-block; }
+.btn-ar-next:hover { background: rgba(255,255,255,0.2); }
+
+/* === PHASE 1: GAZE PATH SVG ===  [P09] */
+#gazeSvg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+#gazePath {
+  fill: none;
+  stroke: #00c8ff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px #00c8ff);
+  stroke-dasharray: 12 6;
+  animation: dashPulse 1s linear infinite;
+}
+@keyframes dashPulse {
+  to { stroke-dashoffset: -18; }
+}
+@keyframes badgePulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+.ar-status-text {
+  position: fixed;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  background: rgba(0,20,40,0.8);
+  border: 1px solid rgba(0,200,255,0.4);
+  border-radius: 20px;
+  padding: 8px 20px;
+  font-size: 13px;
+  color: #00c8ff;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* === PHASE 1: DOWNLOAD TARGET HIGHLIGHT === */
+#p1DownloadTarget {
+  position: fixed;
+  border: 2px solid rgba(0,200,255,0);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 6;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+#p1DownloadTarget.near {
+  border-color: rgba(0,200,255,0.8);
+  box-shadow: 0 0 16px rgba(0,200,255,0.4);
+}
+
+/* === FAN SELECTION CARDS ===  [P08] */
+.fan-card {
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(255,255,255,0.15);
+  border-radius: 14px;
+  padding: 30px 30px;
+  cursor: pointer;
+  text-align: center;
+  color: white;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  min-width: 160px;
+  white-space: nowrap;
+}
+.fan-card:hover { background: rgba(0,100,176,0.25); border-color: rgba(0,200,255,0.6); transform: translateY(-3px); }
+.fan-card.selected { border-color: #00c8ff; background: rgba(0,100,176,0.35); box-shadow: 0 0 16px rgba(0,200,255,0.3); }
+.fan-card-skip { border-color: rgba(200,50,50,0.4) !important; background: rgba(200,50,50,0.08) !important; }
+.fan-card-skip:hover { background: rgba(200,50,50,0.18) !important; border-color: rgba(200,50,50,0.7) !important; }
+
+/* === PHASE 2: GESTURE CARDS === */
+.gesture-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 8px auto;
+  max-width: 560px;
+}
+.gesture-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gesture-card:hover { background: rgba(0,100,176,0.2); border-color: rgba(0,200,255,0.4); transform: translateY(-2px); }
+.gesture-card.used { border-color: #107e3e; background: rgba(16,126,62,0.15); }
+.gesture-card .gc-icon { font-size: 22px; flex-shrink: 0; }
+.gesture-card .gc-name { font-weight: bold; font-size: 13px; }
+.gesture-card .gc-desc { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+/* === COUNTDOWN === */
+.countdown-display {
+  font-size: 64px;
+  font-weight: 900;
+  color: #00c8ff;
+  text-shadow: 0 0 30px rgba(0,200,255,0.6);
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.countdown-display.pulse { animation: countPulse 0.8s ease-in-out; }
+@keyframes countPulse {
+  0%   { transform: scale(1.4); opacity: 0; }
+  40%  { transform: scale(1.0); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.8; }
+}
+
+/* === PARTICLE + KONFETTI CANVAS ===  [P11][P16] */
+#particleCanvas, #konfettiCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* === HADOUKEN BALL === */
+.hadouken-ball {
+  display: none;
+  position: fixed;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #00c8ff 40%, #0064b0 100%);
+  box-shadow: 0 0 30px #00c8ff, 0 0 60px rgba(0,200,255,0.5);
+  z-index: 60;
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* === BEFORE/AFTER TABLE === */
+.comparison-table {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto 24px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.comparison-table th {
+  padding: 10px 16px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.comparison-table td { padding: 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.comparison-table .before { color: #ff6b6b; }
+.comparison-table .after  { color: #6bffb8; font-weight: bold; }
+.comparison-table .arrow  { color: rgba(255,255,255,0.3); text-align: center; }

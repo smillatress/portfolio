@@ -1,0 +1,424 @@
+<!--
+  ============================================================
+  HINWEIS ZUR ENTSTEHUNG DES QUELLCODES
+  ============================================================
+  Der vorliegende Quellcode (HTML, CSS und JavaScript) wurde
+  vollständig mittels generativer KI (Claude Code, Anthropic via Integration in VS Code)
+  erstellt. Sämtliche Code-Zeilen dieser Datei stammen aus der
+  KI-generierten Ausgabe; eine manuelle Erstellung oder
+  Bearbeitung des Codes durch das Team fand nicht statt.
+
+  Verantwortlich für Konzeption, Anforderungen, Prompts sowie
+  Überprüfung und Weiterentwicklung der generierten Ergebnisse:
+ Treß, Smilla und Döring, Marie und Sümeye, Diken Gamze
+
+  Dieser Hinweis dient der Transparenz im Rahmen des Kurses
+  "User-Centered Design & Development" (Prof. Dr. Andrea
+  Kohlhase, HNU), Sommersemester 2026, IMUK 5.
+  ============================================================
+-->
+<!-- Built with assistance from Claude Code -->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FrontLINER — Team Website</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="site-header">
+    <div class="container site-header-inner">
+      <a href="index.html" class="logo" aria-label="FrontLINER — Home">
+        <img src="Assets/FrontLINER_Logo_white.svg" alt="FrontLINER logo">
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-list">
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <ul class="nav-list" id="nav-list">
+        <!-- Unsichtbarer Zwilling des Contact-Us-Buttons (gleiche Klassen,
+             identische Breite): balanciert die zwei Spacer rechts/links
+             aus, damit die Crew/Logo/Line-Gruppe trotz des rechten Buttons
+             exakt um das absolut positionierte Logo zentriert bleibt, statt
+             leicht nach links zu verrutschen. -->
+        <li class="nav-cta-ghost" aria-hidden="true"><a href="#" tabindex="-1" class="btn-secondary nav-cta">Contact us</a></li>
+        <!-- Spacer/Slot: ziehen "The Crew" und "The Line" nah ans zentrierte
+             Logo heran, siehe .nav-spacer/.nav-logo-slot in base.css -->
+        <li class="nav-spacer" aria-hidden="true"></li>
+        <li><a href="TeamIntro/teamIntro.html">The Crew</a></li>
+        <li class="nav-logo-slot" aria-hidden="true"></li>
+        <li class="nav-dropdown" id="line-dropdown">
+          <button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-controls="line-dropdown-menu">
+            <span class="nav-dropdown-label">The Line</span>
+            <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+          <!-- TODO: echte Pfade zu den 4 Subgroup-Seiten einsetzen, sobald Ordnerstruktur final steht -->
+          <ul class="nav-dropdown-menu" id="line-dropdown-menu">
+            <li><a href="Subteams/Subteam_Walser_Diken_Zepf/navigate.html">Navigators</a></li>
+            <li><a href="Subteams/Subteam_Diemer_Schmidt/download-station.html">Loaders</a></li>
+            <li><a href="Subteams/Subteam_Nufer_Miller/controllers.html">Controllers</a></li>
+            <li><a href="Subteams/Subteam_Tress_Doering/scanners.html">Scanners</a></li>
+          </ul>
+        </li>
+        <li class="nav-spacer" aria-hidden="true"></li>
+        <li><a href="https://www.instagram.com/__frontliner" class="btn-secondary nav-cta" target="_blank" rel="noopener">Contact us</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero hero--light hero--photo" id="hero">
+    <div class="container hero-content">
+
+      <div class="hero-text">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot"></span>
+          SAP OMM Usability Study
+        </div>
+        <h1 class="hero-title animate-on-scroll" data-animation="typewriter">On the <span class="hero-title-accent">frontline</span> of usability. Backed by data, built for your workers.</h1>
+        <p class="hero-subtext">
+          We are FrontLINER, a UCDD student team from HNU. For <button type="button" class="term" aria-describedby="term-sap-omm-hero">SAP OMM<span class="term-tooltip" role="tooltip" id="term-sap-omm-hero">The SAP-based software our client, Orise Digital GmbH, builds for shop-floor workers — the product this study and redesign focused on.</span></button>, we conducted a
+          professional <button type="button" class="term" aria-describedby="term-eye-tracking-study">eye-tracking usability study<span class="term-tooltip" role="tooltip" id="term-eye-tracking-study">A research method that records where people actually look on screen while performing tasks, revealing what draws attention and what gets missed — more reliable than asking people afterward.</span></button> with
+          <span class="animate-on-scroll" data-animation="count-up" data-target="18">0</span> participants across
+          <span class="animate-on-scroll" data-animation="count-up" data-target="3">0</span> scenarios —
+          delivering data-driven solutions instead of guesswork.
+        </p>
+        <p class="hero-subtext">
+          Orise Digital GmbH builds SAP OMM for the shop floor — but shop-floor workers rarely
+          shaped its design. We set out to change that, one <button type="button" class="term" aria-describedby="term-fixation-point">fixation point<span class="term-tooltip" role="tooltip" id="term-fixation-point">A brief pause where the eye stops and focuses on one spot — eye-tracking software records these pauses to show what someone is actually looking at.</span></button> at a time.
+        </p>
+        <a href="#process" class="btn-secondary hero-cta">See the process ↓</a>
+      </div>
+
+      <!-- Per Absprache vorerst nur ausgeblendet (siehe .hero--photo
+           .hero-visual-placeholder in home.css), nicht gelöscht — das
+           Gruppenfoto im Hintergrund übernimmt aktuell die visuelle
+           Funktion. Um es wieder einzublenden: die display:none-Regel für
+           ".hero--photo .hero-visual-placeholder" in home.css entfernen. -->
+      <div class="hero-visual-placeholder">
+        <div class="hero-visual-figure" aria-hidden="true">
+          <div class="hero-visual-head"></div>
+          <div class="hero-visual-body"></div>
+          <svg class="hero-visual-overlay" viewBox="0 0 300 400">
+            <path class="hero-visual-path" d="M148,86 L118,138 L176,158 L108,228 L162,262"></path>
+            <circle class="hero-visual-point" cx="148" cy="86" r="9"></circle>
+            <circle class="hero-visual-point" cx="118" cy="138" r="6"></circle>
+            <circle class="hero-visual-point" cx="176" cy="158" r="7.5"></circle>
+            <circle class="hero-visual-point" cx="108" cy="228" r="5"></circle>
+            <circle class="hero-visual-point" cx="162" cy="262" r="8"></circle>
+          </svg>
+        </div>
+        <span class="hero-visual-caption">Placeholder — worker photo with eye-tracking overlay</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ PROCESS ============ -->
+  <section class="process-section" id="process">
+    <div class="container">
+      <div class="process-heading animate-on-scroll" data-animation="fly-in">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot"></span>
+          The Production Line
+        </div>
+        <h2 class="animate-on-scroll" data-animation="typewriter">From problem to prototype, station by station.</h2>
+      </div>
+
+      <div class="process-track" id="process-track">
+
+        <!-- Basis-Linie (immer sichtbar, gedämpft) + Fortschritts-Overlay
+             (wächst per home.js synchron zur Scroll-Position, siehe
+             initProcessLineProgress) — zwei separate Geschwister-Elemente
+             statt verschachtelt, damit die Opacity der Basislinie nicht auf
+             das Overlay durchschlägt. Reines CSS/JS statt SVG-Pfad, da eine
+             feste viewBox bei unterschiedlich hohen Step-Texten nicht
+             zuverlässig durch jeden Punkt laufen würde. -->
+        <div class="process-line" aria-hidden="true"></div>
+        <div class="process-line-progress" id="process-line-progress" aria-hidden="true"></div>
+
+        <a href="#step-1" id="step-1" class="process-point animate-on-scroll" data-animation="fly-in">
+          <div class="process-marker"></div>
+          <div class="process-point-text">
+            <div class="process-step-label">STEP 01</div>
+            <h3 class="process-station-title">The Problem</h3>
+            <p class="process-station-desc"><button type="button" class="term" aria-describedby="term-sap-omm-process">SAP OMM<span class="term-tooltip" role="tooltip" id="term-sap-omm-process">The SAP-based software our client, Orise Digital GmbH, builds for shop-floor workers — the product this study and redesign focused on.</span></button>'s <button type="button" class="term" aria-describedby="term-interface">interface<span class="term-tooltip" role="tooltip" id="term-interface">The screens and controls a user actually interacts with — in this case, what SAP OMM looks and works like on a worker's screen.</span></button> wasn't built with the production floor in mind — workers were losing time navigating screens designed for office desks.</p>
+          </div>
+        </a>
+
+        <a href="#step-2" id="step-2" class="process-point animate-on-scroll" data-animation="fly-in">
+          <div class="process-marker"></div>
+          <div class="process-point-text">
+            <div class="process-step-label">STEP 02</div>
+            <h3 class="process-station-title">User Interviews</h3>
+            <p class="process-station-desc">We talked to a range of interviewees about their daily use of software at work — not about SAP specifically, but about what matters to them when working with any digital tool.</p>
+          </div>
+        </a>
+
+        <a href="#step-3" id="step-3" class="process-point animate-on-scroll" data-animation="fly-in">
+          <div class="process-marker"></div>
+          <div class="process-point-text">
+            <div class="process-step-label">STEP 03</div>
+            <h3 class="process-station-title">Persona Development</h3>
+            <p class="process-station-desc">Each team member first created their own <button type="button" class="term" aria-describedby="term-persona">persona<span class="term-tooltip" role="tooltip" id="term-persona">A fictional but research-based profile representing a real type of user, used to keep design decisions focused on actual needs instead of guesswork.</span></button> based on the interviews. We then agreed on one shared persona per subteam, so every team could tackle their specific problem with a clear focus.</p>
+          </div>
+        </a>
+
+        <a href="#step-4" id="step-4" class="process-point animate-on-scroll" data-animation="fly-in">
+          <div class="process-marker"></div>
+          <div class="process-point-text">
+            <div class="process-step-label">STEP 04</div>
+            <h3 class="process-station-title">Eye-Tracking Study</h3>
+            <p class="process-station-desc"><span class="animate-on-scroll" data-animation="count-up" data-target="18">0</span> participants, <span class="animate-on-scroll" data-animation="count-up" data-target="3">0</span> real-world scenarios. Fixation data showed exactly where the interface earns — and loses — attention.</p>
+          </div>
+        </a>
+
+        <a href="#step-5" id="step-5" class="process-point animate-on-scroll" data-animation="fly-in">
+          <div class="process-marker"></div>
+          <div class="process-point-text">
+            <div class="process-step-label">STEP 05</div>
+            <h3 class="process-station-title">User Journey Mapping</h3>
+            <p class="process-station-desc">With the <button type="button" class="term" aria-describedby="term-eye-tracking-process">eye-tracking<span class="term-tooltip" role="tooltip" id="term-eye-tracking-process">Data captured by tracking where a person's eyes move and pause on screen, showing exactly what they notice — and what they miss.</span></button> data in hand, we knew exactly how users worked. Each subteam built a dedicated <button type="button" class="term" aria-describedby="term-user-journey-map">user journey map<span class="term-tooltip" role="tooltip" id="term-user-journey-map">A visual timeline of every step a user takes to complete a task, highlighting where things go smoothly and where they get stuck.</span></button> for their own case, based on these findings.</p>
+          </div>
+        </a>
+
+        <a href="#step-6" id="step-6" class="process-point animate-on-scroll" data-animation="fly-in">
+          <div class="process-marker"></div>
+          <div class="process-point-text">
+            <div class="process-step-label">STEP 06</div>
+            <h3 class="process-station-title">Prototyping</h3>
+            <p class="process-station-desc">Each subteam built and tested their own prototype, turning findings into a working <button type="button" class="term" aria-describedby="term-prototype">UX prototype<span class="term-tooltip" role="tooltip" id="term-prototype">An early, testable version of a design — built to try out and validate ideas with real users before committing to final development.</span></button>.</p>
+          </div>
+        </a>
+
+        <a href="#step-7" id="step-7" class="process-point animate-on-scroll" data-animation="fly-in">
+          <div class="process-marker"></div>
+          <div class="process-point-text">
+            <div class="process-step-label">STEP 07</div>
+            <h3 class="process-station-title">Pitch</h3>
+            <p class="process-station-desc">Each subteam presented their solution directly to the client, Orise Digital GmbH.</p>
+          </div>
+        </a>
+
+      </div>
+
+      <!-- Abschluss der Prozess-Section: bewusst kein weiterer Step (daher
+           außerhalb von .process-track, kein Punkt/keine Linie), sondern
+           Überleitungstext zur Cases-Section. -->
+      <div class="process-outro animate-on-scroll" data-animation="fly-in">
+        <p class="process-outro-text">The result: four solutions, ready to build. Meet the crews behind them below.</p>
+        <a href="#cases" class="process-outro-arrow" aria-label="Scroll to the subteams section">
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CASES ============ -->
+  <section class="cases-section" id="cases">
+    <div class="container">
+      <div class="cases-heading animate-on-scroll" data-animation="fly-in">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot"></span>
+          Meet the Subteams
+        </div>
+        <h2 class="animate-on-scroll" data-animation="typewriter">Four crews, one frontline.</h2>
+        <p>Each subteam dug into a different friction point we found in the study.</p>
+      </div>
+
+      <div class="cases-grid">
+
+        <a href="Subteams/Subteam_Walser_Diken_Zepf/navigate.html" class="card case-card animate-on-scroll" data-animation="fly-in">
+          <img src="Assets/IMG_1666.jpeg" alt="Navigate team visual" class="case-card-visual">
+          <h3 class="case-card-title">NAVIGATE</h3>
+          <p class="case-card-desc">A new interaction concept for the SAP Manufacturing Manager that takes the path to the right order off the worker's hands — from scan to the correct step.</p>
+          <div class="case-card-claim">"Lost in the menu tree? Not anymore."</div>
+          <span class="btn-secondary case-card-cta">Show me →</span>
+        </a>
+
+        <a href="Subteams/Subteam_Diemer_Schmidt/download-station.html" class="card case-card animate-on-scroll" data-animation="fly-in">
+          <img src="Assets/IMG_1697.jpeg" alt="Loaders team visual" class="case-card-visual">
+          <h3 class="case-card-title">LOADERS</h3>
+          <p class="case-card-desc">A redesigned Business Documents screen that puts the right download exactly where the eye looks first, no searching required.</p>
+          <div class="case-card-claim">"Now I don't need to search anymore."</div>
+          <span class="btn-secondary case-card-cta">Show me →</span>
+        </a>
+
+        <a href="Subteams/Subteam_Nufer_Miller/controllers.html" class="card case-card animate-on-scroll" data-animation="fly-in">
+          <img src="Assets/IMG_1676.jpeg" alt="Controllers team visual" class="case-card-visual">
+          <h3 class="case-card-title">CONTROLLERS</h3>
+          <p class="case-card-desc">From unclear labeling and scattered information to an intuitive workflow and gamified experience.</p>
+          <div class="case-card-claim">"Working is actually fun now."</div>
+          <span class="btn-secondary case-card-cta">Show me →</span>
+        </a>
+
+        <a href="Subteams/Subteam_Tress_Doering/scanners.html" class="card case-card animate-on-scroll" data-animation="fly-in">
+          <img src="Assets/IMG_1688.jpeg" alt="Scanners team visual" class="case-card-visual">
+          <h3 class="case-card-title">SCANNERS</h3>
+          <p class="case-card-desc">Confirming a quantity should take one glance. We found out why it doesn't — and built SCANNERS to fix it.</p>
+          <div class="case-card-claim">"Scan first, think later."</div>
+          <span class="btn-secondary case-card-cta">Show me →</span>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ JOURNEY DOWNLOADS ============
+       Aufklappbarer Info-Bereich mit echten PDF-Downloads (Download-Icon +
+       Dateiname). Klapplogik in home.js (initJourneyToggle), startet
+       eingeklappt. Ohne "download"-Attribut öffnen PDFs direkt im
+       Browser-Tab; mit "download"-Attribut würde stattdessen immer sofort
+       heruntergeladen. -->
+  <section class="journey-section" id="journey">
+    <div class="container">
+      <button type="button" class="journey-toggle" id="journey-toggle" aria-expanded="false" aria-controls="journey-panel">
+        <span class="journey-toggle-text">
+          <span class="journey-toggle-title">More information about our journey</span>
+          <!-- Nur im zugeklappten Zustand sichtbar (siehe .journey-toggle-hint in home.css).
+               Bewusst OHNE Download-Icon: könnte sonst wie ein eigener,
+               direkt anklickbarer Download-Link missverstanden werden,
+               dabei ist nur der ganze Header aufklappbar. -->
+          <span class="journey-toggle-hint">See our research report, interview questions, and surveys below to download.</span>
+        </span>
+        <span class="journey-toggle-chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </span>
+      </button>
+
+      <div class="journey-panel" id="journey-panel">
+        <div class="journey-panel-inner">
+          <div class="journey-files">
+
+            <a href="Assets/UsabilityReport.pdf" class="journey-file" target="_blank" rel="noopener">
+              <span class="journey-file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12"></path>
+                  <path d="M7 10l5 5 5-5"></path>
+                  <path d="M5 21h14"></path>
+                </svg>
+              </span>
+              <span class="journey-file-name">Usability Report</span>
+            </a>
+
+            <a href="Assets/Interview%20Fragen.pdf" class="journey-file" target="_blank" rel="noopener">
+              <span class="journey-file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12"></path>
+                  <path d="M7 10l5 5 5-5"></path>
+                  <path d="M5 21h14"></path>
+                </svg>
+              </span>
+              <span class="journey-file-name">Interview Fragen</span>
+            </a>
+
+            <a href="Assets/Post_Survey%202.pdf" class="journey-file" target="_blank" rel="noopener">
+              <span class="journey-file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12"></path>
+                  <path d="M7 10l5 5 5-5"></path>
+                  <path d="M5 21h14"></path>
+                </svg>
+              </span>
+              <span class="journey-file-name">Post-Survey</span>
+            </a>
+
+            <a href="Assets/Pre_Survey.pdf" class="journey-file" target="_blank" rel="noopener">
+              <span class="journey-file-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12"></path>
+                  <path d="M7 10l5 5 5-5"></path>
+                  <path d="M5 21h14"></path>
+                </svg>
+              </span>
+              <span class="journey-file-name">Pre-Survey</span>
+            </a>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       FOOTER
+       ==========================================================================
+       Verwendet ausschließlich Styles/Variablen aus base.css (Klasse
+       ".site-footer" und Co., siehe Kommentarblock "Footer (.site-footer)"
+       dort). Kein Inline-JS/onclick hier – falls später Interaktivität
+       nötig wird, gehört der Code in base.js (team-weite Nav-/Footer-Logik).
+       ========================================================================== -->
+  <footer class="site-footer">
+    <div class="footer-container container">
+
+      <!-- SPALTE 1: Logo -->
+      <div class="footer-col footer-col-logo">
+        <img src="Assets/FrontLINER_Logo_white.svg" alt="Frontliner Logo" class="footer-logo-img">
+      </div>
+
+      <!-- SPALTE 2: Pages -->
+      <div class="footer-col footer-col-links">
+        <h4 class="footer-heading">Pages</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="TeamIntro/teamIntro.html">The Crew</a></li>
+        </ul>
+      </div>
+
+      <!-- SPALTE 3: The Line (Subteam-Seiten) -->
+      <div class="footer-col footer-col-line">
+        <h4 class="footer-heading">The Line</h4>
+        <ul class="footer-links">
+          <li><a href="Subteams/Subteam_Walser_Diken_Zepf/navigate.html">Navigators</a></li>
+          <li><a href="Subteams/Subteam_Diemer_Schmidt/download-station.html">Loaders</a></li>
+          <li><a href="Subteams/Subteam_Nufer_Miller/controllers.html">Controllers</a></li>
+          <li><a href="Subteams/Subteam_Tress_Doering/scanners.html">Scanners</a></li>
+        </ul>
+      </div>
+
+      <!-- SPALTE 4: Kontakt -->
+      <div class="footer-col footer-col-contact">
+        <h4 class="footer-heading">Contact</h4>
+        <a href="https://www.instagram.com/__frontliner" class="footer-social" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+            <circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom-container container">
+      <div class="footer-bottom">
+        <p class="footer-copyright">&copy; 2026 Frontliner</p>
+        <a href="impressum.html" class="footer-legal">Impressum</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ SCROLL-TO-TOP (siehe base.css/base.js) ============ -->
+  <button type="button" class="scroll-top-btn" id="scroll-top-btn" aria-label="Scroll to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M12 19V5"></path>
+      <path d="M5 12l7-7 7 7"></path>
+    </svg>
+  </button>
+
+  <script src="base.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

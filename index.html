@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smilla Treß</title>
+<meta name="claude:search" content="Personal portfolio website draft for a photographer and UX student, in a calm, minimal editorial style. The home page shows only the name with a light smile drawn under it; on scroll a black and white portrait rises and the name glides down to sit just below the photo. White pages, large Montserrat type, neon yellow as a small accent and cursor dot, with a deep ultramarine blue as second colour for hovers, the smile and a blue band on the about page. Includes a work index with hover previews, project pages, an about page titled Hi, I'm Smilla with a winding line of career steps, and a contact page with a simple form. Photo series open as a 3D photo book you can page through, with an all-pages grid view.">
+<meta name="description" content="Smilla Treß: photography, UX and communication.">
+<style>
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/montserrat-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/montserrat-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/montserrat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:italic;font-weight:300;font-display:swap;src:url(fonts/montserrat-latin-300-italic.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/montserrat-latin-400-italic.woff2) format('woff2')}
+
+:root{color-scheme:light;--bg:#fff;--ink:#0d0d0d;--soft:#777;--rule:#d9d9d9;--acc:#e4ff1a;--blue:#1601a8;--f:'Montserrat','Helvetica Neue',Helvetica,Arial,sans-serif;--pad:clamp(20px,4vw,56px);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:4px}
+img{display:block;max-width:100%}
+.wrap{max-width:1440px;margin:0 auto;padding:0 var(--pad)}
+.lbl{font-size:12px;font-weight:500;color:var(--soft)}
+.ul{background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 1px no-repeat;transition:background-size .5s var(--ease)}
+.ul:hover,a:hover>.ul{background-size:100% 1px}
+.draft{display:inline-block;font-size:11px;font-weight:500;color:var(--soft);border:1px dashed #bbb;border-radius:999px;padding:2px 10px;vertical-align:middle}
+
+/* line drawings: clean single line */
+svg.art{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+svg.art *{vector-effect:non-scaling-stroke}
+.draw svg.art *{stroke-dasharray:1;stroke-dashoffset:1;animation:ink 2.6s var(--ease) forwards}
+@keyframes ink{to{stroke-dashoffset:0}}
+
+/* cursor */
+#cur{position:fixed;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--acc);border:1px solid var(--ink);pointer-events:none;z-index:99;transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background .3s;opacity:0}
+#cur.big{width:56px;height:56px;margin:-28px 0 0 -28px;background:#e4ff1a55}
+@media(hover:none){#cur{display:none}}
+
+/* header */
+header{position:fixed;inset:0 0 auto;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:22px var(--pad);background:linear-gradient(var(--bg) 70%,#fff0)}
+.logo{font-weight:600;letter-spacing:-.02em;font-size:15px;display:inline-flex;align-items:center;gap:7px}
+.logo i{width:7px;height:7px;border-radius:50%;background:var(--acc);outline:1px solid var(--ink)}
+.nav{display:flex;gap:34px;font-size:14px;font-weight:500}
+.nav a[aria-current=page]{background-size:100% 1px}
+#menuBtn{font-size:14px;font-weight:500;min-height:44px;display:none}
+@media(max-width:760px){.nav{display:none}#menuBtn{display:block}}
+#menu{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:22px var(--pad) 32px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#menu.open{opacity:1;visibility:visible}
+#menu nav{align-self:center;display:grid;gap:2px}
+#menu nav a{font-size:clamp(46px,12vw,92px);font-weight:500;letter-spacing:-.05em;line-height:1.08;display:flex;gap:14px;align-items:flex-start}
+#menu nav a sup{font-size:13px;font-weight:500;color:var(--soft);margin-top:1.2em;letter-spacing:0}
+#menu .foot{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}
+
+/* views */
+main>section{display:none;min-height:100vh}
+main>section.on{display:block;animation:fade .7s var(--ease)}
+@keyframes fade{from{opacity:0}}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:1px solid var(--ink);border-radius:999px;font-size:14px;font-weight:500;transition:background .3s,color .3s}
+.pill:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pill[aria-pressed=true]::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px}
+
+/* home: only the name, then name and portrait come together on scroll */
+.intro-scene{position:relative;height:240vh}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--bg);display:grid;place-items:center}
+.hn{position:relative;z-index:3;margin:0;display:grid;justify-items:center;font-weight:500;font-size:clamp(54px,11vw,190px);line-height:.9;letter-spacing:-.065em;white-space:nowrap;color:var(--ink);will-change:transform}
+.hn .nm{position:relative;display:inline-block}
+/* entrance: letters rise out of a mask one by one, then a neon stroke sweeps through the name */
+.hn .chs{display:inline-block;white-space:nowrap}
+.hn .ch{display:inline-block;transition:transform .5s var(--ease),color .35s;animation:chIn 1.15s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.25s + var(--i) * .06s)}
+@keyframes chIn{0%{opacity:0;transform:translateY(.7em) rotate(8deg) scale(.9);filter:blur(10px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
+.hn .ch:hover{transform:translateY(-.08em);color:var(--blue)}
+.hn .nm::after{content:'';position:absolute;left:-.04em;right:-.04em;top:56%;height:.26em;background:var(--acc);z-index:-1;transform:scaleX(0);transform-origin:left;animation:sweep 1.5s 1.05s cubic-bezier(.7,0,.2,1) both}
+@keyframes sweep{0%{transform:scaleX(0);transform-origin:left}48%{transform:scaleX(1);transform-origin:left}52%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+/* glass letters: only where the name lies over the photo (Apple-style frosted glass) */
+.hn .glass{position:absolute;inset:0;color:transparent;-webkit-background-clip:text;background-clip:text;background-repeat:no-repeat;pointer-events:none;
+ background-image:linear-gradient(170deg,#ffffffcc 0%,#fff0 38%,#fff0 70%,#ffffff55 100%),url(img/smilla-glass.jpg);
+ filter:drop-shadow(0 1px 0 #ffffffb0) drop-shadow(0 -1px 0 #0000001f) drop-shadow(0 10px 18px #0000002a)}
+@keyframes rise{from{opacity:0;transform:translateY(.25em)}}
+.hn .smile{width:.62em;height:auto;margin-top:.1em;fill:none;stroke:var(--blue);stroke-width:1.5;stroke-linecap:round;overflow:visible}
+.hn .smile circle{fill:var(--blue);stroke:none;opacity:0;animation:fadein .6s 1.9s forwards}
+.hn .smile path{vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:ink 1.4s .9s var(--ease) forwards}
+@keyframes fadein{to{opacity:1}}
+.hp{position:absolute;z-index:2;left:50%;top:50%;margin:0;width:min(clamp(220px,30vw,430px),52svh);aspect-ratio:4/5;translate:-50% -50%;will-change:transform,clip-path;opacity:0}
+.hp img{width:100%;height:100%;object-fit:cover;object-position:50% 26%;filter:grayscale(1) contrast(1.04)}
+.hint{position:absolute;bottom:28px;left:50%;translate:-50% 0;display:grid;justify-items:center;gap:8px}
+.hint::after{content:'';width:1px;height:34px;background:var(--ink);transform-origin:top;animation:drip 2.2s var(--ease) infinite}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* slot for Smilla's own illustrations: they appear and disappear */
+.illu{position:absolute;inset:0;z-index:1;pointer-events:none}
+.illu .it{position:absolute;width:clamp(90px,11vw,160px);aspect-ratio:1;display:grid;place-items:center;opacity:0;transition:opacity 1.2s var(--ease),transform 1.6s var(--ease);transform:translateY(14px) rotate(var(--r,0deg))}
+.illu .it.on{opacity:1;transform:rotate(var(--r,0deg))}
+.illu .it img{width:100%;height:100%;object-fit:contain}
+.illu .ph{width:100%;height:100%;border:1px dashed #c4c4c4;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:500;color:#aaa;text-align:center;line-height:1.3}
+@media(max-width:700px){.intro-scene{height:200vh}.hp{width:62vw}}
+.sel{margin-top:-14vh;position:relative;padding-top:clamp(60px,10vw,140px);padding-bottom:40px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-bottom:1px solid var(--ink);padding-bottom:14px}
+.sec-h h2{margin:0;font-size:clamp(28px,3.4vw,48px);font-weight:500;letter-spacing:-.045em}
+
+/* index list */
+.wk-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px;padding-bottom:clamp(18px,2.4vw,28px);border-bottom:1px solid var(--ink);margin-bottom:clamp(40px,6vw,80px)}
+.wk-h h1{margin:0;font-size:clamp(40px,5.6vw,80px);font-weight:500;letter-spacing:-.055em;line-height:.9}
+.wk-nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;font-weight:500}
+.wk-nav a{color:var(--soft);transition:color .3s}.wk-nav a:hover{color:var(--blue)}
+.wk-g{margin-bottom:clamp(64px,9vw,120px);scroll-margin-top:100px}
+.wk-gh{display:flex;align-items:baseline;gap:14px;margin-bottom:clamp(18px,2.4vw,28px)}
+.wk-gh h2{margin:0;font-size:clamp(22px,2.4vw,32px);font-weight:500;letter-spacing:-.04em}
+.wk-gh span{font-size:13px;color:var(--soft)}
+.wk-gh i{width:8px;height:8px;border-radius:50%;background:var(--acc);outline:1px solid var(--ink);align-self:center}
+.wk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,44px) clamp(16px,2vw,28px)}
+@media(max-width:900px){.wk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wk-grid{grid-template-columns:1fr}}
+.card{display:block}
+.card .cv{aspect-ratio:4/3;overflow:hidden;background:#f1f1f1}
+.card .cv img,.card .cv .img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s var(--ease)}
+.card:hover .cv img,.card:hover .cv .img{transform:scale(1.04)}
+.card .cmeta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px}
+.card h3{margin:0;font-size:clamp(16px,1.35vw,19px);font-weight:500;letter-spacing:-.02em;line-height:1.25;transition:color .3s}
+.card:hover h3{color:var(--blue)}
+.card .yr{font-size:13px;color:var(--soft);white-space:nowrap}
+.card p{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--soft)}
+.card .cv .img svg.art{position:absolute;inset:0;margin:auto;width:30%;max-height:46%}
+.card.soon{pointer-events:none}.card.soon .cv{opacity:.55}
+.card .tag{display:inline-block;margin-top:8px;font-size:11px;color:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:1px 8px}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--rule)}
+.list li.gone{display:none}
+.list a{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,200px) 70px;gap:8px 24px;align-items:baseline;padding:26px 0}
+.list .n{font-size:12px;font-weight:500;color:var(--soft)}
+.list .t{font-size:clamp(22px,3.2vw,46px);font-weight:500;letter-spacing:-.045em;line-height:1.04;transition:transform .6s var(--ease)}
+.list .t::after{content:'';display:inline-block;width:.24em;height:.24em;border-radius:50%;background:var(--acc);outline:1px solid var(--ink);margin-left:.35em;vertical-align:.5em;opacity:0;scale:0;transition:opacity .3s,scale .4s var(--ease)}
+.list .t{transition:transform .6s var(--ease),color .4s}
+.list a:hover .t{transform:translateX(18px);color:var(--blue)}
+.list a:hover .t::after{opacity:1;scale:1}
+.list .c,.list .y{font-size:14px;color:var(--soft)}
+.list .y{text-align:right}
+@media(max-width:700px){.list a{grid-template-columns:40px minmax(0,1fr) auto}.list .c{grid-column:2;grid-row:2}.list .y{grid-row:1}}
+#peek{position:fixed;left:0;top:0;width:380px;aspect-ratio:3/2;pointer-events:none;z-index:25;opacity:0;scale:.94;transition:opacity .35s,scale .5s var(--ease);overflow:hidden}
+#peek.on{opacity:1;scale:1}
+@media(hover:none){#peek{display:none}}
+
+/* placeholder image */
+.img{position:relative;display:grid;place-items:center;width:100%;height:100%;background:var(--tone,#efefef);overflow:hidden}
+.img svg.art{width:42%;max-height:58%;color:#0d0d0d99}
+.img span{position:absolute;left:14px;bottom:12px;font-size:11px;font-weight:500;color:#888}
+
+/* work page */
+.page{padding-top:clamp(120px,16vh,170px)}
+.page-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px;margin-bottom:clamp(36px,6vw,72px)}
+.page-h h1{margin:0;font-size:clamp(60px,10vw,160px);font-weight:500;letter-spacing:-.065em;line-height:.86}
+.page-h h1 sup{font-size:.16em;letter-spacing:0;font-weight:500;color:var(--soft);vertical-align:top;margin-left:.2em}
+.work-list{border-top:1px solid var(--ink);margin-bottom:120px}
+
+/* project */
+.back{font-size:14px;font-weight:500;display:inline-flex;min-height:44px;align-items:center}
+.proj h1{margin:12px 0 28px;font-size:clamp(48px,8.5vw,140px);font-weight:500;letter-spacing:-.065em;line-height:.9}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:20px;border-top:1px solid var(--ink);padding-top:16px;margin-bottom:clamp(36px,6vw,64px)}
+.facts b{display:block;font-weight:500}
+.cover{aspect-ratio:16/8.5;margin-bottom:clamp(40px,7vw,90px)}
+.story{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,80px);margin-bottom:clamp(40px,7vw,90px)}
+.story .lead{font-size:clamp(22px,2.4vw,34px);line-height:1.25;letter-spacing:-.025em;margin:0 0 36px;font-weight:400}
+.story h3{font-size:13px;font-weight:500;color:var(--soft);margin:0 0 6px}
+.story .blk{border-top:1px solid var(--rule);padding:18px 0 26px}
+.story .blk p{margin:0;max-width:60ch}
+@media(max-width:760px){.story{grid-template-columns:1fr}}
+.gal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(10px,1.4vw,20px);margin-bottom:clamp(60px,9vw,120px)}
+.gal .img{aspect-ratio:4/5}
+.gal>div:nth-child(1){grid-column:1/8}.gal>div:nth-child(2){grid-column:8/13;align-self:end}.gal>div:nth-child(3){grid-column:3/11}
+.gal>div:nth-child(3) .img{aspect-ratio:16/10}
+.next{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--ink);padding:26px 0 120px}
+.next b{font-size:clamp(28px,4.6vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1}
+
+/* about */
+.ab2{margin-bottom:clamp(80px,11vw,150px)}
+.ab2-l{display:block;margin-bottom:18px}
+.ab2-h{margin:0 0 clamp(40px,6vw,80px);font-size:clamp(36px,5.4vw,84px);font-weight:500;letter-spacing:-.055em;line-height:1}
+.ab2-h .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.ab2-h .ln>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease)}
+.ab2.in .ab2-h .ln>span{transform:none}
+.ab2.in .ab2-h .ln:nth-child(2)>span{transition-delay:.1s}.ab2.in .ab2-h .ln:nth-child(3)>span{transition-delay:.2s}
+.ab2-h em{font-style:normal;color:var(--blue)}
+.ab2-h .d{display:inline-block;width:.16em;height:.16em;border-radius:50%;background:var(--acc);outline:1px solid var(--ink);margin-left:.08em}
+.ab2-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);align-items:start;border-top:1px solid var(--ink);padding-top:clamp(24px,3vw,40px)}
+.ab2-ph{margin:0;overflow:hidden;clip-path:inset(100% 0 0 0);transition:clip-path 1.3s var(--ease) .25s}
+.ab2.in .ab2-ph{clip-path:inset(0)}
+.ab2-ph img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 28%;filter:grayscale(1);display:block;transform:scale(1.08);transition:transform 1.6s var(--ease) .25s,filter .8s}
+.ab2.in .ab2-ph img{transform:none}
+.ab2-ph:hover img{filter:grayscale(0)}
+.ab2-txt .big{font-size:clamp(19px,1.8vw,26px);line-height:1.35;letter-spacing:-.02em;margin:0 0 20px;max-width:34ch}
+.ab2-txt>p{max-width:56ch;margin:0 0 34px;color:#333}
+.kv{margin:0;border-top:1px solid var(--rule)}
+.kv div{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--rule)}
+.kv dt{font-size:13px;color:var(--soft)}
+.kv dd{margin:0;font-size:15px}
+.ab-links{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:24px;font-size:16px}
+@media(max-width:860px){.ab2-grid{grid-template-columns:1fr}.ab2-ph{max-width:420px}}
+@media(max-width:520px){.kv div{grid-template-columns:1fr;gap:2px}}
+.ab{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,6vw,100px);align-items:start;margin-bottom:clamp(70px,10vw,140px)}
+.ab figure{margin:0;position:relative}
+.ab img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 28%;filter:grayscale(1)}
+.ab figure .art{position:absolute;right:-14%;top:8%;width:30%;color:var(--ink)}
+.ab h1 .d{display:inline-block;width:.14em;height:.14em;border-radius:50%;background:var(--acc);outline:1px solid var(--ink);margin-left:.06em}
+.explore{margin:34px 0 26px;display:grid;gap:12px}
+.ab h1{margin:0 0 34px;font-size:clamp(50px,7vw,116px);font-weight:500;letter-spacing:-.065em;line-height:.86}
+.ab .big{font-size:clamp(21px,2.1vw,30px);line-height:1.3;letter-spacing:-.025em;margin:0 0 26px}
+.ab p{max-width:58ch}
+@media(max-width:860px){.ab{grid-template-columns:1fr}.ab figure .art{right:-2%;top:auto;bottom:-6%;width:26%}}
+#path{position:relative;margin:20px auto 30px;max-width:920px}
+#path svg.road{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;overflow:visible;pointer-events:none}
+#road0{stroke:var(--rule);stroke-width:1.25}
+#road{stroke:var(--ink);stroke-width:1.5}
+.st{position:relative;min-height:170px}
+.st .dot{position:absolute;left:var(--x);top:42px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--bg);border:1px solid var(--ink);z-index:2;transition:background .5s}
+.st.seen .dot{background:var(--acc)}
+.st .txt{position:absolute;top:28px;width:min(calc(38% - 40px),340px);opacity:0;transform:translateY(16px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.st.seen .txt{opacity:1;transform:none}
+.st.l .txt{right:calc(100% - var(--x) + 36px);text-align:right}
+.st.r .txt{left:calc(var(--x) + 36px)}
+.st .yr{font-size:12px;font-weight:500;color:var(--soft)}
+.st h3{margin:4px 0 6px;font-size:clamp(17px,1.35vw,20px);font-weight:500;letter-spacing:-.035em;line-height:1.15}
+.st p{margin:0;font-size:14px;line-height:1.5;color:#444}
+.st .kept{display:block;margin-top:8px;font-size:13px;font-style:italic;color:var(--soft)}
+.st .mini{display:block;width:36px;margin-bottom:10px;color:var(--ink)}
+.st .mini svg{width:100%;height:auto}
+.st.l .mini{margin-left:auto}
+@media(max-width:760px){.st{min-height:0;padding:16px 0 36px}.st .txt,.st.l .txt,.st.r .txt{position:relative;left:auto;right:auto;margin-left:48px;width:auto;text-align:left;top:0}.st .dot{top:22px}.st.l .mini{margin-left:0}}
+.led{padding:0 0 clamp(80px,10vw,140px);background:var(--blue);color:#fff;margin-top:60px}
+.led .no{color:#fff9!important}.led-c p{color:#dcd8ff!important}
+.led .wrap{position:relative;max-width:1100px}
+.led h2{position:relative;z-index:1;margin:0 auto;padding:clamp(70px,9vw,120px) 0 clamp(120px,14vw,190px);text-align:center;font-size:clamp(36px,5vw,76px);font-weight:500;letter-spacing:-.06em;line-height:.95}
+.branch{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;overflow:visible;pointer-events:none}
+.led-c{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);text-align:center}
+.led-c>div{display:grid;justify-items:center;gap:8px;opacity:0;transform:translateY(16px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.led.seen .led-c>div{opacity:1;transform:none}
+.led.seen .led-c>div:nth-child(2){transition-delay:.15s}.led.seen .led-c>div:nth-child(3){transition-delay:.3s}
+.led-c .pt{width:15px;height:15px;border-radius:50%;border:1px solid #fff;background:var(--blue);margin-bottom:14px;transition:background .5s .6s,transform .5s var(--ease)}
+.led.seen .led-c .pt{background:var(--acc)}
+.led-c>div:hover .pt{transform:scale(1.8)}
+.led-c .no{font-size:12px;font-weight:500;color:var(--soft)}
+.led-c b{font-size:clamp(20px,2vw,28px);font-weight:500;letter-spacing:-.04em;line-height:1.1}
+.led-c p{margin:0;color:#555;max-width:28ch;font-size:15px}
+@media(max-width:760px){.led-c{grid-template-columns:1fr;gap:48px}.branch{display:none}.led h2{padding-bottom:50px}}
+
+/* contact */
+.ct2-h{border-bottom:1px solid var(--ink);padding-bottom:clamp(22px,3vw,36px);margin-bottom:clamp(30px,4vw,56px)}
+.ct2-h .lbl{display:block;margin-bottom:18px}
+.ct2-h h1{margin:0 0 18px;font-size:clamp(40px,6vw,96px);font-weight:500;letter-spacing:-.06em;line-height:.92}
+.ct2-h h1 .d{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--acc);outline:1px solid var(--ink);margin-left:.06em}
+.ct2-h p{margin:0;font-size:clamp(17px,1.5vw,21px);max-width:40ch;color:#333}
+.ct2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:start;padding-bottom:120px}
+@media(max-width:900px){.ct2{grid-template-columns:1fr}}
+.pad{border:1px solid var(--ink);border-radius:18px;padding:clamp(14px,1.6vw,20px);background:var(--bg)}
+.pad-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.pad-top b{font-weight:500;font-size:clamp(18px,1.6vw,22px);letter-spacing:-.03em}
+.pad-top span{font-size:13px;color:var(--soft);transition:opacity .4s}
+.pad-cv{border-radius:12px;overflow:hidden;background:#f7f7f7 radial-gradient(#d8d8d8 1px,transparent 1.2px) 0 0/18px 18px}
+#cv{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+.pad-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.sw{display:flex;gap:8px}
+.sw button{width:28px;height:28px;border-radius:50%;background:var(--c);border:1px solid var(--ink);transition:transform .3s var(--ease),box-shadow .3s}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--ink);transform:scale(1.05)}
+.pad-act{display:flex;gap:18px;font-size:14px;font-weight:500}
+.ct2-side .lbl{display:block;margin-bottom:6px}
+.ct2-side .cf{margin-top:34px}
+.ct{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(36px,6vw,100px);align-items:start;padding-bottom:120px}
+.ct h1{margin:0 0 30px;font-size:clamp(60px,10vw,160px);font-weight:500;letter-spacing:-.065em;line-height:.86}
+.ct .big{font-size:clamp(20px,2vw,28px);line-height:1.3;letter-spacing:-.025em;max-width:24ch;margin:0 0 40px}
+.mail{display:inline-block;font-size:clamp(22px,2.6vw,38px);font-weight:500;letter-spacing:-.04em;background:linear-gradient(var(--acc),var(--acc)) 0 92%/100% .22em no-repeat;transition:background-size .4s var(--ease)}
+.mail:hover{background-size:100% 100%}
+.row{display:flex;flex-wrap:wrap;gap:24px;margin-top:22px;font-size:14px;font-weight:500}
+@media(max-width:860px){.ct{grid-template-columns:1fr}}
+.cf{display:grid;gap:6px}
+.cf label{display:grid;gap:2px;border-bottom:1px solid var(--rule);padding:14px 0 6px;transition:border-color .4s}
+.cf label:focus-within{border-color:var(--ink)}
+.cf input,.cf textarea{border:0;outline:none;background:transparent;padding:4px 0;font-size:17px;resize:vertical}
+.cf .pill{justify-self:start;margin-top:22px}
+#note{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* photo book */
+.pb{position:relative;margin:0 0 clamp(50px,8vw,100px)}
+.pb-stage{position:relative;height:clamp(420px,62vw,760px);perspective:2400px;perspective-origin:50% 40%}
+.book{--pw:min(34vw,380px);--ar:1.3333;position:absolute;left:50%;top:50%;width:var(--pw);height:calc(var(--pw) * var(--ar));margin-top:calc(var(--pw) * var(--ar) / -2);transform-style:preserve-3d;transition:transform 1s var(--ease),opacity .6s;cursor:pointer}
+@media(max-width:700px){.book{--pw:44vw}}
+.pb.land{--lpw:min(40vw,540px);--lar:.7129}.pb.land .book{--pw:var(--lpw);--ar:var(--lar)}
+.pb.land .pb-stage{height:calc(var(--lpw) * var(--lar) + 80px)}
+@media(max-width:700px){.pb.land{--lpw:45vw}}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.pb.land .pb-grid{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,1000px)}
+.pb.land .pb-grid button{aspect-ratio:var(--gar,1.403)}
+.pb-grid img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:700px){.pb.land .pb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.book.enter{animation:bookIn 1.3s var(--ease) both}
+@keyframes bookIn{from{opacity:0;transform:translateX(-50%) translateY(80px) rotateX(60deg) rotateZ(-10deg)}to{opacity:1;transform:translateX(-50%)}}
+.leaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#fff}
+.pb.land .face{box-shadow:inset 0 0 0 1px var(--rule)}.pb.land .face img{mix-blend-mode:multiply}
+.face.bk{transform:rotateY(180deg)}
+.face::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0003,#0000 9%,#0000 92%,#ffffff22)}
+.face.bk::after{background:linear-gradient(270deg,#0003,#0000 9%)}
+.face .img span{color:currentColor;opacity:.55}
+.cov{display:grid;align-content:space-between;height:100%;padding:clamp(16px,2.4vw,30px);background:var(--ink);color:#fff}
+.cov b{font-size:clamp(24px,3.2vw,44px);font-weight:500;letter-spacing:-.05em;line-height:.95}
+.cov i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-left:6px}
+.cov span{font-size:12px;color:#aaa}
+.pb-hint{position:absolute;left:0;right:0;bottom:4px;text-align:center}
+.pb-nav{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:8px}
+.pb-nav button{min-height:44px;min-width:44px;font-size:14px;font-weight:500}
+.pb-nav button:disabled{opacity:.25;cursor:default}
+.pb-count{font-size:12px;color:var(--soft);min-width:70px;text-align:center}
+.pb-grid{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1vw,12px);width:min(100%,760px);margin:20px auto 0}
+.pb.grid .pb-grid{display:grid}
+.pb.grid .pb-stage,.pb.grid .pb-nav,.pb.grid .pb-hint{display:none}
+.pb-grid button{aspect-ratio:3/4;overflow:hidden;opacity:0;animation:gather .7s var(--ease) forwards;transition:transform .4s var(--ease)}
+.pb-grid button:hover{transform:scale(1.04)}
+@keyframes gather{from{opacity:0;transform:translate(var(--gx),var(--gy)) scale(.4) rotate(var(--gr))}to{opacity:1;transform:none}}
+.seg{position:sticky;bottom:22px;z-index:20;display:flex;width:max-content;margin:24px auto 0;padding:4px;border:1px solid var(--ink);border-radius:999px;background:var(--bg)}
+.seg button{min-height:38px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:500;color:var(--soft);transition:background .3s,color .3s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* case study */
+/* header lies on the project image */
+body.on-hero header{background:none;mix-blend-mode:difference;color:#fff}
+body.on-hero header .logo i{outline-color:#fff}
+body.on-hero.hero-ink header{mix-blend-mode:normal}
+/* zigzag: text beside image, alternating */
+.zz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,80px);align-items:center;margin-bottom:clamp(56px,8vw,120px)}
+.zz.flip{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.zz figure{margin:0;aspect-ratio:16/10;overflow:hidden;background:#f1f1f1;}
+.zz.flip figure{margin-right:0;margin-left:calc(-1 * var(--pad) - max(0px,(100vw - 1440px)/2));order:-1}
+.zz:not(.flip) figure{margin-right:calc(-1 * var(--pad) - max(0px,(100vw - 1440px)/2))}
+.zz figure img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.zz .blk{padding:0 0 26px}.zz .blk+.blk{border-top:1px solid var(--rule);padding-top:20px}
+.zz .blk h3{font-size:13px;font-weight:500;color:var(--soft);margin:0 0 8px}
+.zz .blk p{margin:0;font-size:clamp(17px,1.4vw,21px);line-height:1.5;letter-spacing:-.01em;max-width:42ch}
+.zz .lbl{display:block;margin-bottom:22px}
+@media(max-width:760px){.zz,.zz.flip{grid-template-columns:1fr}.zz figure,.zz.flip figure{margin:0 calc(-1 * var(--pad));order:-1}}
+/* project header: big image on top, then title and info */
+.proj.has-hero{padding-top:0}
+.ph-hero{margin:0 calc(50% - 50vw);width:100vw;height:min(48svh,38vw);overflow:hidden;background:#f1f1f1}
+.ph-hero img{width:100%;height:100%;object-fit:cover;display:block;animation:heroIn 1.4s var(--ease) both}
+.ph-hero img.fit{object-fit:contain;background:var(--hbg)}
+@keyframes heroIn{from{opacity:0;transform:scale(1.04)}}
+.ph-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px clamp(28px,5vw,80px);align-items:start;padding:clamp(36px,5vw,64px) 0 0;margin-bottom:clamp(56px,7vw,96px)}
+.ph-head h1{margin:10px 0 0;font-size:clamp(40px,5vw,84px)}
+.ph-r{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:14px;justify-self:end;width:min(100%,680px);margin-top:clamp(8px,1.5vw,24px)}
+.ph-tag{display:inline-flex;align-items:center;min-height:34px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;font-size:14px;font-weight:500}
+.ph-meta{margin:0;font-size:clamp(17px,1.6vw,24px);letter-spacing:-.02em;color:var(--soft)}
+.ph-lead{margin:0;font-size:clamp(22px,2.4vw,36px);line-height:1.22;letter-spacing:-.03em;font-weight:500;max-width:28ch}
+.ph-kv{margin-top:clamp(36px,3.4vw,56px)}.ph-kv dd{max-width:70ch}
+.ph-role{margin:0;font-size:14px;color:var(--soft);max-width:44ch}.ph-role .lbl{color:var(--ink);font-weight:500;margin-right:6px}
+@media(max-width:860px){.ph-head{grid-template-columns:1fr}.ph-kv{margin-top:8px!important}}
+@media(max-width:760px){.ph-head{grid-template-columns:1fr}.ph-r{align-items:flex-start;text-align:left;padding-top:0}.ph-hero{height:auto}.ph-hero img{height:auto}}
+.cs-cover{margin:0 0 clamp(40px,7vw,90px)}
+.cs-cover img,.cs-g img{width:100%;display:block}
+.cs-note{display:block;margin-top:14px;font-size:13px;color:var(--soft)}
+.cs-sec{margin:clamp(48px,7vw,96px) 0 0}
+.cs-sec .sec-h{margin-bottom:clamp(20px,3vw,36px)}
+.cs-sec .sec-h h2 sup{font-size:12px;font-weight:500;color:var(--soft);letter-spacing:0;vertical-align:top;margin-right:12px}
+.cs-sec>p{max-width:62ch;margin:0 0 clamp(24px,3vw,40px);font-size:clamp(16px,1.3vw,19px);line-height:1.5}
+.cs-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,20px)}
+.cs-g.one{grid-template-columns:1fr}
+.cs-g figure{margin:0;overflow:hidden;background:#ECEAE5}
+.cs-g figure img{transition:transform 1.2s var(--ease)}
+.cs-g figure:hover img{transform:scale(1.03)}
+.cs-g figcaption{font-size:13px;color:var(--soft);padding:10px 2px 0;background:var(--bg)}
+@media(max-width:760px){.cs-g{grid-template-columns:1fr}}
+.web{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(16px,3vw,40px);align-items:end}
+@media(max-width:860px){.web{grid-template-columns:1fr}}
+.browser{border:1px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -40px #0005}
+.browser .bar{display:flex;align-items:center;gap:6px;padding:11px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--soft)}
+.browser .bar i{width:10px;height:10px;border-radius:50%;border:1px solid #ccc}
+.browser .bar span{margin:0 auto;padding:3px 16px;border-radius:999px;background:#f3f3f3}
+.browser .vp{height:min(68vh,600px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.browser .vp img{width:100%;display:block}
+.web .hint2{font-size:13px;color:var(--soft);margin-top:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tabs button{min-height:38px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;font-size:14px;font-weight:500;transition:background .3s,color .3s}
+.tabs button:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.browser.wide .vp{height:min(72vh,680px)}
+.browser .vp img{transition:opacity .35s}
+.ia{overflow-x:auto;scrollbar-width:thin;background:#FDFAF4;border:1px solid var(--rule)}
+.ia img{display:block;width:max(100%,1300px)}
+.phones{display:flex;gap:clamp(16px,2.4vw,32px);overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 26px;scrollbar-width:thin}
+.phone{flex:0 0 clamp(220px,24vw,290px);scroll-snap-align:start;margin:0}
+.phone .scr{border:10px solid #111;border-radius:38px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px #0006}
+.phone .vp{aspect-ratio:9/19.5;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:28px;background:#FDFAF4}
+.phone .vp::-webkit-scrollbar{display:none}
+.phone .vp img{width:100%;display:block}
+.phone figcaption{font-size:13px;color:var(--soft);padding-top:12px;text-align:center}
+.route{position:relative;margin-top:clamp(40px,6vw,80px);padding-left:clamp(44px,7vw,110px)}
+.route-l,.route-f{position:absolute;left:clamp(10px,2vw,30px);top:8px;bottom:0;width:2px;background:var(--rule)}
+.route-f{background:var(--blue);transform-origin:top;transform:scaleY(var(--p,0))}
+.stop{position:relative;padding-bottom:clamp(70px,10vw,140px);opacity:.25;transform:translateY(30px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.stop.on{opacity:1;transform:none}
+.stop .dot{position:absolute;left:calc(-1 * clamp(44px,7vw,110px) + clamp(10px,2vw,30px) - 8px);top:6px;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);transition:background .5s,transform .5s var(--ease)}
+.stop.on .dot{background:var(--acc);transform:scale(1.25)}
+.stop .when{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+.stop h3{font-size:clamp(26px,3.4vw,46px);font-weight:500;letter-spacing:-.04em;line-height:1;margin:0 0 18px}
+.stop>p{max-width:60ch;font-size:clamp(16px,1.3vw,19px);line-height:1.5;margin:0 0 24px}
+.stop blockquote{margin:0 0 24px;padding-left:16px;border-left:3px solid var(--blue);font-size:clamp(17px,1.4vw,21px);max-width:50ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,20px);margin:0 0 24px}
+.stats div{border-top:1px solid var(--ink);padding-top:14px}
+.stats b{display:block;font-size:clamp(32px,4.6vw,64px);font-weight:500;letter-spacing:-.05em;line-height:1;color:var(--blue)}
+.stats span{display:block;font-size:13px;color:var(--soft);margin-top:8px;line-height:1.4}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.usp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}
+.usp li{padding:8px 14px;border:1px solid var(--ink);border-radius:999px;font-size:14px}
+.browser .proto{width:100%;height:min(76vh,700px);border:0;display:block;background:#f3f3f3}
+.cs-g a{display:block}
+.slides{display:flex;gap:clamp(12px,1.6vw,22px);overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 22px;scrollbar-width:thin}
+.slides figure{flex:0 0 min(78vw,620px);margin:0;scroll-snap-align:start}
+.slides img{width:100%;display:block;aspect-ratio:1412/795;box-shadow:0 20px 40px -26px #0005}
+.slides figcaption{font-size:13px;color:var(--soft);padding-top:10px}
+.slides img,.lmg img,.cs-wide img,.pb.land .pb-grid img{border:1px solid var(--rule)}
+.cs-wide{margin:0}.cs-wide img{width:100%;display:block}
+.live{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-weight:500}
+footer{border-top:1px solid var(--ink);padding:26px 0 34px;font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer nav{display:flex;gap:24px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw svg.art *{stroke-dashoffset:0}}
+
+/* draggable smiley on home */
+.smi{position:absolute;left:0;top:0;width:clamp(84px,9vw,132px);aspect-ratio:412/370;z-index:4;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;will-change:transform}
+.smi img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.smi:active{cursor:grabbing}
+.smi-tip{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute,#777);white-space:nowrap;transition:opacity .4s}
+.smi.moved .smi-tip{opacity:0}
+/* small smiley on subpages: always there, draggable, rests in white space */
+.buddy{position:fixed;left:0;top:0;width:clamp(44px,3.6vw,58px);aspect-ratio:412/370;z-index:40;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;will-change:transform;display:none;opacity:0;transition:opacity .6s}
+.buddy.on{display:block}.buddy.vis{opacity:1}
+.buddy img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.buddy:active{cursor:grabbing}
+.fly-hi{position:fixed;z-index:61;font-weight:600;font-size:15px;background:var(--acc);padding:6px 12px;border-radius:99px;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .25s,transform .35s var(--ease)}
+.fly-hi.on{opacity:1;transform:translate(-50%,-120%) scale(1)}
+/* ---------- project content layouts (preview: A editorial, B side by side, C zigzag) ---------- */
+.li{display:grid;gap:clamp(20px,3vw,48px);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin:0 0 clamp(64px,8vw,112px)}
+.lb h3{font-size:13px;font-weight:500;color:var(--soft);margin:0 0 10px;padding-top:14px;border-top:1px solid var(--ink)}
+.lb p{margin:0;font-size:clamp(15px,1.15vw,17px);line-height:1.55}
+.lb a{font-weight:500}
+.lc{margin:0 0 clamp(64px,8vw,112px)}.lc-m .pb{margin-bottom:0}
+.lc-n{display:block;font-size:12px;font-weight:500;color:var(--soft);margin-bottom:14px}
+.lc-t h2{margin:0 0 14px;font-size:clamp(28px,3.4vw,48px);font-weight:500;letter-spacing:-.045em;line-height:1}
+.lc-t p{margin:0;font-size:clamp(16px,1.3vw,19px);line-height:1.6;max-width:58ch}
+.lc-t q{display:block;margin-top:14px;padding-left:14px;border-left:3px solid var(--blue);quotes:'“' '”'}
+.lc-m .sz-s{max-width:480px;margin-inline:auto}.lc-m .sz-m{max-width:820px;margin-inline:auto}.lc-m .sz-l{max-width:1040px;margin-inline:auto}
+.lc-m .sz-l .proto{height:min(64vh,600px)}.lc-m .stats.sz-l{margin-inline:auto}.cs-g.eq figure>a{display:block;aspect-ratio:4/3;background:#ECEAE5}.cs-g.eq figure img{width:100%;height:100%;object-fit:contain}
+.sx{display:flex;align-items:center;gap:16px;margin-top:6px}
+.sx-bar{flex:1;height:1px;background:var(--rule);position:relative;overflow:hidden}
+.sx-bar i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transition:transform .3s var(--ease)}
+.sx-c{font-size:13px;color:var(--soft);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.sx-b{width:44px;height:44px;border:1px solid var(--ink);border-radius:50%;font-size:16px;display:grid;place-items:center;transition:background .3s,color .3s,opacity .3s}
+.sx-b:hover:not(:disabled){background:var(--blue);border-color:var(--blue);color:#fff}
+.sx-b:disabled{opacity:.25;cursor:default}
+.slides[data-sx]{scrollbar-width:none;padding-bottom:14px}.slides[data-sx]::-webkit-scrollbar{display:none}
+.lc-m .hint2{font-size:13px;color:var(--soft);margin:12px 0 0}.lc-m .hint2.sz-l{margin:12px auto 0}
+.lc-m .stats{margin-bottom:clamp(20px,3vw,36px)}
+/* A editorial: centred text, media full width below */
+.li-a{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+@media(max-width:900px){.li-a{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.li-a{grid-template-columns:1fr}}
+.lc-a .lc-t{max-width:720px;margin:0 auto clamp(24px,3vw,40px);text-align:center}
+.lc-a .lc-t p{margin:0 auto}
+/* B side by side: text sticks on the left while the media scrolls */
+.lc-b{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,5vw,80px);align-items:start}
+.lc-b .lc-t{position:sticky;top:110px}
+.lc-b .web{grid-template-columns:1fr}
+.lc-a .phones{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible;gap:clamp(10px,1.4vw,22px)}
+.lc-a .phone{flex:none}.lc-a .phone .scr{border-width:7px;border-radius:26px}.lc-a .phone .vp{border-radius:19px}
+@media(max-width:900px){.lc-a .phones{display:flex;overflow-x:auto}.lc-a .phone{flex:0 0 200px}}
+.lc-b .stats b{font-size:clamp(26px,2.8vw,42px)}.lc-b .phone{flex-basis:clamp(200px,20vw,250px)}
+/* C zigzag: text and media alternate; wide media gets the full width */
+.lc-c{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:center}
+.lc-c.flip .lc-t{order:2}
+.lc-c.wide{display:block}.lc-c.wide .lc-t{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:end;margin-bottom:clamp(28px,4vw,48px)}
+.lc-c.wide .lc-t .lc-n{grid-column:1/-1;margin:0}.lc-c.wide .lc-t h2{margin:0}
+@media(max-width:860px){.lc-b,.lc-c,.lc-c.wide .lc-t{grid-template-columns:1fr}.lc-b .lc-t{position:static}.lc-c.flip .lc-t{order:0}.lc-a .lc-t{text-align:left}.lc-a .lc-t p{margin:0}}
+/* layout switcher (only for choosing, removed later) */
+.lay-sw{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:70;display:none;align-items:center;gap:4px;padding:5px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;box-shadow:0 10px 30px -10px #0006}
+.lay-sw.on{display:flex}
+.lay-sw span{padding:0 10px 0 12px;color:#aaa}
+.lay-sw em{font-style:normal}
+.lay-sw button{white-space:nowrap;min-height:34px;padding:0 14px;border-radius:999px;color:var(--bg);font-size:12px;font-weight:500}
+.lay-sw button[aria-pressed=true]{background:var(--acc);color:var(--ink)}
+@media(max-width:560px){.lay-sw button{padding:0 14px}.lay-sw em{display:none}}
+.legal p{margin:0 0 22px}
+</style>
+</head>
+<body>
+<div id="cur" aria-hidden="true"></div>
+<div class="buddy" id="buddy" role="img" aria-label="Hand-drawn smiley, you can drag it around"><img src="img/smiley.png" alt="" draggable="false"></div><span class="fly-hi" id="flyHi">hi :)</span>
+
+<header>
+ <a class="logo" href="#">Smilla Treß<i></i></a>
+ <nav class="nav"><a class="ul" href="#work">Work</a><a class="ul" href="#about">About</a><a class="ul" href="#contact">Contact</a></nav>
+ <button id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+
+<div id="menu" role="dialog" aria-label="Menu">
+ <div style="display:flex;justify-content:space-between;align-items:center"><span class="logo">Smilla Treß<i></i></span><button id="closeBtn" style="font-size:14px;font-weight:500;min-height:44px">Close</button></div>
+ <nav><a href="#"><sup>01</sup>Home</a><a href="#work"><sup>02</sup>Work</a><a href="#about"><sup>03</sup>About</a><a href="#contact"><sup>04</sup>Contact</a></nav>
+ <div class="foot"><a class="ul" href="mailto:smillatress@icloud.com">smillatress@icloud.com</a><a class="ul" href="https://www.linkedin.com/in/smilla-tre%C3%9F/" target="_blank" rel="noopener">LinkedIn</a><a class="ul" href="#impressum">Impressum</a><a class="ul" href="#privacy">Datenschutz</a></div>
+</div>
+
+<main>
+ <section id="home" data-v="home">
+  <div class="intro-scene" id="scene">
+   <div class="stage">
+    <figure class="hp" id="hp"><img src="img/smilla.jpg" alt="Smilla Treß in a black blazer and white jeans, smiling, black and white studio portrait"></figure>
+    <h1 class="hn" id="hn"><span class="nm" aria-label="Smilla Treß"><span class="chs" aria-hidden="true"><span class="ch" style="--i:0">S</span><span class="ch" style="--i:1">m</span><span class="ch" style="--i:2">i</span><span class="ch" style="--i:3">l</span><span class="ch" style="--i:4">l</span><span class="ch" style="--i:5">a</span><span class="ch" style="--i:6">&nbsp;</span><span class="ch" style="--i:7">T</span><span class="ch" style="--i:8">r</span><span class="ch" style="--i:9">e</span><span class="ch" style="--i:10">ß</span></span><span class="glass" id="glass" aria-hidden="true">Smilla Treß</span></span></h1>
+    <span class="hint" id="hint" aria-label="Scroll down"></span>
+    <div class="smi" id="smi" role="img" aria-label="Hand-drawn smiley, drag me around"><img src="img/smiley.png" alt="" draggable="false"><span class="smi-tip">drag me</span></div>
+   </div>
+  </div>
+  <div class="wrap sel">
+   <div class="sec-h"><h2>Selected work</h2><a class="lbl ul" href="#work">All projects →</a></div>
+   <ul class="list" id="selList"></ul>
+  </div>
+ </section>
+
+ <section id="work" data-v="work">
+  <div class="wrap page">
+   <div class="page-h">
+    <h1>Work</h1>
+    <div class="pills" id="filters"></div>
+   </div>
+   <ul class="list work-list" id="list"></ul>
+  </div>
+ </section>
+
+ <section id="project" data-v="project"><div class="wrap page proj" id="projBody"></div></section>
+
+ <section id="about" data-v="about">
+  <div class="wrap page">
+   <div class="ab2" id="ab2">
+    <span class="lbl ab2-l">About</span>
+    <h1 class="ab2-h"><span class="ln"><span>Hi, I'm Smilla<i class="d"></i></span></span><span class="ln"><span>I design for people,</span></span><span class="ln"><span>take photos and <em>build with AI.</em></span></span></h1>
+    <div class="ab2-grid">
+     <figure class="ab2-ph"><img src="img/smilla.jpg" alt="Portrait of Smilla Treß"></figure>
+     <div class="ab2-txt">
+      <p class="big">I study Information Management and Corporate Communication in Neu-Ulm and work as a User Experience Engineer at Mercedes-Benz. I care about things made with care: an interface that simply makes sense, a photo with good light, a story told clearly.</p>
+      <p>AI is part of how I work every day. I concept, prototype and even code with Claude and my own AI workflows, and I keep a human eye on every result.</p>
+      <dl class="kv">
+       <div><dt>Now</dt><dd>User Experience Engineer (working student), Mercedes-Benz · UI navigation &amp; AR</dd></div>
+       <div><dt>Studying</dt><dd>B.A. Information Management &amp; Corporate Communication, HNU · Grade 1.3</dd></div>
+       <div><dt>Working with</dt><dd>Figma, Claude &amp; AI agents, Adobe CC, HTML/CSS/JS, my Fujifilm X-E5</dd></div>
+       <div><dt>Before</dt><dd>German national squad, aerobic gymnastics · nine-time German youth champion</dd></div>
+      </dl>
+      <div class="ab-links"><a class="ul" href="files/CV_Smilla_Tress.pdf" target="_blank" rel="noopener">CV (PDF) ↓</a><a class="ul" href="https://www.linkedin.com/in/smilla-tre%C3%9F/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+     </div>
+    </div>
+   </div>
+   <div class="sec-h"><h2>Steps</h2><span class="lbl">From the competition floor to today</span></div>
+   <div id="path"></div>
+  </div>
+  <div class="led" id="led"><div class="wrap">
+   <svg class="branch" id="branch" aria-hidden="true"><path/><path/><path/></svg>
+   <h2>Where the steps led</h2>
+   <div class="led-c">
+    <div><span class="pt"></span><span class="no">01</span><b>UX &amp; prototyping</b><p>Turning messy ideas into clear, tested prototypes in Figma.</p></div>
+    <div><span class="pt"></span><span class="no">02</span><b>Photography &amp; content</b><p>Campaign shoots, social content and an eye for good light.</p></div>
+    <div><span class="pt"></span><span class="no">03</span><b>AI workflows</b><p>Building my own AI agents and workflows to concept faster.</p></div>
+   </div>
+  </div></div>
+ </section>
+
+ <section id="contact" data-v="contact">
+  <div class="wrap page">
+   <div class="ct2-h">
+    <span class="lbl">Contact</span>
+    <h1>Let's make<br>something<i class="d"></i></h1>
+    <p>A project, a shoot, a question, or just hello. I answer every message.</p>
+   </div>
+   <div class="ct2">
+    <div class="pad">
+     <div class="pad-top"><b>Leave me a doodle</b><span id="padPrompt">a flower, a mountain, a smile…</span></div>
+     <div class="pad-cv"><canvas id="cv" aria-label="Drawing canvas: draw with your mouse or finger"></canvas></div>
+     <div class="pad-bar">
+      <div class="sw" role="group" aria-label="Pen colour"><button data-c="#0d0d0d" aria-pressed="true" aria-label="Black" style="--c:#0d0d0d"></button><button data-c="#1601a8" aria-pressed="false" aria-label="Blue" style="--c:#1601a8"></button><button data-c="#e4ff1a" aria-pressed="false" aria-label="Neon yellow" style="--c:#e4ff1a"></button></div>
+      <div class="pad-act"><button class="ul" id="undo">Undo</button><button class="ul" id="clr">Clear</button><button class="ul" id="dl">Save drawing</button></div>
+     </div>
+    </div>
+    <div class="ct2-side">
+     <span class="lbl">Email</span>
+     <a class="mail" href="mailto:smillatress@icloud.com">smillatress@icloud.com</a>
+     <div class="row"><button class="ul" id="copyMail">Copy email</button><a class="ul" href="https://www.linkedin.com/in/smilla-tre%C3%9F/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+     <form class="cf" id="cf" novalidate>
+      <label><span class="lbl">Name</span><input id="from" autocomplete="name"></label>
+      <label><span class="lbl">Email</span><input id="reply" type="email" autocomplete="email"></label>
+      <label><span class="lbl">Message</span><textarea id="msg" rows="4"></textarea></label>
+      <button class="pill" type="submit">Send message</button>
+     </form>
+     <p id="note" aria-live="polite"></p>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section id="impressum" data-v="impressum">
+  <div class="wrap page" style="max-width:720px">
+   <span class="lbl">Legal</span>
+   <h1 style="font-weight:500;font-size:clamp(32px,5vw,56px);margin:12px 0 32px">Impressum</h1>
+   <div class="lc-t legal">
+    <p><b>Angaben gemäß § 5 DDG</b><br>Smilla Treß<br>c/o IMPRESSUM-DIENST-NAME<br>STRASSE UND NUMMER DES DIENSTES<br>PLZ ORT<br>Deutschland</p>
+    <p><b>Kontakt</b><br>E-Mail: <a class="ul" href="mailto:smillatress@icloud.com">smillatress@icloud.com</a></p>
+    <p>Diese Website ist ein privates, nicht kommerzielles Portfolio.</p>
+    <p><b>Inhaltlich verantwortlich (§ 18 Abs. 2 MStV)</b><br>Smilla Treß, Anschrift wie oben.</p>
+    <p><b>Haftung für Links</b><br>Diese Seite verlinkt auf externe Websites (z. B. LinkedIn). Auf deren Inhalte habe ich keinen Einfluss; verantwortlich ist jeweils der Betreiber.</p>
+    <p><b>Urheberrecht</b><br>Texte, Bilder und Gestaltung dieser Seite stammen von mir bzw. aus gemeinsamen Hochschulprojekten und sind urheberrechtlich geschützt. Eine Verwendung bedarf meiner Zustimmung.</p>
+   </div>
+  </div>
+ </section>
+ <section id="privacy" data-v="privacy">
+  <div class="wrap page" style="max-width:720px">
+   <span class="lbl">Legal</span>
+   <h1 style="font-weight:500;font-size:clamp(32px,5vw,56px);margin:12px 0 32px">Datenschutz</h1>
+   <div class="lc-t legal">
+    <p><b>Verantwortliche</b><br>Smilla Treß, Anschrift und Kontakt siehe <a class="ul" href="#impressum">Impressum</a>.</p>
+    <p><b>Hosting</b><br>Diese Website wird bei Netlify, Inc. (USA) gehostet. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten (u. a. IP-Adresse, Datum und Uhrzeit, abgerufene Datei) in Server-Logfiles. Rechtsgrundlage ist mein berechtigtes Interesse an einem sicheren und stabilen Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Mit Netlify besteht ein Auftragsverarbeitungsvertrag; für Übermittlungen in die USA gelten Standardvertragsklauseln bzw. das EU-US Data Privacy Framework.</p>
+    <p><b>Schriftarten</b><br>Die Schrift Montserrat wird lokal von dieser Website ausgeliefert. Es werden keine Daten an Google übertragen.</p>
+    <p><b>Cookies und Tracking</b><br>Diese Seite setzt keine Cookies und verwendet keine Analyse- oder Tracking-Tools. Im Browser wird höchstens eine lokale Einstellung (localStorage) gespeichert, die nicht an mich übertragen wird.</p>
+    <p><b>Kontakt</b><br>Das Kontaktformular sendet keine Daten an einen Server: Es öffnet dein E-Mail-Programm mit einer vorbereiteten Nachricht. Wenn du mir schreibst, verarbeite ich deine Angaben nur, um deine Anfrage zu beantworten (Art. 6 Abs. 1 lit. b bzw. f DSGVO) und lösche sie, wenn sie nicht mehr nötig sind.</p>
+    <p><b>Externe Links</b><br>Beim Klick auf Links, z. B. zu LinkedIn, gelten die Datenschutzbestimmungen des jeweiligen Anbieters.</p>
+    <p><b>Deine Rechte</b><br>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren. Schreib mir dazu einfach per E-Mail.</p>
+   </div>
+  </div>
+ </section>
+</main>
+<div id="peek"></div>
+
+<footer><div class="wrap">
+ <span>© 2026 Smilla Treß</span>
+ <nav><a class="ul" href="mailto:smillatress@icloud.com">Email</a><a class="ul" href="https://www.linkedin.com/in/smilla-tre%C3%9F/" target="_blank" rel="noopener">LinkedIn</a><a class="ul" href="#impressum">Impressum</a><a class="ul" href="#privacy">Datenschutz</a></nav>
+</div></footer>
+
+<script>
+{
+/* ---------- single-line drawings (original) ---------- */
+const A={
+ flower:{vb:'0 0 120 170',d:[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a} 60 52)" d="M60 52 C49 34 51 16 60 10 C69 16 71 34 60 52"/>`).concat(['<circle cx="60" cy="52" r="8"/>','M61 60 C57 92 63 125 58 166','M60 118 C42 108 30 112 24 102 C40 95 53 103 60 118','M60 138 C74 126 88 128 95 120 C85 112 68 120 60 138'])},
+ tulip:{vb:'0 0 90 170',d:['M22 54 C18 30 26 16 30 12 C34 24 40 28 45 32 C50 28 56 24 60 12 C64 16 72 30 68 54 C64 74 26 74 22 54Z','M45 70 C43 100 47 130 44 166','M45 126 C30 120 22 106 20 96 C34 98 43 110 45 126']},
+ mountains:{vb:'0 0 210 130',d:['M4 118 L70 28 L102 66 L134 36 L206 118','M54 50 L62 57 L68 49 L76 58 L84 47 L87 51','<circle cx="172" cy="28" r="12"/>','M116 18 q5 -6 10 0 q5 -6 10 0']},
+ camera:{vb:'0 0 160 120',d:['M20 36 H140 Q150 36 150 46 V100 Q150 110 140 110 H20 Q10 110 10 100 V46 Q10 36 20 36Z','M54 36 L62 22 H98 L106 36','<circle cx="80" cy="72" r="25"/>','<circle cx="80" cy="72" r="15"/>','M118 46 H136 V56 H118Z','M24 36 V30 H40 V36']},
+ heart:{vb:'0 0 100 92',d:['M50 84 C20 62 5 44 8 26 C11 9 34 5 50 25 C66 5 89 9 92 26 C95 44 80 62 50 84Z']},
+ smile:{vb:'0 0 100 100',d:['<circle cx="50" cy="50" r="42"/>','M37 38 V45','M63 38 V45','M30 58 Q50 80 70 58']},
+ tram:{vb:'0 0 100 80',d:['M10 28 Q10 24 14 24 H86 Q90 24 90 28 V62 H10Z','M22 24 V18 H78 V24','M50 18 L40 4','M30 4 H50','M17 31 H33 V45 H17Z','M41 31 H59 V45 H41Z','M67 31 H83 V45 H67Z','M10 52 H90','<circle cx="28" cy="66" r="5"/>','<circle cx="72" cy="66" r="5"/>','M2 72 H98']},
+ star:{vb:'0 0 40 40',d:['M20 2 C21 14 26 19 38 20 C26 21 21 26 20 38 C19 26 14 21 2 20 C14 19 19 14 20 2Z']}
+};
+const svg=n=>{const a=A[n];return `<svg viewBox="${a.vb}" class="art" aria-hidden="true">${a.d.map(p=>p.startsWith('<')?p.replace(/^<(\w+)/,'<$1 pathLength="1"'):`<path pathLength="1" d="${p}"/>`).join('')}</svg>`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ph=(art,tone,label='Photo placeholder')=>`<div class="img" style="--tone:${tone}">${svg(art)}<span>${esc(label)}</span></div>`;
+
+/* ---------- projects (placeholders, filled in one by one) ---------- */
+const P=[
+ {id:'catch-your-bug',t:'Catch Your Bug',c:'ux',y:'2024/25',img:'img/cyb/thumb.jpg',k:'Media design project, HNU · Grade 1.3',r:'Solo: brand identity, print, web design',cs:'cyb',s:'A complete rebrand for an insect-snack start-up: new logo, corporate design, print and an online shop, all documented in a 35-page style guide.'},
+ {id:'patricia-phillips',t:'Patricia Phillips Coaching',c:'ux',y:'2026',img:'img/pp/thumb.jpg',k:'Media Design III, HNU · Grade 1.3',r:'UX, visual design, Figma components',cs:'pp',s:'A full redesign of a coach’s website, every page for desktop and mobile, for a real client. She chose our design, and her live site is now built on it.'},
+ {id:'liqui-moly',t:'Liqui Moly Love Brand',c:'marketing',y:'2026',img:'img/lm/thumb.jpg',k:'Communication Project, HNU · Grade 1.0',r:'Concept, app idea, UX',cs:'lm',s:'How do you make people love a motor oil? Our answer: a community app that turns Liqui Moly from something in the boot into part of who drivers are.'},
+ {id:'frontliner',t:'Scan It, Don’t Fill It',c:'ux',y:'2026',img:'img/ucd/thumb.jpg',k:'User-Centered Design & Development, HNU · Grade 1.0',r:'Idea, user research, eye tracking, UX design, prototype (together with Marie)',cs:'ucd',s:'An eye-tracking usability study for SAP OMM, software used on the factory floor, and a prototype that turns a seven-field form into a single scan.'}
+];
+/* Coming later, add back once there is content:
+ {id:'campaign-shoot',t:'Campaign Shoot',c:'photography',y:'2026',art:'camera',tone:'#efefef',k:'Studio photography',r:'Concept, styling, photography, retouch',s:'A fashion campaign in the style of an existing label: one model, five images, one consistent look.'}
+ {id:'imagine-project',t:'Imagine Project',c:'photography',y:'2026',art:'star',tone:'#ebebeb',k:'Imaging, group project',r:'Shooting, AI post-production',s:'A brand that does not exist, shot for real in the studio and turned into a finished campaign with AI.'}
+ {id:'unitex-festival',t:'unitex FashionFestival',c:'ux',y:'2026',art:'heart',tone:'#f1f1f1',k:'UX project with unitex',r:'Research, concept, prototype',s:'Rethinking every touchpoint of a large fashion-retail festival, from the first invite to the day itself.'}
+ {id:'content-production',t:'Content Production',c:'marketing',y:'2026',art:'tulip',tone:'#eeeeee',k:'Content production course',r:'Writing, production',s:'Writing and producing content for a real brief.'}
+ {id:'mountain-days',t:'Mountain Days',c:'photography',y:'2025',art:'mountains',tone:'#ececec',k:'Personal series',r:'Photography',s:'Hikes, light and quiet mornings in the Alps.'}
+ {id:'lisbon-diary',t:'Lisbon Diary',c:'photography',y:'2027',art:'tram',tone:'#f2f2f2',k:'Coming spring 2027',r:'Photography',s:'Six months in Lisbon, in black and white.'}
+*/
+const cats={ux:'User Experience',photography:'Photography',marketing:'Marketing'};
+const row=(p,i)=>`<li data-c="${p.c}"><a href="#${p.id}" data-id="${p.id}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${esc(p.t)}</span><span class="c">${cats[p.c]}</span><span class="y">${p.y}</span></a></li>`;
+document.getElementById('selList').innerHTML=P.filter(p=>p.cs).slice(0,4).map(row).join('');
+const list=document.getElementById('list');
+list.innerHTML=P.map(row).join('');
+const usedCats=Object.keys(cats).filter(c=>P.some(p=>p.c===c));
+document.getElementById('filters').innerHTML=['all',...usedCats].map((c,i)=>`<button class="pill" data-f="${c}" aria-pressed="${!i}">${c==='all'?'All':cats[c]}</button>`).join('');
+const setFilter=f=>{document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));list.querySelectorAll('li').forEach(li=>li.classList.toggle('gone',f!=='all'&&li.dataset.c!==f))};
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.f)});
+
+/* warm up the work previews so hovering shows them instantly */
+(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>P.forEach(p=>{if(p.img){const i=new Image();i.src=p.img}}));
+/* hover preview + cursor */
+const peek=document.getElementById('peek'),cur=document.getElementById('cur');let px=0,py=0,tx=0,ty=0,cx=0,cy=0,mx=-999,my=-999,peekOn=false;
+document.querySelectorAll('.list').forEach(l=>{
+ l.addEventListener('mouseover',e=>{const a=e.target.closest('a');if(!a)return;const p=P.find(x=>x.id===a.dataset.id);peek.innerHTML=p.img?`<div class="img"><img src="${p.img}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`:ph(p.art,p.tone,'Preview');peek.classList.add('on');peekOn=true});
+ l.addEventListener('mouseleave',()=>{peek.classList.remove('on');peekOn=false})});
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;tx=mx+40;ty=my-127;cur.style.opacity=1});
+addEventListener('mouseover',e=>cur.classList.toggle('big',!!e.target.closest('a,button,input,textarea')));
+(function loop(){px+=(tx-px)*.12;py+=(ty-py)*.12;cx+=(mx-cx)*.35;cy+=(my-cy)*.35;
+ cur.style.transform=`translate(${cx}px,${cy}px)`;
+ if(peekOn)peek.style.transform=`translate(${Math.min(px,innerWidth-400)}px,${Math.max(80,Math.min(py,innerHeight-270))}px)`;
+ requestAnimationFrame(loop)})();
+
+/* project page */
+/* ---------- photo book ---------- */
+const PH=12; /* photos per series: replace with real images later */
+const shades=['#1c1c1c','#d9d9d9','#3a3a3a','#ececec','#2a2a2a','#c9c9c9','#efefef','#262626','#bdbdbd','#333','#e4e4e4','#151515'];
+const arts=['camera','mountains','flower','heart','tulip','star','smile','tram'];
+const photo=(p,k)=>{const t=shades[k%shades.length],dark=parseInt(t.slice(1,3),16)<128;return `<div class="img" style="--tone:${t};color:${dark?'#f2f2f2':'#111'}">${svg(arts[(k+p.t.length)%arts.length]).replace('class="art"','class="art" style="color:inherit;opacity:.8"')}<span>Photo ${k+1}</span></div>`};
+const bookHTML=(title,land,ar)=>`<div class="pb${land?' land':''}" id="pb"${ar?` style="--gar:${1/ar};--lar:${ar}"`:''}><div class="pb-stage" id="pbStage"><div class="book enter" id="book" aria-label="${esc(title)}"></div><span class="pb-hint lbl" id="pbHint">Click the cover to open</span></div>
+ <div class="pb-nav"><button id="pbPrev" aria-label="Previous page">←</button><span class="pb-count" id="pbCount"></span><button id="pbNext" aria-label="Next page">→</button></div>
+ <div class="pb-grid" id="pbGrid"></div>
+ <div class="seg" role="group" aria-label="View"><button id="vAll" aria-pressed="false">All pages</button><button id="vBook" aria-pressed="true">Book</button></div></div>`;
+let bk=null;
+/* cfg: faces (html per page side, cover first), grid ([faceIndex, html] thumbnails), num (face index -> label), total, cols */
+const initBook=cfg=>{const faces=cfg.faces.slice();if(faces.length%2)faces.push('<div class="cov" style="background:#ECEAE5"></div>');
+ const book=document.getElementById('book'),L=faces.length/2,cols=cfg.cols||4;
+ book.innerHTML=[...Array(L)].map((_,i)=>`<div class="leaf" style="z-index:${L-i}"><div class="face">${faces[2*i]}</div><div class="face bk">${faces[2*i+1]}</div></div>`).join('');
+ const leaves=[...book.children];bk={book,leaves,L,cur:0,busy:0};
+ document.getElementById('pbGrid').innerHTML=cfg.grid.map(([k,h],i)=>`<button data-k="${k}" aria-label="Open page ${cfg.num(k)}" style="--gx:${((cols-1)/2-i%cols)*60}px;--gy:${-50}px;--gr:${(i%3-1)*8}deg;animation-delay:${Math.min(i*18,400)}ms">${h}</button>`).join('');
+ const pos=()=>{const c=bk.cur;book.style.transform=c===0?'translateX(-50%)':c===L?'translateX(50%)':'none';
+  document.getElementById('pbCount').textContent=c===0?'Cover':c===L?'End':`${cfg.num(2*c-1)}–${cfg.num(2*c)} / ${cfg.total}`;
+  document.getElementById('pbPrev').disabled=c===0;document.getElementById('pbNext').disabled=c===L;
+  document.getElementById('pbHint').style.visibility=c===0?'visible':'hidden'};
+ const flip=(dir,fast)=>{if(dir>0&&bk.cur>=L||dir<0&&bk.cur<=0)return Promise.resolve();
+  const i=dir>0?bk.cur:bk.cur-1,lf=leaves[i];lf.style.zIndex=100;bk.cur+=dir;pos();
+  const fwd=[{transform:'rotateY(0deg)'},{transform:'rotateY(-95deg) skewY(-6deg) scaleX(.96)',offset:.5},{transform:'rotateY(-180deg)'}];
+  const a=lf.animate(dir>0?fwd:fwd.slice().reverse(),{duration:fast?520:1050,easing:'cubic-bezier(.55,.05,.3,1)',fill:'forwards'});
+  return a.finished.then(()=>{lf.style.transform=dir>0?'rotateY(-180deg)':'none';a.cancel();lf.style.zIndex=dir>0?i+1:L-i})};
+ bk.flip=flip;
+ const go=async t=>{if(bk.busy)return;bk.busy=1;const d=t>bk.cur?1:-1;while(bk.cur!==t){flip(d,true);await new Promise(r=>setTimeout(r,Math.abs(t-bk.cur)>6?70:140))}setTimeout(()=>bk.busy=0,560)};
+ book.addEventListener('click',e=>{if(bk.busy)return;const r=book.getBoundingClientRect(),mid=bk.cur===0?r.left:bk.cur===L?r.right:r.left;flip(e.clientX<mid?-1:1)});
+ let sx=null;book.addEventListener('pointerdown',e=>sx=e.clientX);
+ book.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40){e.stopPropagation();flip(e.clientX<sx?1:-1)}sx=null});
+ document.getElementById('pbPrev').addEventListener('click',()=>flip(-1));
+ document.getElementById('pbNext').addEventListener('click',()=>flip(1));
+ const pb=document.getElementById('pb'),vA=document.getElementById('vAll'),vB=document.getElementById('vBook');
+ const setV=g=>{pb.classList.toggle('grid',g);vA.setAttribute('aria-pressed',g);vB.setAttribute('aria-pressed',!g);
+  if(g){document.querySelectorAll('#pbGrid button').forEach(b=>{b.style.animation='none';b.offsetWidth;b.style.animation=''})}};
+ vA.addEventListener('click',()=>setV(true));vB.addEventListener('click',()=>setV(false));
+ document.getElementById('pbGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setV(false);go(Math.ceil(+b.dataset.k/2))});
+ pos();setTimeout(()=>book.classList.remove('enter'),1400);
+ /* load every page and thumbnail early so flipping and "All pages" never show empty frames */
+ const pbEl=document.getElementById('pb');new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){pbEl.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager');o.disconnect()}},{rootMargin:'800px 0px'}).observe(pbEl);
+ /* intro fan: once the book reaches the middle of the screen it fans open through every page and closes again, once per visit; moving the mouse over it or touching it stops it */
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&L>2){
+  const stage=document.getElementById('pbStage'),wait=ms=>new Promise(r=>setTimeout(r,ms)),N=Math.min(4,L-1);
+  let auto=1,touched=0,run=0,vis=0;
+  const ok=()=>auto&&vis&&document.body.contains(book)&&!pb.classList.contains('grid');
+  let done=0;
+  const loop=async()=>{if(run||done)return;run=1;await wait(400);
+   if(ok()&&bk.cur===0){
+    while(bk.cur<L&&ok()){flip(1,true);await wait(110)}
+    if(bk.cur===L){done=1;await wait(900);while(bk.cur>0&&!touched){flip(-1,true);await wait(110)}}}
+   run=0};
+  bk.halt=()=>{touched=1;auto=0};
+  let lx=null,ly=null;stage.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(lx!==null&&Math.hypot(e.screenX-lx,e.screenY-ly)>3)auto=0;lx=e.screenX;ly=e.screenY});
+  stage.addEventListener('pointerleave',e=>{lx=null;if(e.pointerType==='mouse'&&!touched){auto=1;loop()}});
+  [book,document.getElementById('pbPrev'),document.getElementById('pbNext'),document.getElementById('pbGrid')].forEach(el=>el.addEventListener('pointerdown',bk.halt,true));
+  vB.addEventListener('click',()=>{if(!touched){auto=1;loop()}});
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&auto)loop();else if(!vis&&!touched&&bk.cur>0){(async()=>{while(bk.cur>0&&!vis){flip(-1,true);await wait(90)}})()}},{rootMargin:'-22% 0px -22% 0px',threshold:.5}).observe(stage)}
+};
+const photoBook=p=>initBook({
+ faces:[`<div class="cov"><span>Smilla Treß · ${p.y}</span><b>${esc(p.t)}<i></i></b><span>Photo book · ${PH} images</span></div>`]
+  .concat([...Array(PH)].map((_,k)=>photo(p,k)))
+  .concat([`<div class="cov"><span></span><b style="font-size:16px;letter-spacing:-.02em">Smilla Treß<i></i></b><span>smillatress@icloud.com</span></div>`]),
+ grid:[...Array(PH)].map((_,k)=>[k+1,photo(p,k)]),num:f=>f,total:PH,cols:4});
+const SG=35,sgImg=(n,t)=>`<img src="img/cyb/sg/${t?'t':''}${String(n).padStart(2,'0')}.jpg" alt="Style guide page ${n}" loading="lazy" decoding="async">`;
+const styleBook=()=>initBook({
+ faces:[...Array(SG)].map((_,i)=>sgImg(i+1)).concat(['<div class="cov" style="background:#CBC063;color:#000"><span></span><b style="font-size:16px;letter-spacing:-.02em">Catch Your Bug · Style guide</b><span>Design: Smilla Treß</span></div>']),
+ grid:[...Array(SG)].map((_,i)=>[i,sgImg(i+1,1)]),num:f=>f+1,total:SG,cols:5});
+addEventListener('keydown',e=>{if(view!=='project'||!bk||!document.getElementById('book'))return;if(bk.halt&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))bk.halt();if(e.key==='ArrowRight')bk.flip(1);if(e.key==='ArrowLeft')bk.flip(-1)});
+const projBody=document.getElementById('projBody');
+const csCYB=p=>`<figure class="cs-cover"><img src="img/cyb/hero.jpg" fetchpriority="high" decoding="async" class="fit" style="--hbg:#e8e5e0" alt="The redesigned Catch Your Bug online shop on an iMac"></figure>
+ <div class="story"><div><span class="lbl">Uni project, not commissioned by Catch Your Bug</span></div><div>
+  <p class="lead">${esc(p.s)}</p>
+  <div class="blk"><h3>The idea</h3><p>Insects are a sustainable, protein-rich food, but most people still find them a bit strange. The brand had to make them feel natural, modern and a little bold, for curious, eco-minded people aged 25 to 35. Its line: “Snack die Zukunft.”</p></div>
+  <div class="blk"><h3>What I did</h3><p>I rebuilt the brand from scratch on my own: a logo made from the initials c, y and b, stacked like steps; Poppins and Moon Get! as brand fonts; black, moss green, soft pink and beige as colours; and a pattern drawn from the logo. Then business cards and flyers for the point of sale, and the online shop, from a first wireframe to a full UI and component library in Figma.</p></div>
+  <div class="blk"><h3>Outcome</h3><p>Graded 1.3. It was the project that showed me how much I love connecting a clear visual system with how things actually work.</p></div>
+ </div></div>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>01</sup>The brand</h2><span class="lbl">Logo, type, colour, pattern</span></div>
+  <div class="cs-g"><figure><img src="img/cyb/logo.jpg" alt="Logo construction and black and white logo versions" loading="lazy"></figure><figure><img src="img/cyb/brand.jpg" alt="Poppins typeface, brand patterns and the five brand colours" loading="lazy"></figure></div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>02</sup>Print &amp; point of sale</h2><span class="lbl">Flyer, business cards</span></div>
+  <div class="cs-g"><figure><img src="img/cyb/flyer.jpg" alt="Front and back of the green Snack die Zukunft flyer as a mockup" loading="lazy"></figure><figure><img src="img/cyb/cards.jpg" alt="Embossed green business cards as a mockup" loading="lazy"></figure></div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>03</sup>The online shop</h2><span class="lbl">Designed in Figma</span></div>
+  <p>The brand had to work where people actually buy: a homepage that introduces the products, explains why insects, and shows recipes and reviews, all in the new look.</p>
+  <div class="web"><div><div class="browser"><div class="bar"><i></i><i></i><i></i><span>catchyourbug.de</span></div><div class="vp" id="webVp"><img src="img/cyb/web.jpg" alt="Full homepage design of the Catch Your Bug online shop" loading="lazy"></div></div><p class="hint2">Scroll inside the window to see the whole page.</p></div>
+  <figure class="cs-g one" style="margin:0"><figure><img src="img/cyb/mobile.jpg" alt="The homepage design on two phone screens" loading="lazy"></figure></figure></div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>04</sup>From wireframe to system</h2><span class="lbl">Wireframe, UI components</span></div>
+  <div class="cs-g" style="grid-template-columns:minmax(0,4fr) minmax(0,8fr)"><figure><img src="img/cyb/wire.jpg" alt="Low fidelity wireframe of the homepage" loading="lazy"></figure><figure><img src="img/cyb/comps.jpg" alt="UI components: menus, buttons and review carousel variants" loading="lazy"></figure></div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>05</sup>The style guide</h2><span class="lbl">35 pages · flip through it</span></div>
+  <p>Everything is documented in one style guide: mission, logo rules, dos and don'ts, pattern, fonts, colours, print and web. Open it, flip the pages, or switch to “All pages” and jump to any page.</p>
+  ${bookHTML('Catch Your Bug style guide',true)}</section>`;
+const PPSG=18,ppImg=(n,t)=>`<img src="img/pp/sg/${t?'t':''}${String(n).padStart(2,'0')}.jpg" alt="Style guide page ${n}" loading="lazy" decoding="async">`;
+const ppBook=()=>initBook({
+ faces:[...Array(PPSG)].map((_,i)=>ppImg(i+1)).concat(['<div class="cov" style="background:#4C3836;color:#FDFAF4"><span></span><b style="font-size:16px;letter-spacing:-.02em">Patricia Phillips · Style guide</b><span>Team project, Media Design III</span></div>']),
+ grid:[...Array(PPSG)].map((_,i)=>[i,ppImg(i+1,1)]),num:f=>f+1,total:PPSG,cols:4});
+const PPP=[['home','Home'],['for-you','For you'],['companies','For companies'],['hotels','For hotels'],['about','About me'],['contact','Contact']];
+const csPP=p=>`<figure class="cs-cover"><img src="img/pp/hero.jpg" fetchpriority="high" decoding="async" class="fit" style="--hbg:#e8e5e0" alt="The redesigned Patricia Phillips homepage on a desktop screen and a phone"></figure>
+ <div class="story"><div><span class="lbl">Uni project with a real client · Team of six</span></div><div>
+  <p class="lead">${esc(p.s)}</p>
+  <div class="blk"><h3>The brief</h3><p>Patricia Phillips coaches individuals, companies and hotels: 1:1 coaching, NLP, yoga and retreats. Her old website did not show how wide that offer is, or who each part is for. Our task: redesign the whole site, every subpage, for desktop and mobile.</p></div>
+  <div class="blk"><h3>What we did</h3><p>We started with the structure: one page for each audience, plus About and Contact, all built from the same blocks of claim, services, benefits, FAQ and a clear call to action. Then the look: cream and dark brown as the base, with beige, brown and dark green to give each service page its own colour. Instrument Serif and Figtree, warm natural photos, and the leopard, Patricia’s spirit animal, as a motif that ties every page together. Everything became reusable components in Figma, documented in a style guide.</p></div>
+  <div class="blk"><h3>My part</h3><p>I focused on the user experience: how each audience finds its way through the site and what it needs on every page. I then took the design into Figma, shaping the visual design and building the components the whole site is made of, for desktop and mobile.</p></div>
+  <div class="blk"><h3>Outcome</h3><p>Graded 1.3. And the part I am proudest of: Patricia chose our design, and her live website has since been rebuilt on it.</p><a class="live ul" href="https://www.patricia-phillips.de/" target="_blank" rel="noopener">See the live site ↗</a></div>
+ </div></div>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>01</sup>The structure</h2><span class="lbl">Information architecture</span></div>
+  <p>Three audiences, three service pages. Each follows the same rhythm, so visitors always know where they are and what to do next.</p>
+  <figure class="ia" style="margin:0"><img src="img/pp/ia.jpg" alt="Information architecture: Home, For you, For companies, For hotels, About me and Contact, each with its sections" loading="lazy"></figure></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>02</sup>The look</h2><span class="lbl">Colour, type, imagery, leopard</span></div>
+  <div class="cs-g">${[[3,'Colour palette: cream, dark brown, beige and two greens'],[4,'Typography: Instrument Serif and Figtree'],[6,'The leopard as a recurring motif'],[7,'Buttons, badges and icons']].map(([n,a])=>`<figure><img src="img/pp/sg/${String(n).padStart(2,'0')}.jpg" alt="${a}" loading="lazy"></figure>`).join('')}</div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>03</sup>Every page</h2><span class="lbl">Desktop · 6 pages</span></div>
+  <p>Switch between the pages and scroll inside the window to see each one in full.</p>
+  <div class="tabs" id="ppTabs" role="group" aria-label="Page">${PPP.map(([k,l],i)=>`<button data-k="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
+  <div class="browser wide"><div class="bar"><i></i><i></i><i></i><span id="ppUrl">patricia-phillips.de</span></div><div class="vp" id="webVp"><img id="ppImg" src="img/pp/d-home.jpg" alt="Desktop design of the Home page" loading="lazy"></div></div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>04</sup>On the phone</h2><span class="lbl">Mobile · 6 pages</span></div>
+  <p>Every page was designed for mobile too. Scroll inside each phone, and sideways for more.</p>
+  <div class="phones">${PPP.map(([k,l])=>`<figure class="phone"><div class="scr"><div class="vp"><img src="img/pp/m-${k}.jpg" alt="Mobile design of the ${l} page" loading="lazy"></div></div><figcaption>${l}</figcaption></figure>`).join('')}</div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>05</sup>The style guide</h2><span class="lbl">${PPSG} pages · flip through it</span></div>
+  <p>Colours, type, pictures, the leopard, buttons and every component, for desktop and mobile. Open it, flip the pages, or switch to “All pages”.</p>
+  ${bookHTML('Patricia Phillips style guide',true,.5625)}</section>`;
+const ppTabs=()=>{const t=document.getElementById('ppTabs'),img=document.getElementById('ppImg'),vp=document.getElementById('webVp'),u=document.getElementById('ppUrl');
+ t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-pressed')==='true')return;
+  t.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const k=b.dataset.k,l=b.textContent;
+  img.style.opacity=0;const n=new Image();n.src=`img/pp/d-${k}.jpg`;n.decode().catch(()=>{}).then(()=>{img.src=n.src;img.alt=`Desktop design of the ${l} page`;vp.scrollTop=0;img.style.opacity=1});
+  u.textContent='patricia-phillips.de'+(k==='home'?'':'/'+k)})};
+const LMN=15,lmImg=(n,t)=>`<img src="img/lm/sl/${t?'t':''}${String(n).padStart(2,'0')}.jpg" alt="Presentation slide ${n}" loading="lazy" decoding="async">`;
+const lmBook=()=>initBook({
+ faces:[...Array(LMN+1)].map((_,i)=>lmImg(i)).concat([`<div class="cov" style="background:#0047AB;color:#fff"><span></span><b style="font-size:16px;letter-spacing:-.02em">Liqui Moly Love Brand · ${LMN+1} slides</b><span>Communication Project · 2026</span></div>`]),
+ grid:[...Array(LMN+1)].map((_,i)=>[i,lmImg(i,1)]),num:f=>f+1,total:LMN+1,cols:4});
+const lmF=(n,c)=>`<figure><img src="img/lm/sl/${String(n).padStart(2,'0')}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`;
+const csLM=p=>`<figure class="cs-cover"><img src="img/lm/hero.jpg" fetchpriority="high" decoding="async" class="fit" style="--hbg:#e8e5e0" alt="The Drivers app icon next to a phone showing the app feed"></figure>
+ <div class="story"><div><span class="lbl">Uni project, not commissioned by Liqui Moly · Team of six</span></div><div>
+  <p class="lead">${esc(p.s)}</p>
+  <div class="blk"><h3>The brief</h3><p>Turn Liqui Moly into a love brand. The starting point was tough: engine oil is interchangeable, and nobody loves a product they could swap for another. What people do love are the special moments behind the wheel and the passion for driving.</p></div>
+  <div class="blk"><h3>Our idea</h3><p>We built the strategy around belonging. Drivers is a Liqui Moly community app: a feed to show off your car, clubs to join, Liqui Moly events, a digital vehicle profile with service book and partner workshops, and how-to videos for maintenance with the right products. Two personas show how it fits into real lives, and a next step opens the brand to cyclists.</p></div>
+  <div class="blk"><h3>My part</h3><p>We worked on almost everything together. My focus was the concept and the app idea, and the UX question behind it: what do drivers actually want, and how do you bring them together?</p></div>
+  <div class="blk"><h3>Outcome</h3><p>Graded 1.0, the only group in the course with that grade. Our closing line says it best: Liqui Moly becomes part of their identity, not just their boot.</p></div>
+ </div></div>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>01</sup>The starting point</h2><span class="lbl">Why oil alone is not enough</span></div>
+  <div class="cs-g lmg">${lmF(1,'Starting point: oil is interchangeable, the moments and the passion are not')}${lmF(4,'The core idea: belonging')}</div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>02</sup>The Drivers app</h2><span class="lbl">Five features · scroll sideways</span></div>
+  <p>One app, five reasons to come back: share, belong, meet, look after your car and learn how.</p>
+  <div class="slides">${[[3,'Drivers, the community app'],[6,'01 Feed: photos, videos, your profile'],[7,'02 Clubs: start one or join one'],[8,'03 Events: sponsored Liqui Moly moments'],[10,'04 Vehicle: digital service book, partner workshops'],[11,'05 Tutorials: care videos with the right products']].map(([n,c])=>lmF(n,c)).join('')}</div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>03</sup>Who it is for</h2><span class="lbl">Two personas</span></div>
+  <div class="cs-g lmg">${lmF(9,'Heinz, 58, classic car enthusiast')}${lmF(12,'Christian, 34, tinkerer')}</div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>04</sup>What comes next</h2><span class="lbl">Growth and FOMO</span></div>
+  <div class="cs-g lmg">${lmF(13,'Next step: cyclists, with a cycling club and merch')}${lmF(14,'FOMO: community, events, trends, belonging')}</div>
+  <figure class="cs-wide" style="margin-top:clamp(10px,1.4vw,20px)"><img src="img/lm/sl/15.jpg" alt="Closing slide: Liqui Moly becomes part of their identity, not just their boot" loading="lazy"></figure></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>05</sup>The whole pitch</h2><span class="lbl">${LMN} slides · flip through it</span></div>
+  <p>The full presentation as we pitched it. Flip through, or switch to “All pages”.</p>
+  ${bookHTML('Liqui Moly Love Brand presentation',true,.563)}</section>`;
+const stop=(n,when,h,body)=>`<div class="stop"><i class="dot"></i><span class="when">Step ${String(n).padStart(2,'0')} · ${when}</span><h3>${h}</h3>${body}</div>`;
+const fig=(src,alt,cap,big)=>`<figure>${big?`<a href="${src}" target="_blank" rel="noopener">`:''}<img src="${src}" alt="${alt}" loading="lazy">${big?'</a>':''}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+const csUCD=p=>`<figure class="cs-cover"><img src="img/ucd/hero.jpg" fetchpriority="high" decoding="async" data-ink class="fit" style="--hbg:#fe6b15" alt="FrontLINER team logo"></figure>
+ <div class="story"><div><span class="lbl">Uni project with a real client · Team FrontLINER, nine people in four subteams</span></div><div>
+  <p class="lead">${esc(p.s)}</p>
+  <div class="blk"><h3>The brief</h3><p>Orise Digital builds SAP OMM, the Manufacturing Manager, for people on the shop floor. But those workers rarely shaped its design. As team FrontLINER, we had one semester to find out where the software gets in their way, with real user research, and to win the client over with better ideas. Each subteam took on one problem. Marie and I took the quantity confirmation.</p></div>
+  <div class="blk"><h3>My part</h3><p>Marie and I did this side by side: the idea, the research, the eye-tracking analysis, the UX design and the prototype all came out of working on them together.</p></div>
+  <div class="blk"><h3>Outcome</h3><p>Graded 1.0, the only 1.0 in the whole course. A concept that replaces typing with scanning, pitched directly to Orise Digital and presented on our own team website.</p></div>
+  <div class="blk"><h3>Working with AI</h3><p>This project was also where I really learned to work with AI. We coded our prototype and the whole team website together with Claude: we wrote the concept and the prompts, checked every result and kept refining it. Since then I know how to build a website with AI, and where it still needs a human eye.</p></div>
+ </div></div>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>01</sup>The way we went</h2><span class="lbl">Eight steps, April to July</span></div>
+  <p>Scroll along the line. Every step built on the one before.</p>
+  <div class="route" id="route"><i class="route-l"></i><i class="route-f" id="routeF"></i>
+  ${stop(1,'April','The problem',`<p>SAP OMM was not designed with the production floor in mind. Reporting a finished quantity meant stopping work, finding the right form and filling it in by hand.</p><div class="cs-g one">${fig('img/ucd/before.jpg','The original quantity confirmation dialog in SAP OMM','The original quantity confirmation dialog: seven fields, one of them required.',1)}</div>`)}
+  ${stop(2,'April','User interviews',`<p>Each of us interviewed two people about using software at work. Not about SAP itself, but about what matters to them in any digital tool: speed, clarity, not feeling stupid. Recorded, with consent, and turned into a shared report.</p>`)}
+  ${stop(3,'April','Persona',`<p>Everyone first built their own persona from the interviews. Then each subteam agreed on one. Ours is Andreas, 52, a production worker with more than 20 years on the floor. He wants a clear screen, no clutter and no manual.</p><blockquote>“Six steps just to document one thing. Who designed this?”</blockquote><div class="cs-g">${fig('img/ucd/persona.jpg','Persona Andreas, 52, production worker','Andreas, our persona.')}</div>`)}
+  ${stop(4,'May','Eye-tracking study',`<p>In the HNU UX lab we ran an eye-tracking test with 18 participants in three real scenarios, plus a survey before and after. For our scenario we built an aggregated heatmap, seven areas of interest and gaze plots.</p><div class="cs-g" style="grid-template-columns:minmax(0,7fr) minmax(0,3fr)">${fig('img/ucd/heatmap.jpg','Aggregated heatmap of the quantity confirmation dialog','Heatmap: where attention concentrated.',1)}${fig('img/ucd/aois.jpg','Seven areas of interest in the dialog','Seven areas of interest.',1)}</div>${fig('img/ucd/aoi-table.jpg','Statistics per area of interest','Fixation statistics per area.',1).replace('<figure>','<figure class="cs-wide" style="margin-top:14px">')}`)}
+  ${stop(5,'May','What the data said',`<p>Seven fields, one of them required, and nothing in the design said which one. People looked everywhere, filled in optional fields and ran into errors they could not read.</p><div class="stats"><div><b>131</b><span>fixations for one test person to enter one value and save</span></div><div><b>83–94%</b><span>fixated on fields irrelevant to the task</span></div><div><b>44%</b><span>rated the dialog negatively</span></div><div><b>50%</b><span>needed help to finish the task</span></div></div>`)}
+  ${stop(6,'May','User journey map',`<p>With the eye-tracking data in hand, we mapped Andreas’ journey through the quantity confirmation, screen by screen, and marked exactly where attention gets lost.</p><div class="cs-g one">${fig('img/ucd/ujm.jpg','User journey map: a production worker’s journey through the quantity confirmation','Click to open the full map.',1)}</div>`)}
+  ${stop(7,'July','The prototype',`<p>Scan it. Don’t fill it. Like a self-checkout in a supermarket: the worker places the finished drone in the scanner, and the system counts the good quantity, reads the type plate and links the quality check. One buzzer to start, one to save. Try it below, it is the real prototype (in German).</p><ul class="usp"><li>Zero manual input</li><li>Instant orientation</li><li>Fewer wasted fixations</li><li>Confidence, not guesswork</li><li>Faster completion</li></ul><div class="browser"><div class="bar"><i></i><i></i><i></i><span>UX prototype · quantity confirmation</span></div><iframe class="proto" src="img/ucd/proto/index.html" title="Interactive UX prototype" loading="lazy"></iframe></div><p class="hint2" style="font-size:13px;color:var(--soft);margin-top:12px"><a class="ul" href="img/ucd/proto/index.html" target="_blank" rel="noopener">Open the prototype full screen ↗</a></p>`)}
+  ${stop(8,'July','Pitch and team website',`<p>We pitched our solution directly to Orise Digital. Then, as a whole team, we built the FrontLINER website with Claude to present all four solutions, with a subpage per subteam that tells the story from research to prototype.</p><div class="cs-g one" style="max-width:820px">${fig('img/ucd/team.jpg','Team FrontLINER in safety vests','Team FrontLINER.')}</div>`)}
+  </div></section>
+ <section class="cs-sec"><div class="sec-h"><h2><sup>02</sup>Our team website</h2><span class="lbl">FrontLINER · click through it</span></div>
+  <p>The real site, as we handed it in: the production line of our process, the crew, and one page per subteam. Ours is “Scanners”.</p>
+  <div class="browser"><div class="bar"><i></i><i></i><i></i><span>frontliner · team website</span></div><iframe class="proto" src="img/ucd/site/index.html" title="FrontLINER team website" loading="lazy"></iframe></div>
+  <p class="hint2" style="font-size:13px;color:var(--soft);margin-top:12px"><a class="ul" href="img/ucd/site/index.html" target="_blank" rel="noopener">Open the website full screen ↗</a> · <a class="ul" href="img/ucd/site/Subteams/Subteam_Tress_Doering/scanners.html" target="_blank" rel="noopener">Our Scanners page ↗</a></p></section>`;
+const routeInit=()=>{const r=document.getElementById('route');if(!r)return;const f=document.getElementById('routeF'),stops=[...r.querySelectorAll('.stop')];
+ if(still){stops.forEach(x=>x.classList.add('on'));f.style.setProperty('--p',1);return}
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{rootMargin:'0px 0px -30% 0px'});stops.forEach(x=>io.observe(x));
+ const upd=()=>{if(!document.body.contains(r)){removeEventListener('scroll',upd);return}const b=r.getBoundingClientRect();f.style.setProperty('--p',Math.max(0,Math.min(1,(innerHeight*.65-b.top)/b.height)))};
+ addEventListener('scroll',upd,{passive:true});upd()};
+const CS={ucd:{cat:'UX research &amp; design',html:csUCD,init:routeInit},lm:{cat:'Brand strategy',html:csLM,init:()=>lmBook()},cyb:{cat:'Brand &amp; UX',html:csCYB,init:()=>{styleBook();autoWeb()}},pp:{cat:'Web design',html:csPP,init:()=>{ppBook();autoWeb();ppTabs()}}};
+/* ---------- project content: curated, one data set, three layouts ---------- */
+const ttl=t=>`<span class="lbl">${t}</span>`;
+const g2=(a,b)=>`<div class="cs-g">${a}${b}</div>`;
+const im=(src,alt)=>`<figure><img src="${src}" alt="${alt}" loading="lazy"></figure>`;
+const CSD={
+ cyb:{intro:[
+   ['Challenge','Insects are a sustainable, protein-rich snack with a tiny footprint, but most people still find them strange. Catch Your Bug needed a brand that makes them feel natural, modern and a little bold, for curious, eco-minded people aged 25 to 35.'],
+   ['Approach','I rebuilt the brand from scratch on my own. First the core: logo, colours, type and a pattern. Then everything it has to live on: business cards and flyers for the point of sale and an online shop, from wireframe to full UI in Figma. All of it is documented in one style guide.'],
+   ['Result','Graded 1.3. A university project, not commissioned by the start-up. It was the project that showed me how much I love connecting a clear visual system with how things actually work.']],
+  ch:[
+   {h:'The style guide',t:'Everything comes together in one 35-page guide: the mission and vision, how the logo is built, dos and don’ts, the pattern, fonts and colours, and how it all works in print and on the web. It is the document anyone could pick up to keep the brand consistent. Flip through it, or switch to “All pages” to jump to any page.',wide:1,m:()=>bookHTML('Catch Your Bug style guide',true)},
+   {h:'The identity',t:'The logo is built from the initials c, y and b, stacked like steps, playful but solid. Poppins and Moon Get! are the brand fonts. Black, moss green, soft pink and beige keep it natural with a wink, and a pattern drawn from the logo fills backgrounds and packaging.',m:()=>g2(im('img/cyb/logo.jpg','Logo construction and logo versions'),im('img/cyb/brand.jpg','Typeface, patterns and brand colours'))},
+   {h:'Print',t:'The brand has to work where people first meet it: at the shelf. Flyers and business cards carry the line “Snack die Zukunft.” and use the pattern and colours to stand out without shouting.',m:()=>g2(im('img/cyb/flyer.jpg','Flyer mockup'),im('img/cyb/cards.jpg','Business card mockup'))},
+   {h:'The online shop',t:'The online shop turns the brand into something you can use. The homepage introduces the products, explains in a few clear points why insects, and shows recipes and reviews that make trying them feel easy. I designed it in Figma, from the first wireframe to a full UI with its own component library, for desktop and mobile. Scroll inside the window to see the whole page.',wide:1,m:()=>`<div class="web"><div><div class="browser"><div class="bar"><i></i><i></i><i></i><span>catchyourbug.de</span></div><div class="vp" id="webVp"><img src="img/cyb/web.jpg" alt="Full homepage design of the online shop" loading="lazy"></div></div></div><figure class="cs-g one" style="margin:0"><figure><img src="img/cyb/mobile.jpg" alt="The homepage on two phones" loading="lazy"></figure></figure></div>`},]},
+ pp:{intro:[
+   ['Challenge','Patricia Phillips coaches individuals, companies and hotels, with 1:1 coaching, NLP, yoga and retreats. Her old website did not show how wide that offer is, or who each part is for. Our brief as a team of six: redesign the whole site, every page, for desktop and mobile.'],
+   ['Approach','We started with the structure: one page per audience, plus About and Contact, all built from the same blocks of claim, services, benefits, FAQ and a clear call to action. Then the look: cream and dark brown, Instrument Serif and Figtree, warm natural photos, and the leopard, Patricia’s spirit animal, as a motif across every page.'],
+   ['My part','I focused on the user experience: how each audience finds its way through the site and what it needs on every page. Then I took it into Figma, shaped the visual design and built the components the whole site is made of, for desktop and mobile.'],
+   ['Result','Graded 1.3. And the part I am proudest of: Patricia chose our design, and her live website has since been rebuilt on it. <a class="ul" href="https://www.patricia-phillips.de/" target="_blank" rel="noopener">See it live ↗</a>']],
+  ch:[
+   {h:'The structure',t:'Three audiences, three service pages: for you, for companies and for hotels. Each follows the same rhythm of claim, services, benefits, questions and one clear next step, so visitors always know where they are and what to do next, wherever they land.',wide:1,m:()=>`<figure class="ia" style="margin:0"><img src="img/pp/ia.jpg" alt="Information architecture of the site" loading="lazy"></figure>`},
+   {h:'Every page',t:'Six pages share one system, and the three service pages each get their own colour, beige, brown or dark green, so the audiences feel distinct without the site falling apart. Switch between the pages and scroll inside the window to see each one in full.',wide:1,m:()=>`<div class="tabs" id="ppTabs" role="group" aria-label="Page">${PPP.map(([k,l],i)=>`<button data-k="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div><div class="browser wide"><div class="bar"><i></i><i></i><i></i><span id="ppUrl">patricia-phillips.de</span></div><div class="vp" id="webVp"><img id="ppImg" src="img/pp/d-home.jpg" alt="Desktop design of the Home page" loading="lazy"></div></div>`},
+   {h:'On the phone',t:'Every page was designed for mobile too, with the same blocks rearranged for one column and a thumb. Scroll inside each phone to see the full page.',wide:1,m:()=>`<div class="phones">${PPP.map(([k,l])=>`<figure class="phone"><div class="scr"><div class="vp"><img src="img/pp/m-${k}.jpg" alt="Mobile design of the ${l} page" loading="lazy"></div></div><figcaption>${l}</figcaption></figure>`).join('')}</div>`},
+   {h:'The style guide',t:'The style guide documents the whole system: colours, type, imagery, the leopard, buttons and every component, for desktop and mobile. That way the design can be built on and extended consistently.',wide:1,m:()=>bookHTML('Patricia Phillips style guide',true,.5625)}]},
+ lm:{intro:[
+   ['Challenge','Turn Liqui Moly into a love brand. The starting point was tough: engine oil is interchangeable, and nobody loves a product they could swap for another. What people do love are the special moments behind the wheel and the passion for driving.'],
+   ['Idea','We built the strategy around belonging. Drivers is a Liqui Moly community app: a feed to show off your car, clubs to join, Liqui Moly events, a digital vehicle profile with service book and partner workshops, and how-to videos with the right products.'],
+   ['My part','We were a team of six and worked on almost everything together. My focus was the concept and the app idea, and the UX question behind it: what do drivers actually want, and how do you bring them together?'],
+   ['Result','Graded 1.0, the only group in the course with that grade. A university project, not commissioned by Liqui Moly. Our closing line says it best: Liqui Moly becomes part of their identity, not just their boot.']],
+  ch:[
+   {h:'The insight',t:'Oil alone will never be loved. But the people who buy it share something bigger: the pride in their car, the weekends in the garage, the people they meet on the road. So instead of selling the product harder, the strategy gives that passion a home, with Liqui Moly at its centre.',m:()=>`<div class="cs-g lmg">${lmF(1,'Starting point')}${lmF(4,'The core idea: belonging')}</div>`},
+   {h:'The Drivers app',t:'One app, five reasons to come back. Share your car in the feed, start or join a club, meet at sponsored Liqui Moly events, keep your car’s data and service book in one place with partner workshops, and learn maintenance from short videos that recommend the right products. Use the arrows to go through the screens.',wide:1,m:()=>`<div class="slides" data-sx>${[[3,'Drivers, the community app'],[6,'Feed'],[7,'Clubs'],[8,'Events'],[10,'My vehicle'],[11,'Tutorials']].map(([n,c])=>lmF(n,c)).join('')}</div>${sxNav()}`},
+   {h:'Who it is for',t:'Two personas show how the app fits into real lives. Heinz, 58, plans trips with his classic car and wants to share those moments with people who get it. Christian, 34, gets cars and motorbikes back in shape and looks up how on YouTube. Different reasons, one app that works for both.',m:()=>`<div class="cs-g lmg">${lmF(9,'Heinz, 58')}${lmF(12,'Christian, 34')}</div>`},
+   {h:'The pitch',t:'The full presentation as we pitched it, 16 slides, including the next step: opening the community to cyclists. Flip through it, or switch to “All pages”.',wide:1,m:()=>bookHTML('Liqui Moly Love Brand presentation',true,.563)}]},
+ ucd:{intro:[
+   ['Challenge','Orise Digital builds SAP OMM, the Manufacturing Manager, for people on the shop floor, but those workers rarely shaped its design. As team FrontLINER, nine people in four subteams, we had one semester to find where the software gets in their way. Marie and I took on one task: confirming a finished quantity.'],
+   ['Approach','From April to July: user interviews, a shared persona, an eye-tracking study with 18 participants in the HNU UX lab, a user journey map built on the data, and finally a working prototype that replaces typing with scanning.'],
+   ['My part','Marie and I did this side by side: the idea, the research, the eye-tracking analysis, the UX design and the prototype all came out of working on them together.'],
+   ['Result','Graded 1.0, the only 1.0 in the whole course, and pitched directly to Orise Digital. It was also where I really learned to build with AI: we coded the prototype and the team website with Claude, writing the concept and prompts and checking every result.']],
+  ch:[
+   {h:'The problem',t:'SAP OMM was not designed with the production floor in mind. Reporting one finished quantity meant stopping work, finding the right form and filling in seven fields by hand. Only one of them was actually required, and nothing in the design said which.',m:()=>`<div class="cs-g one sz-l">${fig('img/ucd/before.jpg','The original quantity confirmation dialog','The original dialog in SAP OMM.',1)}</div>`},
+   {h:'Who we designed for',t:'Each of us interviewed two people about what matters in any digital tool at work: speed, clarity, not feeling stupid. From that we agreed on Andreas, 52, more than 20 years on the floor, who wants a clear screen, no clutter and no manual. With the eye-tracking data we then mapped his journey screen by screen and marked exactly where attention gets lost. <q>Six steps just to document one thing. Who designed this?</q>',m:()=>`<div class="cs-g sz-l eq">${fig('img/ucd/persona.jpg','Persona Andreas, 52','Persona',1)}${fig('img/ucd/ujm.jpg','User journey map: Andreas confirming a quantity in SAP OMM','User journey map · click to enlarge',1)}</div>`},
+   {h:'What the eyes showed',t:'In the HNU UX lab we tested 18 people in three real scenarios, with a survey before and after. For our task we built a heatmap, seven areas of interest and gaze plots. The result was clear: people looked everywhere except where they needed to, filled in optional fields and ran into errors they could not read.',wide:1,m:()=>`<div class="stats sz-l"><div><b>131</b><span>fixations to enter one value and save</span></div><div><b>83–94%</b><span>on fields irrelevant to the task</span></div><div><b>44%</b><span>rated the dialog negatively</span></div><div><b>50%</b><span>needed help to finish</span></div></div><div class="cs-g one sz-l">${fig('img/ucd/heatmap.jpg','Aggregated heatmap of the dialog','Heatmap: where attention went.',1)}</div>`},
+   {h:'Scan it. Don’t fill it.',t:'Our answer works like a self-checkout in a supermarket. The worker places the finished drone in the scanner, and the system counts the good quantity, reads the type plate and links the quality check. One buzzer to start, one to save: zero typing, instant orientation, no guesswork. Try the real prototype below (in German).',wide:1,m:()=>`<div class="sz-l"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>UX prototype · quantity confirmation</span></div><iframe class="proto" src="img/ucd/proto/index.html" title="Interactive UX prototype" loading="lazy"></iframe></div></div><p class="hint2 sz-l"><a class="ul" href="img/ucd/proto/index.html" target="_blank" rel="noopener">Open full screen ↗</a></p>`},
+   {h:'Our team website',t:'After pitching to Orise Digital, we built the FrontLINER website as a whole team to present all four solutions, with one page per subteam that tells the story from research to prototype. Ours is “Scanners”. Click through it right here.',wide:1,m:()=>`<div class="sz-l"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>frontliner · team website</span></div><iframe class="proto" src="img/ucd/site/index.html" title="FrontLINER team website" loading="lazy"></iframe></div></div><p class="hint2 sz-l"><a class="ul" href="img/ucd/site/index.html" target="_blank" rel="noopener">Open full screen ↗</a> · <a class="ul" href="img/ucd/site/Subteams/Subteam_Tress_Doering/scanners.html" target="_blank" rel="noopener">Our Scanners page ↗</a></p>`}]}
+};
+const sxNav=()=>`<div class="sx"><span class="sx-bar"><i></i></span><span class="sx-c">1 / 6</span><button class="sx-b" data-d="-1" aria-label="Previous">←</button><button class="sx-b" data-d="1" aria-label="Next">→</button></div>`;
+const sxInit=()=>projBody.querySelectorAll('[data-sx]').forEach(row=>{const nav=row.nextElementSibling;if(!nav||!nav.classList.contains('sx'))return;const items=[...row.children],bar=nav.querySelector('.sx-bar i'),cnt=nav.querySelector('.sx-c');
+ const upd=()=>{const max=row.scrollWidth-row.clientWidth,p=max>0?row.scrollLeft/max:1;bar.style.transform=`scaleX(${Math.max(row.clientWidth/row.scrollWidth,p)})`;
+  const i=items.reduce((b,el,k)=>Math.abs(el.offsetLeft-row.offsetLeft-row.scrollLeft)<Math.abs(items[b].offsetLeft-row.offsetLeft-row.scrollLeft)?k:b,0);cnt.textContent=`${i+1} / ${items.length}`;
+  nav.querySelector('[data-d="-1"]').disabled=row.scrollLeft<4;nav.querySelector('[data-d="1"]').disabled=row.scrollLeft>max-4};
+ row.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
+ nav.addEventListener('click',e=>{const b=e.target.closest('.sx-b');if(!b)return;const w=items[0].getBoundingClientRect().width+parseFloat(getComputedStyle(row).columnGap||20);row.scrollBy({left:w*+b.dataset.d,behavior:still?'auto':'smooth'})});
+ upd();addEventListener('resize',upd)});
+const LAYS={a:'Editorial',b:'Side by side',c:'Zigzag'};
+const LAY='a';
+const layRender=(cs,heroImg)=>{const d=CSD[cs];if(!d)return'';const n=i=>String(i+1).padStart(2,'0');
+ const intro=`<div class="li li-${LAY}" style="--n:${d.intro.length}">${d.intro.map(([h,p])=>`<div class="lb"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`;
+ const chs=d.ch.map((c,i)=>{const t=`<div class="lc-t"><span class="lc-n">${n(i)}</span><h2>${c.h}</h2><p>${c.t}</p></div>`,m=`<div class="lc-m">${c.m()}</div>`;
+  if(LAY==='c'){const wide=c.wide;return `<section class="lc lc-c${wide?' wide':''}${!wide&&i%2?' flip':''}">${t}${m}</section>`}
+  return `<section class="lc lc-${LAY}">${t}${m}</section>`}).join('');
+ return intro+chs};
+
+for(const k in CSD){const old=CS[k].html;CS[k].html=p=>{const m=old(p).match(/^\s*<figure class="cs-cover">[\s\S]*?<\/figure>/);return (m?m[0]:'')+layRender(k)}}
+const autoWeb=()=>{const vp=document.getElementById('webVp');if(!vp||still)return;let on=false,stop=false,last=0;
+ const io=new IntersectionObserver(es=>{on=es[0].isIntersecting;if(on)requestAnimationFrame(step)},{threshold:.6});io.observe(vp);
+ ['wheel','pointerdown','touchstart','keydown'].forEach(ev=>vp.addEventListener(ev,()=>stop=true,{passive:true}));
+ function step(t){if(stop||!on||!document.body.contains(vp))return;const dt=last?Math.min(50,t-last):16;last=t;vp.scrollTop+=dt*.06;if(vp.scrollTop+vp.clientHeight>=vp.scrollHeight-1){stop=true;return}requestAnimationFrame(step)}};
+const ZZ={"cyb": ["img/cyb/logo.jpg", "img/cyb/mobile.jpg"], "pp": ["img/pp/ia.jpg", "img/pp/d-about.jpg"], "lm": ["img/lm/sl/03.jpg", "img/lm/sl/08.jpg"], "ucd": ["img/ucd/heatmap.jpg", "img/ucd/persona.jpg"]};
+const zigzag=(cs,title)=>{const st=projBody.querySelector('.story');if(!st||!ZZ[cs])return;
+ const lbl=st.querySelector('.lbl'),bl=[...st.querySelectorAll('.blk')],k=Math.ceil(bl.length/2),im=ZZ[cs];
+ const row=(blks,src,flip,lab)=>`<div class="zz${flip?' flip':''}"><div>${lab?lab.outerHTML:''}${blks.map(b=>b.outerHTML).join('')}</div><figure><img src="${src}" alt="${esc(title)}, project image" loading="lazy"></figure></div>`;
+ st.outerHTML=row(bl.slice(0,k),im[0],0,lbl)+(bl.length>k?row(bl.slice(k),im[1],1):'')};
+const heroCheck=()=>{const h=view==='project'&&projBody.querySelector('.ph-hero');document.body.classList.toggle('on-hero',!!h&&scrollY<h.offsetHeight-60);document.body.classList.toggle('hero-ink',!!h&&!!h.querySelector('[data-ink]'))};
+addEventListener('scroll',heroCheck,{passive:true});
+const renderProject=id=>{const i=P.findIndex(p=>p.id===id),p=P[i],n=P[(i+1)%P.length];
+ if(CS[p.cs]){const c=CS[p.cs];let body=c.html(p);const m=body.match(/^\s*<figure class="cs-cover">([\s\S]*?)<\/figure>/);if(m)body=body.slice(m[0].length);
+ body=body.replace(/<p class="lead">[\s\S]*?<\/p>/,'');
+ projBody.innerHTML=`${m?`<figure class="ph-hero">${m[1]}</figure>`:''}
+ <div class="ph-head"><div class="ph-l"><a class="back ul" href="#work">← All work</a><h1>${esc(p.t)}</h1></div>
+  <dl class="kv ph-kv"><div><dt>In short</dt><dd>${esc(p.s)}</dd></div><div><dt>Category</dt><dd>${c.cat}</dd></div><div><dt>Context</dt><dd>${esc(p.k)}</dd></div><div><dt>Year</dt><dd>${p.y}</dd></div><div><dt>My role</dt><dd>${esc(p.r)}</dd></div></dl></div>
+ ${body}
+ <a class="next" href="#${n.id}" style="margin-top:clamp(60px,9vw,120px)"><span class="lbl">Next project</span><b>${esc(n.t)} →</b></a>`;zigzag(p.cs,p.t);c.init();sxInit();return}
+ projBody.innerHTML=`<a class="back ul" href="#work">← All work</a>
+ <h1>${esc(p.t)}</h1>
+ <div class="facts"><div><span class="lbl">Category</span><b>${cats[p.c]}</b></div><div><span class="lbl">Year</span><b>${p.y}</b></div><div><span class="lbl">Context</span><b>${esc(p.k)}</b></div><div><span class="lbl">My role</span><b>${esc(p.r)}</b></div></div>
+ ${p.c==='photography'?bookHTML('Photo book, '+p.t):`<div class="cover">${ph(p.art,p.tone,'Cover image')}</div>`}
+ <div class="story"><div><span class="draft">Placeholder</span></div><div>
+  <p class="lead">${esc(p.s)}</p>
+  <div class="blk"><h3>The idea</h3><p>What was the brief or question? Two or three sentences.</p></div>
+  <div class="blk"><h3>What I did</h3><p>Your role, tools and the steps you took.</p></div>
+  <div class="blk"><h3>Outcome</h3><p>The result, feedback or grade, and what you learned.</p></div>
+ </div></div>
+ ${p.c==='photography'?'':`<div class="gal">${[0,1,2].map(k=>`<div>${ph(p.art,['#eee','#e8e8e8','#f2f2f2'][k],'Image '+(k+1))}</div>`).join('')}</div>`}
+ <a class="next" href="#${n.id}"><span class="lbl">Next project</span><b>${esc(n.t)} →</b></a>`;
+ if(p.c==='photography')photoBook(p)};
+
+/* ---------- about: steps ---------- */
+const S=[
+ {yr:'2014–2020',h:'The competition floor',p:'I grew up in the gym: German national squad in aerobic gymnastics, up to 15 hours of training a week next to school. Nine German youth titles and Youth European and World Championships.',k:'What stayed: working towards a goal and performing under pressure.',a:'heart'},
+ {yr:'2020',h:'First posts for a brand',p:'Still at school, I started at Vitaform as a social media and marketing assistant. My first real look at working life.',k:'What stayed: a feel for content people stop scrolling for.',a:'star'},
+ {yr:'2022',h:'Focus on school',p:'For years, sport came first. Then I put all my energy into school and finished my Abitur in Ulm.',k:'What stayed: when I really want something, I work until I get there.',a:'tulip'},
+ {yr:'2023–2024',h:'Online media manager',p:'Full time at Vitaform: photo shoots, the online shop and the social channels. It showed me how much creative work suits me.',k:'What stayed: real full-time experience and knowing how a company works from the inside.',a:'camera'},
+ {yr:'2024',h:'Information Management & Corporate Communication',p:'My bachelor at HNU in Neu-Ulm, creative and analytical at once. A website project in my second semester showed me that UX is my thing.',k:'What stayed: people, events, and standing up for equal chances.',a:'flower'},
+ {yr:'2025',h:'Into UX at Mercedes-Benz',p:'Cars have fascinated me since I was a kid. My internship in UI navigation & AR meant UX concepts, prototypes, usability studies and presenting to up to a hundred people.',k:'What stayed: the courage to step out of my comfort zone, and that good UX always starts with the user.',a:'smile'},
+ {yr:'2026',h:'User Experience Engineer',p:'The internship turned into a working student job at Mercedes-Benz. At uni, an eye-tracking project graded 1.0, the only one in the course.',k:'What stayed: the certainty that UX is exactly what I want to do.',a:'star'},
+ {yr:'2026',h:'Working with AI',p:'I code prototypes and websites with Claude and build my own AI workflows. Part of how I work every day, with a human eye on every result.',k:'What stayed: AI doesn’t replace my ideas, it helps me bring them to life faster.',a:'star'},
+ {yr:'2027',h:'A semester abroad',p:'An Erasmus+ semester in Lisbon, studying marketing and advertising.',k:'To be continued.',a:'tram'}
+];
+const pathEl=document.getElementById('path');
+pathEl.innerHTML='<svg class="road"><path id="road0"/><path id="road"/></svg>'+S.map((s,i)=>{const r=i%2;return `<div class="st ${r?'r':'l'}" style="--x:${r?62:38}%"><span class="dot"></span><div class="txt"><div class="yr">Step ${i+1} · ${s.yr}</div><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p><span class="kept">${esc(s.k)}</span></div></div>`}).join('');
+const mob=matchMedia('(max-width:760px)');
+const road=document.getElementById('road'),road0=document.getElementById('road0');let roadLen=1;
+const scrollRoad=()=>{const b=pathEl.getBoundingClientRect();if(!b.height)return;const prog=Math.max(0,Math.min(1,(innerHeight*.7-b.top)/b.height));road.style.strokeDashoffset=roadLen*(1-prog);
+ pathEl.querySelectorAll('.st').forEach(st=>{if(st.getBoundingClientRect().top<innerHeight*.72)st.classList.add('seen')})};
+const drawRoad=()=>{pathEl.querySelectorAll('.st').forEach((el,i)=>el.style.setProperty('--x',mob.matches?(i%2?'22px':'6px'):(i%2?'62%':'38%')));
+ const box=pathEl.getBoundingClientRect();if(!box.width)return;
+ const pts=[...pathEl.querySelectorAll('.dot')].map(d=>{const b=d.getBoundingClientRect();return[b.left-box.left+b.width/2,b.top-box.top+b.height/2]});
+ let d=`M${pts[0][0]} ${pts[0][1]-60} L${pts[0][0]} ${pts[0][1]}`;
+ for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i],dy=(e-b)*.55;d+=` C${a} ${b+dy} ${c} ${e-dy} ${c} ${e}`}
+ const l=pts[pts.length-1];d+=` L${l[0]} ${l[1]+70}`;
+ road.setAttribute('d',d);road0.setAttribute('d',d);roadLen=road.getTotalLength();road.style.strokeDasharray=roadLen;scrollRoad()};
+const led=document.getElementById('led'),br=document.getElementById('branch'),brP=[...br.querySelectorAll('path')];let brL=[1,1,1];
+const drawBranch=()=>{const w=led.querySelector('.wrap').getBoundingClientRect();if(!w.width)return;const pts=[...led.querySelectorAll('.pt')].map(d=>{const b=d.getBoundingClientRect();return[b.left-w.left+b.width/2,b.top-w.top+b.height/2-8]});
+ const sx=w.width/2,h2=led.querySelector('h2'),sy=h2.offsetTop+h2.offsetHeight-90;
+ brP.forEach((p,i)=>{const[x,y]=pts[i],m=(sy+y)/2;p.setAttribute('d',`M${sx} ${sy} C${sx} ${m} ${x} ${m} ${x} ${y}`);brL[i]=p.getTotalLength();p.style.strokeDasharray=brL[i]});scrollBranch()};
+const scrollBranch=()=>{const b=led.getBoundingClientRect();if(!b.height)return;const prog=Math.max(0,Math.min(1,(innerHeight*.85-b.top-b.height*.25)/(b.height*.45)));brP.forEach((p,i)=>p.style.strokeDashoffset=brL[i]*(1-prog));if(prog>.9)led.classList.add('seen')};
+addEventListener('scroll',scrollBranch,{passive:true});new ResizeObserver(drawBranch).observe(led);
+addEventListener('scroll',scrollRoad,{passive:true});
+const roadRO=new ResizeObserver(drawRoad);roadRO.observe(pathEl);
+
+/* ---------- home: name + portrait on scroll ---------- */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let view='';
+const scene=document.getElementById('scene'),hp=document.getElementById('hp'),hn=document.getElementById('hn'),hint=document.getElementById('hint');
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ez=t=>1-Math.pow(1-t,3);
+const homeScroll=()=>{if(view!=='home')return;const tot=scene.offsetHeight-innerHeight;let p=still?1:clamp(-scene.getBoundingClientRect().top/tot);
+ const q=ez(clamp(p/0.85));
+ /* end state: photo above, name fully below it with a small gap; the name always lies on top of the photo, never see-through */
+ const sc=1-q*.22,hpH=hp.offsetHeight,nH=hn.offsetHeight*sc,lH=hn.firstElementChild.offsetHeight*sc,ov=-Math.max(18,innerHeight*.03),tt=hpH+nH-ov;
+ const pY=-tt/2+hpH/2,nY=tt/2-nH/2;
+ hp.style.opacity=clamp(q*2.2);
+ hp.style.transform=`translateY(${(1-q)*62*innerHeight/100+q*pY}px) scale(${.55+.45*q}) rotate(${(1-q)*-7}deg)`;
+ hp.style.clipPath=`inset(${(1-q)*18}% ${(1-q)*10}% ${(1-q)*18}% ${(1-q)*10}% round ${(1-q)*20}px)`;
+ hn.style.transform=`translateY(${q*nY}px) scale(${sc})`;glassFit();
+ hint.style.opacity=1-clamp(p*5)};
+const glass=document.getElementById('glass');
+const glassFit=()=>{const a=hp.getBoundingClientRect(),b=glass.getBoundingClientRect(),k=b.width/glass.offsetWidth||1;
+ if(hp.style.opacity<.05){glass.style.backgroundSize='0 0,0 0';return}
+ const W=a.width/k,H=a.height/k,x=(a.left-b.left)/k,y=(a.top-b.top)/k,ih=W/.75,oy=(H-ih)*.26;
+ glass.style.backgroundSize=`${W}px ${H}px,${W}px ${ih}px`;glass.style.backgroundPosition=`${x}px ${y}px,${x}px ${y+oy}px`;
+ glass.style.clipPath=`inset(${Math.max(0,y)}px ${Math.max(0,glass.offsetWidth-x-W)}px ${Math.max(0,glass.offsetHeight-y-H)}px ${Math.max(0,x)}px)`};
+addEventListener('scroll',()=>requestAnimationFrame(glassFit),{passive:true});
+addEventListener('scroll',homeScroll,{passive:true});addEventListener('resize',homeScroll);
+
+/* ---------- contact form ---------- */
+/* ---------- contact: doodle pad ---------- */
+const cv=document.getElementById('cv'),cx2=cv.getContext('2d');let strokes=[],curS=null,penC='#0d0d0d';
+const fitCv=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;cx2.setTransform(d,0,0,d,0,0);redrawCv()};
+const drawS=st=>{const p=st.p;if(!p.length)return;cx2.strokeStyle=st.c;cx2.lineWidth=st.c==='#e4ff1a'?9:3;cx2.lineCap='round';cx2.lineJoin='round';cx2.beginPath();cx2.moveTo(p[0][0],p[0][1]);
+ if(p.length<3){cx2.lineTo(p[p.length-1][0]+.01,p[p.length-1][1])}else{for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;cx2.quadraticCurveTo(p[i][0],p[i][1],mx,my)}}cx2.stroke()};
+const redrawCv=()=>{const r=cv.getBoundingClientRect();cx2.clearRect(0,0,r.width,r.height);
+ if(!strokes.length&&!curS){cx2.fillStyle='#aaa';cx2.font='500 15px Montserrat, sans-serif';cx2.textAlign='center';cx2.fillText('start drawing here',r.width/2,r.height/2)}
+ cx2.save();cx2.globalCompositeOperation='multiply';strokes.forEach(drawS);if(curS)drawS(curS);cx2.restore()};
+const posCv=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{curS={c:penC,p:[posCv(e)]};cv.setPointerCapture(e.pointerId);redrawCv()});
+cv.addEventListener('pointermove',e=>{if(!curS)return;curS.p.push(posCv(e));redrawCv()});
+const endCv=()=>{if(curS){strokes.push(curS);curS=null;redrawCv()}};
+cv.addEventListener('pointerup',endCv);cv.addEventListener('pointercancel',endCv);
+document.getElementById('undo').addEventListener('click',()=>{strokes.pop();redrawCv()});
+document.getElementById('clr').addEventListener('click',()=>{strokes=[];redrawCv()});
+document.getElementById('dl').addEventListener('click',()=>{if(!strokes.length)return;const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const c=t.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,t.width,t.height);c.drawImage(cv,0,0);const a=document.createElement('a');a.download='doodle-for-smilla.png';a.href=t.toDataURL('image/png');a.click()});
+document.querySelector('.sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;penC=b.dataset.c;document.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const prompts=['a flower, a mountain, a smile…','your favourite place','a self-portrait in 10 seconds','the view from your window','something that made you smile today'];let pi=0;
+setInterval(()=>{if(view!=='contact')return;const el=document.getElementById('padPrompt');el.style.opacity=0;setTimeout(()=>{pi=(pi+1)%prompts.length;el.textContent=prompts[pi];el.style.opacity=1},400)},4200);
+new ResizeObserver(fitCv).observe(cv);
+const cf=document.getElementById('cf'),note=document.getElementById('note');
+cf.addEventListener('submit',e=>{e.preventDefault();const m=document.getElementById('msg').value.trim();
+ if(!m){note.textContent='Write a few words first.';document.getElementById('msg').focus();return}
+ const fr=document.getElementById('from').value.trim(),rp=document.getElementById('reply').value.trim();
+ /* TODO when the site is live: post this to a free form service (e.g. Web3Forms) so it arrives directly. */
+ const body=m+'\n\n'+(fr?'– '+fr:'')+(rp?' ('+rp+')':'');
+ const href='mailto:smillatress@icloud.com?subject='+encodeURIComponent('Hello'+(fr?' from '+fr:''))+'&body='+encodeURIComponent(body);
+ note.innerHTML='Almost there. <a class="pill" href="'+href+'">Send from your mail app</a>'+(strokes.length?' <span style="color:var(--soft)">Drew something? Save it and attach it.</span>':'')});
+document.getElementById('copyMail').addEventListener('click',e=>{const b=e.currentTarget;navigator.clipboard.writeText('smillatress@icloud.com').then(()=>{b.textContent='Copied'},()=>{b.textContent='smillatress@icloud.com'});setTimeout(()=>b.textContent='Copy email',2200)});
+
+/* ---------- menu + routing ---------- */
+const menu=document.getElementById('menu'),menuBtn=document.getElementById('menuBtn');
+const openMenu=o=>{menu.classList.toggle('open',o);menuBtn.setAttribute('aria-expanded',o)};
+menuBtn.addEventListener('click',()=>openMenu(true));
+document.getElementById('closeBtn').addEventListener('click',()=>openMenu(false));
+menu.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))openMenu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+const route=()=>{const h=location.hash.slice(1);let v=h||'home';
+ let grp=null;if(cats[h]){v='work';grp=h}
+ if(P.some(p=>p.id===h)){v='project';renderProject(h);projBody.classList.toggle('has-hero',!!projBody.querySelector('.ph-hero'))}
+ if(!document.querySelector(`[data-v="${v}"]`))v='home';
+ view=v;document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ const navV=v==='project'?'work':v;document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')==='#'+navV)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ peek.classList.remove('on');peekOn=false;scrollTo({top:0,left:0,behavior:'instant'});setFilter(grp||'all');
+ requestAnimationFrame(heroCheck);if(v==='home')requestAnimationFrame(homeScroll);if(v==='about'){const ab=document.getElementById('ab2');ab.classList.remove('in');requestAnimationFrame(()=>requestAnimationFrame(()=>ab.classList.add('in')));requestAnimationFrame(drawRoad);requestAnimationFrame(drawBranch)}};
+addEventListener('hashchange',route);route();
+
+/* ---- smiley: drag + throw on home ---- */
+const smi=document.getElementById('smi'),stg=smi.parentElement;
+let sx=0,sy=0,svx=0,svy=0,sr=-8,svr=0,sDrag=false,sOff=[0,0],sLast=null,sPlaced=false,sT=0;
+const sBox=()=>[stg.clientWidth-smi.offsetWidth,stg.clientHeight-smi.offsetHeight];
+const sPlace=()=>{const[w,h]=sBox();sx=w*.78;sy=h*.68;sPlaced=true};
+const sDraw=()=>{const bob=(!sDrag&&Math.hypot(svx,svy)<.05&&!still)?Math.sin(sT/700)*4:0;smi.style.transform=`translate(${sx}px,${sy+bob}px) rotate(${sr}deg)`};
+const sLoop=t=>{sT=t;if(view==='home'){if(!sPlaced)sPlace();if(!sDrag){const[w,h]=sBox();sx+=svx;sy+=svy;sr+=svr;svx*=.985;svy*=.985;svr*=.97;
+  if(sx<0){sx=0;svx=Math.abs(svx)*.8;svr=-svr}else if(sx>w){sx=w;svx=-Math.abs(svx)*.8;svr=-svr}
+  if(sy<0){sy=0;svy=Math.abs(svy)*.8}else if(sy>h){sy=h;svy=-Math.abs(svy)*.8}
+  sr+=(-8-sr)*.01}sDraw()}requestAnimationFrame(sLoop)};
+requestAnimationFrame(sLoop);
+smi.addEventListener('pointerdown',e=>{sDrag=true;smi.setPointerCapture(e.pointerId);smi.classList.add('moved');const r=stg.getBoundingClientRect();sOff=[e.clientX-r.left-sx,e.clientY-r.top-sy];sLast=[e.clientX,e.clientY,performance.now()];sStart=[e.clientX,e.clientY];svx=svy=0;e.preventDefault()});
+smi.addEventListener('pointermove',e=>{if(!sDrag)return;const r=stg.getBoundingClientRect(),[w,h]=sBox(),now=performance.now(),dt=Math.max(8,now-sLast[2]);
+ svx=(e.clientX-sLast[0])/dt*16;svy=(e.clientY-sLast[1])/dt*16;sLast=[e.clientX,e.clientY,now];
+ sx=Math.min(w,Math.max(0,e.clientX-r.left-sOff[0]));sy=Math.min(h,Math.max(0,e.clientY-r.top-sOff[1]));sr+=svx*.6;sr=Math.max(-40,Math.min(40,sr))});
+let sStart=[0,0];const sUp=e=>{if(!sDrag)return;sDrag=false;if(e&&Math.hypot(e.clientX-sStart[0],e.clientY-sStart[1])<4){svx=svy=0;sayHi(smi);return}const sp=Math.hypot(svx,svy);if(sp>40){svx*=40/sp;svy*=40/sp}svr=svx*.5};
+smi.addEventListener('pointerup',sUp);smi.addEventListener('pointercancel',sUp);
+addEventListener('resize',()=>{const[w,h]=sBox();sx=Math.min(sx,w);sy=Math.min(sy,h)});
+
+/* ---- small smiley on subpages: drag it, it settles in white space ---- */
+const bd=document.getElementById('buddy'),flyHi=document.getElementById('flyHi');
+let bx=0,by=0,bRot=-8,bvx=0,bvy=0,bDrag=false,bOff=[0,0],bLast=null,bMoved=0,bGoal=null,bIdle=0;
+const bS=()=>[bd.offsetWidth||52,bd.offsetHeight||47];
+/* is this spot free of text, images and controls? */
+const SKIP=new Set(['HTML','BODY','MAIN','SECTION','DIV','UL','LI','FIGURE','HEADER','FOOTER','ARTICLE','NAV']);
+const freeAt=(x,y)=>{const [w,h]=bS();const pts=[[x+w*.5,y+h*.5],[x+3,y+3],[x+w-3,y+3],[x+3,y+h-3],[x+w-3,y+h-3],[x+w*.5,y-10],[x+w*.5,y+h+10],[x-10,y+h*.5],[x+w+10,y+h*.5]];
+ bd.style.pointerEvents='none';let ok=true;
+ for(const[px,py]of pts){if(px<0||py<0||px>innerWidth||py>innerHeight){ok=false;break}
+  const el=document.elementFromPoint(px,py);if(!el)continue;
+  if(el.closest('header,#menu,a,button,input,textarea,canvas,iframe,img,svg,video,.browser,.book,.pb,.img,figure,h1,h2,h3,p,li,span,b,sup,.blk')){ok=false;break}
+  if(!SKIP.has(el.tagName)){ok=false;break}
+  const bg=getComputedStyle(el).backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='rgb(255, 255, 255)'){ok=false;break}}
+ bd.style.pointerEvents='';return ok};
+const findFree=(fx,fy)=>{const [w,h]=bS(),top=90,cands=[];const stepX=Math.max(24,innerWidth/24),stepY=Math.max(24,innerHeight/16);
+ for(let y=top;y<innerHeight-h-12;y+=stepY)for(let x=12;x<innerWidth-w-12;x+=stepX)cands.push([x,y]);
+ cands.sort((a,b)=>Math.hypot(a[0]-fx,a[1]-fy)-Math.hypot(b[0]-fx,b[1]-fy));
+ for(const c of cands)if(freeAt(c[0],c[1]))return c;return null};
+const bDraw=()=>{bd.style.transform=`translate(${bx}px,${by}px) rotate(${bRot}deg)`};
+const bSettle=()=>{if(view==='home'||bDrag)return;const f=findFree(bx,by);if(f&&(Math.abs(f[0]-bx)>2||Math.abs(f[1]-by)>2))bGoal=f;else bGoal=null;
+ bd.classList.toggle('vis',!!f||freeAt(bx,by))};
+const bLoop=()=>{if(view!=='home'&&!bDrag){if(Math.hypot(bvx,bvy)>.3){bx+=bvx;by+=bvy;bvx*=.9;bvy*=.9;const[w,h]=bS();bx=Math.max(8,Math.min(innerWidth-w-8,bx));by=Math.max(80,Math.min(innerHeight-h-8,by));if(Math.hypot(bvx,bvy)<=.3)bSettle()}
+  else if(bGoal){bx+=(bGoal[0]-bx)*(still?1:.12);by+=(bGoal[1]-by)*(still?1:.12);if(Math.hypot(bGoal[0]-bx,bGoal[1]-by)<.5){bx=bGoal[0];by=bGoal[1];bGoal=null}}
+  bRot+=(-8-bRot)*.06;bDraw()}requestAnimationFrame(bLoop)};
+requestAnimationFrame(bLoop);
+const bShow=()=>{if(view==='home'){bd.classList.remove('on','vis');return}
+ bd.classList.add('on');bd.classList.remove('vis');bGoal=null;bvx=bvy=0;const[w,h]=bS();
+ /* one spot per page: somewhere free on the right, in the first screen */
+ const pref=[[innerWidth-w-40,innerHeight*.72],[innerWidth-w-40,innerHeight*.3],[40,innerHeight*.75]][Math.floor(Math.random()*3)];
+ requestAnimationFrame(()=>{bSY=scrollY;
+  /* fixed default spots per page, e.g. Work: next to the title, top left */
+  const anchor=view==='work'&&document.querySelector('#work .page-h h1');
+  if(anchor){const r=anchor.getBoundingClientRect(),gx=r.left-w-24;bx=gx>=8?gx:r.left;by=gx>=8?r.top+r.height*.08:Math.max(84,r.top-h-10);bDraw();bd.classList.add('vis');return}
+  const f=findFree(pref[0],pref[1]);if(f){bx=f[0];by=f[1]}else{bx=innerWidth-w-28;by=innerHeight-h-28}bDraw();bd.classList.add('vis')})};
+addEventListener('hashchange',()=>setTimeout(bShow,60));setTimeout(bShow,60);
+/* it sits at one spot on the page and scrolls away with it */
+let bSY=scrollY;addEventListener('scroll',()=>{const d=scrollY-bSY;bSY=scrollY;if(view==='home'||bDrag)return;by-=d;if(bGoal)bGoal[1]-=d;bDraw()},{passive:true});
+addEventListener('resize',()=>{const[w,h]=bS();bx=Math.min(bx,innerWidth-w-8)});
+bd.addEventListener('pointerdown',e=>{bDrag=true;bGoal=null;bd.setPointerCapture(e.pointerId);bOff=[e.clientX-bx,e.clientY-by];bLast=[e.clientX,e.clientY,performance.now(),e.clientX,e.clientY];bvx=bvy=0;e.preventDefault()});
+bd.addEventListener('pointermove',e=>{if(!bDrag)return;const now=performance.now(),dt=Math.max(8,now-bLast[2]);bvx=(e.clientX-bLast[0])/dt*16;bvy=(e.clientY-bLast[1])/dt*16;bLast=[e.clientX,e.clientY,now,bLast[3],bLast[4]];
+ const[w,h]=bS();bx=Math.max(8,Math.min(innerWidth-w-8,e.clientX-bOff[0]));by=Math.max(80,Math.min(innerHeight-h-8,e.clientY-bOff[1]));bRot=Math.max(-35,Math.min(35,bRot+bvx*.8));bDraw()});
+const sayHi=el=>{const r=el.getBoundingClientRect();flyHi.style.left=r.left+r.width/2+'px';flyHi.style.top=r.top+'px';flyHi.classList.add('on');clearTimeout(sayHi.t);sayHi.t=setTimeout(()=>flyHi.classList.remove('on'),1400)};
+const bUp=e=>{if(!bDrag)return;bDrag=false;bMoved=1;const sp=Math.hypot(bvx,bvy);if(sp>24){bvx*=24/sp;bvy*=24/sp}
+ const click=Math.hypot(e.clientX-bLast[3],e.clientY-bLast[4])<4;
+ if(click){bvx=bvy=0;sayHi(bd);
+  }
+ if(Math.hypot(bvx,bvy)<=.3)bSettle()};
+bd.addEventListener('pointerup',bUp);bd.addEventListener('pointercancel',bUp);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!--
+  ============================================================
+  HINWEIS ZUR ENTSTEHUNG DES QUELLCODES
+  ============================================================
+  Der vorliegende Quellcode (HTML, CSS und JavaScript) wurde
+  vollständig mittels generativer KI (Claude Code, Anthropic via Integration in VS Code)
+  erstellt. Sämtliche Code-Zeilen dieser Datei stammen aus der
+  KI-generierten Ausgabe; eine manuelle Erstellung oder
+  Bearbeitung des Codes durch das Team fand nicht statt.
+
+  Verantwortlich für Konzeption, Anforderungen, Prompts sowie
+  Überprüfung und Weiterentwicklung der generierten Ergebnisse:
+  Nufer, Rafael und Miller, Felix.
+
+  Dieser Hinweis dient der Transparenz im Rahmen des Kurses
+  "User-Centered Design & Development" (Prof. Dr. Andrea
+  Kohlhase, HNU), Sommersemester 2026, IMUK 5.
+  ============================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CONTROLLERS — Understanding how production time is captured | FrontLINER</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../../base.css">
+  <link rel="stylesheet" href="controllers.css">
+</head>
+<body>
+
+  <!-- ============ HEADER ============
+       1:1 übernommen aus index.html (nur Pfade relativ angepasst). -->
+  <header class="site-header" id="site-header">
+    <div class="container site-header-inner">
+      <a href="../../index.html" class="logo" aria-label="FrontLINER — Home">
+        <img src="../../Assets/FrontLINER_Logo_white.svg" alt="FrontLINER logo">
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-list">
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <ul class="nav-list" id="nav-list">
+        <li class="nav-cta-ghost" aria-hidden="true"><a href="#" tabindex="-1" class="btn-secondary nav-cta">Contact us</a></li>
+        <li class="nav-spacer" aria-hidden="true"></li>
+        <li><a href="../../TeamIntro/teamIntro.html">The Crew</a></li>
+        <li class="nav-logo-slot" aria-hidden="true"></li>
+        <li class="nav-dropdown" id="line-dropdown">
+          <button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-controls="line-dropdown-menu">
+            <span class="nav-dropdown-label">The Line</span>
+            <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+          <!-- TODO: echte Pfade zu den übrigen Subgroup-Seiten einsetzen, sobald sie existieren -->
+          <ul class="nav-dropdown-menu" id="line-dropdown-menu">
+            <li><a href="../Subteam_Walser_Diken_Zepf/navigate.html">Navigators</a></li>
+            <li><a href="../Subteam_Diemer_Schmidt/download-station.html">Loaders</a></li>
+            <li><a href="controllers.html" aria-current="page">Controllers</a></li>
+            <li><a href="../Subteam_Tress_Doering/scanners.html">Scanners</a></li>
+          </ul>
+        </li>
+        <li class="nav-spacer" aria-hidden="true"></li>
+        <li><a href="https://www.instagram.com/__frontliner" class="btn-secondary nav-cta" target="_blank" rel="noopener">Contact us</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ============ 1. SUBTEAM INTRO ============ -->
+  <section class="subteam-intro">
+    <div class="container subteam-intro-grid">
+
+      <div class="subteam-intro-title">
+        <div class="subteam-eyebrow animate-on-scroll" data-animation="fly-in">SUBTEAM</div>
+        <h2 class="subteam-name animate-on-scroll" data-animation="fly-in">CONTROLLERS</h2>
+      </div>
+
+      <div class="subteam-members">
+        <div class="card member-card animate-on-scroll" data-animation="fly-in">
+          <img class="member-avatar" src="Assets/rafael-avatar.jpg?v=3" alt="Rafael Nufer">
+          <div class="member-name">Rafael Nufer</div>
+        </div>
+        <div class="card member-card animate-on-scroll" data-animation="fly-in">
+          <img class="member-avatar" src="Assets/felix-avatar.jpg?v=3" alt="Felix Miller">
+          <div class="member-name">Felix Miller</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 2. HERO ============ -->
+  <section class="hero subteam-hero" id="hero">
+    <div class="container subteam-hero-content">
+      <h1 class="hero-title subteam-hero-title">Understanding how production time is captured</h1>
+      <p class="subteam-hero-quote">“I know how to build a drone, but I don't understand how to record my processing time.”</p>
+      <p class="subteam-hero-attribution">Heinz, production worker</p>
+    </div>
+  </section>
+
+  <!-- ============ 3. THE CASE ============ -->
+  <section class="case-section">
+    <div class="container">
+      <h2 class="section-title animate-on-scroll" data-animation="fly-in">The Case</h2>
+      <p class="case-intro animate-on-scroll" data-animation="fly-in">
+        In <button type="button" class="term" aria-describedby="term-sap">SAP OMM<span class="term-tooltip" role="tooltip" id="term-sap">SAP is an enterprise software many manufacturing companies run their operations on. OMM is one module inside it.</span></button>'s <b>“Erfassung von Produktionsdaten”</b> module, production workers must start and
+        stop their processing time for a <button type="button" class="term" aria-describedby="term-workorder">work order<span class="term-tooltip" role="tooltip" id="term-workorder">A formal job assignment in the production system, telling a worker what to build and by when.</span></button> — a <b>simple two-step action</b> that repeatedly
+        went <b>wrong</b> in testing.
+      </p>
+
+      <div class="findings-grid">
+        <div class="finding animate-on-scroll" data-animation="fly-in">
+          <div class="finding-stat">2.5×</div>
+          <h4 class="finding-title">Hard to find the start button</h4>
+          <p class="finding-desc">Instructions spotted in 1.8s; “Verarbeitung starten” took 4.5s, revisited 13.1 times on average.</p>
+        </div>
+        <div class="finding animate-on-scroll" data-animation="fly-in">
+          <div class="finding-stat">~30s</div>
+          <h4 class="finding-title">Red reads as alarm, not action</h4>
+          <p class="finding-desc">The red frame after starting was read as an error, causing hesitation before continuing.</p>
+        </div>
+        <div class="finding animate-on-scroll" data-animation="fly-in">
+          <div class="finding-stat">65%</div>
+          <h4 class="finding-title">Percentage bar without context</h4>
+          <p class="finding-desc">Found the percentage hard to interpret; some assumed they had to sync with it or wait for 100%.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3b. THE PERSONA ============ -->
+  <section class="persona-section">
+    <div class="container">
+      <h2 class="section-title animate-on-scroll" data-animation="fly-in">The Persona</h2>
+      <div class="persona-card">
+        <img class="member-avatar persona-avatar" src="Assets/heinz-avatar.jpg?v=3" alt="Heinz, persona">
+        <h3 class="persona-name animate-on-scroll" data-animation="fly-in">Heinz, 47</h3>
+        <p class="persona-role animate-on-scroll" data-animation="fly-in">Production worker, <button type="button" class="term" aria-describedby="term-sap-persona">SAP OMM<span class="term-tooltip" role="tooltip" id="term-sap-persona">SAP is an enterprise software many manufacturing companies run their operations on. OMM is one module inside it.</span></button> end user</p>
+        <p class="persona-bio animate-on-scroll" data-animation="fly-in">
+          Heinz has worked on the production floor for over a decade and knows every step of
+          <b>assembling</b> a drone by hand.
+          <br><br>
+          <b>Digital systems</b> are a different story: he uses SAP OMM only to start and stop his
+          processing time, has never received <b>formal training</b> on it, and <b>relies on trial and
+          error</b> when something looks unfamiliar.
+          <br><br>
+          He wants the system to <b>get out of his way</b> so he can focus on the <b>physical work</b>
+          he's good at.
+        </p>
+        <!-- title statt .term-Button: ein <button> darf laut HTML nicht in einem
+             <a> verschachtelt sein (siehe TOOLTIP-PATTERN.md, Punkt 3) -->
+        <a href="Assets/UJM_Subgroup_Nufer_Miller.pdf" target="_blank" rel="noopener"
+           title="User Journey Map: charts a user's steps, thoughts and emotions through a task, showing exactly where the experience breaks down."
+           class="btn-primary persona-cta animate-on-scroll" data-animation="fly-in">View User Journey Map ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3c. ARTEFACTS ============
+       Karussell: das aktive Artefakt steht groß in der Mitte, die beiden anderen
+       verkleinert daneben. Klick öffnet das Lightbox-Modal (siehe controllers.js). -->
+  <section class="artefacts-section" id="artefacts">
+    <div class="container artefacts-container">
+      <h3 class="artefacts-title animate-on-scroll" data-animation="fly-in">Artefacts</h3>
+
+      <div class="carousel" id="carousel">
+        <div class="carousel-track" id="carousel-track">
+
+          <div class="carousel-item" data-index="0" role="button" tabindex="0"
+               aria-label="Open aggregated attention heatmap">
+            <div class="carousel-frame">
+              <img src="Assets/heatmap.jpg" alt="Aggregated attention heatmap on the Bearbeitungszeit screen">
+            </div>
+          </div>
+
+          <div class="carousel-item" data-index="1" role="button" tabindex="0"
+               aria-label="Open AOI comparison table">
+            <div class="carousel-frame">
+              <img src="Assets/aoi-table.png" alt="AOI comparison table for Langtext vs. Status Bearbeiten">
+            </div>
+          </div>
+
+          <div class="carousel-item" data-index="2" role="button" tabindex="0"
+               aria-label="Open gaze-plot recording">
+            <!-- poster ist Pflicht, nicht Deko: ohne Standbild zeigt Firefox bei
+                 pausiertem Video eine leere Fläche (Chrome einen grauen Block).
+                 H.264/AAC in MP4 spielt jeder Browser ab. -->
+            <div class="carousel-frame">
+              <video poster="Assets/gazeplot-poster.jpg" muted loop playsinline preload="metadata">
+                <source src="Assets/gazeplot.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+
+        </div>
+
+        <p class="carousel-caption" id="carousel-caption"></p>
+
+        <div class="carousel-dots" id="carousel-dots"></div>
+
+        <button type="button" class="carousel-nav carousel-nav--prev" id="carousel-prev" aria-label="Previous artefact">‹</button>
+        <button type="button" class="carousel-nav carousel-nav--next" id="carousel-next" aria-label="Next artefact">›</button>
+      </div>
+    </div>
+
+    <!-- Lightbox-Modal, im Ruhezustand ausgeblendet (hidden wird per JS gesetzt) -->
+    <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Artefact detail view">
+      <div class="modal-inner" id="modal-inner">
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+        <div class="modal-frame" id="modal-frame"></div>
+        <p class="modal-caption" id="modal-caption"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. THE REDESIGN ============ -->
+  <section class="redesign-section">
+    <div class="container redesign-intro">
+      <h2 class="section-title animate-on-scroll" data-animation="fly-in">The Redesign</h2>
+      <div class="redesign-copy animate-on-scroll" data-animation="fly-in">
+        <p>We turned a static, confusing form into one <b>continuous flow</b> that solves multiple problems.</p>
+        <p>A <b>welcome screen with a clear green button</b> tells the user exactly where to start — no more
+          searching for a mislabeled “Verarbeitung starten”.</p>
+        <p>Instead of an ambiguous red progress bar, we <b>turned it into a game</b>: the user joins a lobby
+          with their colleagues and races to see who can assemble the most drones before the shift ends.
+          The progress bar now shows each worker's live position in the race.</p>
+        <p>When the shift ends, a <b>leaderboard</b> displays the results with a potential level up, as well
+          as both all-time rankings and personal statistics.</p>
+        <p><b>See for yourself below!</b></p>
+      </div>
+    </div>
+
+    <div class="container redesign-embed-wrap">
+      <div class="redesign-embed animate-on-scroll" data-animation="fly-in">
+        <iframe src="prototype/index.html"
+                title="Redesigned SAP OMM prototype" loading="lazy"></iframe>
+      </div>
+      <p class="redesign-embed-hint">
+        <button type="button" class="term" aria-describedby="term-prototype">Prototype<span class="term-tooltip" role="tooltip" id="term-prototype">A clickable working model of a design idea, built to test and experience it before real development starts.</span></button> not loading? <a href="prototype/index.html" target="_blank" rel="noopener">Open it in a new tab ↗</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 5. WHY IT WORKS (USPs) ============ -->
+  <section class="usp-section">
+    <div class="container">
+      <h2 class="section-title animate-on-scroll" data-animation="fly-in">Why It Works</h2>
+      <div class="usp-grid">
+
+        <div class="card usp-card animate-on-scroll" data-animation="fly-in">
+          <div class="usp-number">01</div>
+          <h4 class="usp-title">A flow, not a form</h4>
+          <p class="usp-desc">A single welcome screen with one clear green button replaces the scattered fields
+            and unclear labels — no more searching for “Verarbeitung starten”.</p>
+        </div>
+
+        <div class="card usp-card animate-on-scroll" data-animation="fly-in">
+          <div class="usp-number">02</div>
+          <h4 class="usp-title">From alarm to race</h4>
+          <p class="usp-desc">The red progress bar that once read as an error is now a live race position.
+            Confusion becomes motivation.</p>
+        </div>
+
+        <div class="card usp-card animate-on-scroll" data-animation="fly-in">
+          <div class="usp-number">03</div>
+          <h4 class="usp-title">Built-in motivation</h4>
+          <p class="usp-desc">Joining a lobby and racing colleagues to build the most drones turns a mandatory
+            task into one people actually want to finish first.</p>
+        </div>
+
+        <div class="card usp-card animate-on-scroll" data-animation="fly-in">
+          <div class="usp-number">04</div>
+          <h4 class="usp-title">Recognition</h4>
+          <p class="usp-desc">With the leaderboard and level system the workers get recognition for their
+            contribution to the company.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============
+       1:1 aus index.html übernommen (gleiche Klassen/Struktur wie
+       ".site-footer" aus base.css), Pfade auf "../../" bzw. "../" (für die
+       anderen Subteam-Seiten) angepasst. "Controllers" verweist hier auf
+       diese Seite selbst. -->
+  <footer class="site-footer">
+    <div class="footer-container container">
+
+      <!-- SPALTE 1: Logo -->
+      <div class="footer-col footer-col-logo">
+        <img src="../../Assets/FrontLINER_Logo_white.svg" alt="Frontliner Logo" class="footer-logo-img">
+      </div>
+
+      <!-- SPALTE 2: Pages -->
+      <div class="footer-col footer-col-links">
+        <h4 class="footer-heading">Pages</h4>
+        <ul class="footer-links">
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../TeamIntro/teamIntro.html">The Crew</a></li>
+        </ul>
+      </div>
+
+      <!-- SPALTE 3: The Line (Subteam-Seiten) -->
+      <div class="footer-col footer-col-line">
+        <h4 class="footer-heading">The Line</h4>
+        <ul class="footer-links">
+          <li><a href="../Subteam_Walser_Diken_Zepf/navigate.html">Navigators</a></li>
+          <li><a href="../Subteam_Diemer_Schmidt/download-station.html">Loaders</a></li>
+          <li><a href="controllers.html" aria-current="page">Controllers</a></li>
+          <li><a href="../Subteam_Tress_Doering/scanners.html">Scanners</a></li>
+        </ul>
+      </div>
+
+      <!-- SPALTE 4: Kontakt -->
+      <div class="footer-col footer-col-contact">
+        <h4 class="footer-heading">Contact</h4>
+        <a href="https://www.instagram.com/__frontliner" class="footer-social" aria-label="Instagram" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+            <circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom-container container">
+      <div class="footer-bottom">
+        <p class="footer-copyright">&copy; 2026 Frontliner</p>
+        <a href="../../impressum.html" class="footer-legal">Impressum</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ SCROLL-TO-TOP (siehe base.css / initScrollTopButton in controllers.js) ============ -->
+  <button type="button" class="scroll-top-btn" id="scroll-top-btn" aria-label="Scroll to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M12 19V5"></path>
+      <path d="M5 12l7-7 7 7"></path>
+    </svg>
+  </button>
+
+  <script src="controllers.js"></script>
+</body>
+</html>

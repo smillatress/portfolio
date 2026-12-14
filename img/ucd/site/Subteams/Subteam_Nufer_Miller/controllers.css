@@ -1,0 +1,853 @@
+/*
+  ============================================================
+  HINWEIS ZUR ENTSTEHUNG DES QUELLCODES
+  ============================================================
+  Der vorliegende Quellcode (HTML, CSS und JavaScript) wurde
+  vollständig mittels generativer KI (Claude Code, Anthropic via Integration in VS Code)
+  erstellt. Sämtliche Code-Zeilen dieser Datei stammen aus der
+  KI-generierten Ausgabe; eine manuelle Erstellung oder
+  Bearbeitung des Codes durch das Team fand nicht statt.
+
+  Verantwortlich für Konzeption, Anforderungen, Prompts sowie
+  Überprüfung und Weiterentwicklung der generierten Ergebnisse:
+  Nufer, Rafael und Miller, Felix.
+
+  Dieser Hinweis dient der Transparenz im Rahmen des Kurses
+  "User-Centered Design & Development" (Prof. Dr. Andrea
+  Kohlhase, HNU), Sommersemester 2026, IMUK 5.
+  ============================================================
+/*
+/* ==========================================================================
+   controllers.css
+   Seiten-Styles für die Subgroup-Seite "CONTROLLERS" (Nufer & Miller)
+   ==========================================================================
+   Setzt base.css voraus (muss davor eingebunden werden) und verwendet
+   ausschließlich deren Design-Variablen — keine eigenen Farb-/Font-Werte.
+   Alle mehrspaltigen Layouts brechen unter 768px auf eine Spalte um
+   (gleicher Breakpoint wie der Footer in base.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Gemeinsame Bausteine
+   -------------------------------------------------------------------------- */
+
+/* Sektions-Überschrift (orange, zentriert) — in Case/Persona/Redesign/USP gleich */
+.section-title {
+  text-align: center;
+  margin: 0 0 var(--space-md) 0;
+}
+
+/* --------------------------------------------------------------------------
+   Tooltip term — button + CSS-only popover, damit die Definition auch per
+   Tastatur/Touch erreichbar ist, nicht nur per Maus-Hover. Übernommen vom
+   gleichnamigen Pattern der Loader-Subgroup (Subteam_Diemer_Schmidt), siehe
+   TOOLTIP-PATTERN.md dort — inklusive deren --tooltip-shift-Erweiterung
+   (wird von der Kantenausweichung in controllers.js gesetzt, damit die
+   Tooltip-Box bei Begriffen nahe am Seitenrand nicht abgeschnitten wird).
+   -------------------------------------------------------------------------- */
+.term {
+  position: relative;
+  display: inline;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-primary);
+  cursor: help;
+}
+
+.term:hover,
+.term:focus-visible {
+  color: var(--color-primary);
+}
+
+.term-tooltip {
+  --tooltip-shift: 0px;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--space-xs));
+  transform: translateX(calc(-50% + var(--tooltip-shift))) translateY(4px);
+  width: max-content;
+  max-width: min(260px, calc(100vw - 2 * var(--space-md)));
+  background-color: var(--color-text);
+  color: var(--color-white);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  text-decoration: none;
+  text-align: left;
+  line-height: 1.4;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition), transform var(--transition);
+  z-index: 20;
+}
+
+/* :focus (nicht nur :focus-visible), damit ein Touch-Tap die Tooltip
+   ebenfalls öffnet — Browser setzen :focus-visible bei Pointer-Taps auf
+   Buttons meist nicht. */
+.term:hover .term-tooltip,
+.term:focus .term-tooltip,
+.term:focus-visible .term-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(calc(-50% + var(--tooltip-shift))) translateY(0);
+}
+
+/* Runder Avatar-Platzhalter: zeigt die Initialen aus data-initials, bis ein
+   echtes Foto vorliegt. Sobald ein Bild existiert, kann das <div> durch ein
+   <img class="member-avatar"> ersetzt werden — die Größe bleibt identisch.
+   object-fit:cover füllt den Kreis IMMER lückenlos (keine Ränder), da cover
+   per Definition die kleinere Bildseite zu 100% zeigt und nur die größere
+   zuschneidet. Wichtig für die Quellfotos (Assets/*-avatar.jpg): sie dürfen
+   deshalb KEINEN künstlich aufgefüllten Rand enthalten (z. B. Hintergrundfarbe
+   links/rechts angefügt) — so ein Rand würde von "cover" nie weggeschnitten,
+   sondern als sichtbarer Balken mit ausgegeben, weil genau diese Seite zu
+   100% gezeigt wird. Die Fotos sind daher unbeschnittene, einfache
+   Verkleinerungen der Originale (kein Padding). */
+.member-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  object-fit: cover;
+}
+
+.member-avatar::after {
+  content: attr(data-initials);
+}
+
+/* --------------------------------------------------------------------------
+   1. Subteam-Intro
+   -------------------------------------------------------------------------- */
+
+.subteam-intro {
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-lg);
+}
+
+.subteam-intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.subteam-intro-title {
+  text-align: center;
+}
+
+.subteam-eyebrow {
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-primary);
+  margin-bottom: var(--space-xs);
+}
+
+/* Subgroup-Name bewusst in --color-text statt im Heading-Orange aus base.css:
+   das Orange ist hier schon durch das Eyebrow-Label darüber gesetzt. */
+.subteam-name {
+  color: var(--color-text);
+  margin: 0;
+}
+
+.subteam-members {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+
+/* Abstand hier per margin statt Flexbox-"gap" — gleiche Safari-Vorsichtsmaßnahme
+   wie im Footer von base.css (flex-gap gibt es erst ab Safari 14.1). Bei den
+   Grid-Layouts dieser Seite ist "gap" dagegen unbedenklich und bleibt. */
+.member-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--space-sm);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  -webkit-transition: box-shadow 0.3s ease, -webkit-transform 0.3s ease;
+}
+
+.member-card .member-avatar {
+  margin-bottom: var(--space-sm);
+}
+
+.member-card:hover {
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14);
+  transform: scale(1.05);
+  -webkit-transform: scale(1.05);
+}
+
+.member-name {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+  .subteam-intro-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Hero
+   --------------------------------------------------------------------------
+   Hintergrundfarbe/Textfarbe kommen aus ".hero" in base.css; hier nur das
+   subtile Lichtspiel oben plus die Textausrichtung.
+   -------------------------------------------------------------------------- */
+
+.subteam-hero {
+  background-image: radial-gradient(900px 480px at 50% -10%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 65%);
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+  overflow: hidden;
+}
+
+.subteam-hero-content {
+  max-width: 900px;
+  text-align: center;
+}
+
+/* Kleiner als --fs-hero (das ist laut base.css der Homepage-Headline
+   vorbehalten), damit der lange Satz auf dieser Seite nicht die halbe
+   Viewport-Höhe einnimmt. */
+.subteam-hero-title {
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 1.05;
+  text-wrap: balance;
+  margin: 0 0 var(--space-md) 0;
+}
+
+.subteam-hero-quote {
+  font-size: var(--fs-body);
+  font-style: italic;
+  opacity: 0.9;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.subteam-hero-attribution {
+  opacity: 0.7;
+  font-size: var(--fs-small);
+  margin: var(--space-xs) 0 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. The Case
+   -------------------------------------------------------------------------- */
+
+.case-section {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+}
+
+.case-intro {
+  color: var(--color-text-muted);
+  max-width: 760px;
+  line-height: 1.6;
+  margin: 0 auto;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.findings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+  max-width: 900px;
+  margin: var(--space-xl) auto 0;
+}
+
+.finding {
+  border-top: 3px solid var(--color-primary);
+  padding-top: var(--space-sm);
+  text-align: center;
+}
+
+.finding-stat {
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  color: var(--color-primary);
+  margin-bottom: var(--space-xs);
+}
+
+.finding-title {
+  color: var(--color-text);
+  font-size: 1.05rem;
+  margin: 0 0 var(--space-xs) 0;
+}
+
+.finding-desc {
+  color: var(--color-text-muted);
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .findings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3b. The Persona
+   -------------------------------------------------------------------------- */
+
+.persona-section {
+  background-color: var(--color-primary-light);
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+}
+
+.persona-section .section-title {
+  margin-bottom: var(--space-lg);
+}
+
+.persona-card {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* Größer als die Team-Avatare oben: hier ist Heinz das Hauptmotiv der Sektion */
+.persona-avatar {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto var(--space-md);
+  background-color: var(--color-white);
+  font-size: var(--fs-h4);
+}
+
+.persona-name {
+  color: var(--color-text);
+  font-size: 1.5rem;
+  margin: 0 0 4px 0;
+}
+
+.persona-role {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin: 0 0 var(--space-md) 0;
+}
+
+.persona-bio {
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0 0 var(--space-md) 0;
+  text-wrap: pretty;
+}
+
+.persona-cta {
+  padding: 14px 28px;
+  text-decoration: none;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+  -webkit-transition: background-color 0.25s ease, -webkit-transform 0.25s ease;
+}
+
+.persona-cta:hover {
+  transform: scale(1.06);
+  -webkit-transform: scale(1.06);
+}
+
+/* --------------------------------------------------------------------------
+   3c. Artefacts (Karussell + Lightbox)
+   --------------------------------------------------------------------------
+   Das aktive Artefakt steht groß und deckend in der Mitte, die beiden anderen
+   schmal und abgedunkelt daneben. Welches wo steht, entscheidet JS über die
+   Klassen .is-active / .is-left / .is-right (CSS "order" sortiert die Items,
+   ohne dass das DOM umgebaut werden muss).
+   -------------------------------------------------------------------------- */
+
+.artefacts-section {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+}
+
+.artefacts-container {
+  max-width: 900px;
+}
+
+.artefacts-title {
+  text-align: center;
+  margin: 0 0 40px 0;
+}
+
+.carousel {
+  position: relative;
+  padding: 0 56px;
+}
+
+.carousel-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Abstand per margin statt Flexbox-"gap" (siehe Hinweis bei .member-card) —
+   aber am inneren .carousel-frame, nicht am Item: die Item-Breiten sind
+   Prozentwerte (52+22+22 = 96% der Track-Breite) und dürfen keine zusätzlichen
+   Pixel dazubekommen, sonst überläuft der Track (flex-shrink ist 0). */
+.carousel-item {
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: width 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+  -webkit-transition: width 0.3s ease, opacity 0.3s ease, -webkit-transform 0.3s ease;
+}
+
+.carousel-item:hover {
+  transform: scale(1.05);
+  -webkit-transform: scale(1.05);
+}
+
+.carousel-item.is-active {
+  order: 1;
+  width: 52%;
+  opacity: 1;
+  z-index: 2;
+}
+
+.carousel-item.is-active:hover {
+  transform: scale(1.05);
+  -webkit-transform: scale(1.05);
+}
+
+.carousel-item.is-right {
+  order: 2;
+  width: 22%;
+  opacity: 0.55;
+  transform: scale(0.92);
+  -webkit-transform: scale(0.92);
+  z-index: 1;
+}
+
+.carousel-item.is-left {
+  order: 0;
+  width: 22%;
+  opacity: 0.55;
+  transform: scale(0.92);
+  -webkit-transform: scale(0.92);
+  z-index: 1;
+}
+
+.carousel-item.is-left:hover,
+.carousel-item.is-right:hover {
+  transform: scale(0.966); /* 0.92 * 1.05 — gleicher Hover-Zuwachs wie mittig */
+  -webkit-transform: scale(0.966);
+}
+
+.carousel-item:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: var(--radius-image);
+}
+
+/* Kein "width: 100%": als Block-Element füllt der Rahmen die Item-Breite
+   abzüglich seiner Margins — so entsteht die Lücke zwischen den Artefakten,
+   ohne dass die Items selbst breiter werden. */
+.carousel-frame {
+  position: relative;
+  margin: 0 calc(var(--space-sm) / 2);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-image);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+/* Fallback für Browser ohne "aspect-ratio" (vor Firefox 89 / Safari 15):
+   klassischer Padding-Trick — 56.25% = 9/16 der Breite. Ohne ihn hätte der
+   Rahmen dort Höhe 0 und das Karussell wäre unsichtbar. */
+@supports not (aspect-ratio: 16 / 9) {
+  .carousel-frame {
+    height: 0;
+    padding-top: 56.25%;
+  }
+
+  .carousel-frame img,
+  .carousel-frame video {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+}
+
+.carousel-frame img,
+.carousel-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Die Screenshots tragen ihre Aussage oben (Buttons/Statusleiste bzw.
+     Tabellenkopf) — beim 16:9-Zuschnitt also oben ausrichten, nicht mittig. */
+  object-position: top;
+  border-radius: 0;
+  display: block;
+}
+
+.carousel-caption {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-align: center;
+  margin: var(--space-md) 0 0 0;
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-sm);
+}
+
+/* Abstand per margin statt Flexbox-"gap" (siehe Hinweis bei .member-card) */
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  margin: 0 calc(var(--space-xs) / 2);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: #e0d5cc; /* gedeckte Variante von --color-primary-light; bewusst nur hier */
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  -webkit-transition: background-color 0.2s ease, -webkit-transform 0.2s ease;
+  -webkit-appearance: none; /* iOS Safari stylt <button> sonst selbst */
+  appearance: none;
+}
+
+.carousel-dot:hover {
+  transform: scale(1.4);
+  -webkit-transform: scale(1.4);
+}
+
+.carousel-dot.is-active {
+  background-color: var(--color-primary);
+}
+
+.carousel-nav {
+  position: absolute;
+  top: 38%;
+  transform: translateY(-50%);
+  -webkit-transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 1.125rem;
+  line-height: 1; /* Firefox zentriert das ‹/› sonst leicht versetzt */
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  -webkit-transition: background-color 0.25s ease, color 0.25s ease, -webkit-transform 0.25s ease;
+  -webkit-appearance: none; /* iOS Safari stylt <button> sonst selbst */
+  appearance: none;
+}
+
+.carousel-nav:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.carousel-nav:active {
+  transform: translateY(-50%) scale(0.94);
+  -webkit-transform: translateY(-50%) scale(0.94);
+}
+
+.carousel-nav--prev { left: 0; }
+.carousel-nav--next { right: 0; }
+
+/* Mobil ist für die Dreier-Staffelung kein Platz: nur das aktive Artefakt
+   zeigen, volle Breite, Navigation per Pfeilen/Dots. */
+@media (max-width: 768px) {
+  .carousel {
+    padding: 0 44px;
+  }
+
+  .carousel-item.is-left,
+  .carousel-item.is-right {
+    display: none;
+  }
+
+  .carousel-item.is-active {
+    width: 100%;
+  }
+}
+
+/* Lightbox */
+/* Longhand statt "inset: 0" — inset gibt es erst ab Safari 14.1 */
+.modal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 200; /* über dem Sticky-Header (z-index 100 in base.css) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  background-color: rgba(26, 26, 26, 0.85);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-inner {
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.modal-close {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  background: none;
+  border: none;
+  color: var(--color-white);
+  font-size: 2rem;
+  line-height: 1;
+  padding: var(--space-xs);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.modal-close:hover {
+  opacity: 0.7;
+}
+
+.modal-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-image);
+  overflow: hidden;
+  background-color: var(--color-text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+/* Gleicher Padding-Trick wie beim Karussell-Rahmen, siehe dort */
+@supports not (aspect-ratio: 16 / 9) {
+  .modal-frame {
+    height: 0;
+    padding-top: 56.25%;
+  }
+
+  .modal-frame img,
+  .modal-frame video {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+}
+
+/* In der Lightbox zählt das ganze Artefakt, nicht der 16:9-Ausschnitt:
+   "contain" statt "cover", damit nichts abgeschnitten wird. */
+.modal-frame img,
+.modal-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  display: block;
+}
+
+.modal-caption {
+  color: var(--color-white);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-align: center;
+  opacity: 0.85;
+  margin: var(--space-md) 0 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. The Redesign
+   -------------------------------------------------------------------------- */
+
+.redesign-section {
+  background-color: var(--color-primary-light);
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+}
+
+.redesign-intro {
+  max-width: 840px;
+  text-align: center;
+}
+
+.redesign-copy {
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin-bottom: var(--space-lg);
+}
+
+.redesign-copy p {
+  margin: 0 0 var(--space-sm) 0;
+}
+
+.redesign-copy p:last-child {
+  margin-bottom: 0;
+}
+
+.redesign-embed-wrap {
+  max-width: 1000px;
+}
+
+/* aspect-ratio statt fester Pixel-Höhe: der Prototyp skaliert sein
+   Einstiegs-Screenshot per "cover" auf die exakte iframe-Fläche (siehe
+   prototype/index.html, layoutEntry()) — der Screenshot-Ausschnitt ist selbst
+   ~16:9 (2887×1614px). Bei einer festen Höhe (560px/420px) weicht das
+   Seitenverhältnis je nach Container-Breite vom Original ab, wodurch der
+   "cover"-Zoom links/rechts sichtbar Inhalt abschneidet. Ein fixes 16:9 hält
+   die Fläche auf jeder Breite passend, ohne dass zusätzlich beschnitten wird. */
+.redesign-embed {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background-color: var(--color-text);
+  border-radius: var(--radius-image);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.redesign-embed iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Fallback für Browser ohne "aspect-ratio" (vor Firefox 89 / Safari 15) —
+   gleicher Padding-Trick wie bei .carousel-frame/.modal-frame. */
+@supports not (aspect-ratio: 16 / 9) {
+  .redesign-embed {
+    height: 0;
+    padding-top: 56.25%;
+  }
+}
+
+/* Fallback-Hinweis: lokal per file:// blockieren Browser das Nachladen im
+   iframe teilweise — dann bleibt der Direktlink der Weg zum Prototyp. */
+.redesign-embed-hint {
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+  text-align: center;
+  margin: var(--space-sm) 0 0 0;
+}
+
+.redesign-embed-hint a {
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. Why It Works (USPs)
+   -------------------------------------------------------------------------- */
+
+.usp-section {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+}
+
+.usp-section .section-title {
+  margin-bottom: var(--space-lg);
+}
+
+.usp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+}
+
+/* Hover kehrt die Karte auf Orange um — alle Textfarben darin hängen deshalb
+   an currentColor bzw. werden unten gezielt überschrieben. */
+.usp-card {
+  transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  -webkit-transition: background-color 0.3s ease, box-shadow 0.3s ease, -webkit-transform 0.3s ease;
+}
+
+.usp-card:hover {
+  background-color: var(--color-primary);
+  transform: translateY(-6px);
+  -webkit-transform: translateY(-6px);
+  box-shadow: 0 16px 32px rgba(254, 107, 21, 0.35);
+}
+
+.usp-number {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  color: var(--color-primary);
+  margin-bottom: var(--space-xs);
+  transition: color 0.3s ease;
+}
+
+.usp-title {
+  font-size: 1.05rem;
+  color: var(--color-text);
+  margin: 0 0 var(--space-xs) 0;
+  transition: color 0.3s ease;
+}
+
+.usp-desc {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+  transition: color 0.3s ease;
+}
+
+.usp-card:hover .usp-number,
+.usp-card:hover .usp-title {
+  color: var(--color-white);
+}
+
+.usp-card:hover .usp-desc {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 900px) {
+  .usp-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .usp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion
+   --------------------------------------------------------------------------
+   Ergänzt die Abschaltung in controllers.js (Scroll-Reveals) um die rein
+   per CSS laufenden Hover-/Karussell-Übergänge.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,1186 @@
+/*
+  ============================================================
+  HINWEIS ZUR ENTSTEHUNG DES QUELLCODES
+  ============================================================
+  Der vorliegende Quellcode (HTML, CSS und JavaScript) wurde
+  vollständig mittels generativer KI (Claude Code, Anthropic via Integration in VS Code)
+  erstellt. Sämtliche Code-Zeilen dieser Datei stammen aus der
+  KI-generierten Ausgabe; eine manuelle Erstellung oder
+  Bearbeitung des Codes durch das Team fand nicht statt.
+
+  Verantwortlich für Konzeption, Anforderungen, Prompts sowie
+  Überprüfung und Weiterentwicklung der generierten Ergebnisse:
+  Diandra Walser
+
+  Dieser Hinweis dient der Transparenz im Rahmen des Kurses
+  "User-Centered Design & Development" (Prof. Dr. Andrea
+  Kohlhase, HNU), Sommersemester 2026, IMUK 5.
+  ============================================================
+/*
+/* ==========================================================================
+   navigate.css
+   Seiten-Styles für die Subgroup-Seite "SAP Manufacturing Manager"
+   (Walser, Diken, Zepf)
+   ==========================================================================
+   Setzt base.css voraus (muss davor eingebunden werden, siehe
+   navigate.html) und verwendet ausschließlich deren Design-Variablen —
+   keine eigenen Farb-/Font-/Radius-Werte. Enthält nur, was NICHT bereits in
+   base.css steckt: Layout dieser Seite plus alle Animationen aus dem
+   Claude-Design-Export (Reveal/Fly-in, Typewriter, Goal-Panel, Accordion,
+   Timeline, Scan-Sweep, Stat-Zoom, Team-Cards, Prototyp-Fenster ...).
+
+   Alle mehrspaltigen Layouts brechen unter 900px (Grids) bzw. 768px/560px
+   (Feinabstufung) auf eine Spalte um — gleiche Breakpoints wie base.css
+   (Nav) und die anderen Subteam-Seiten, für ein einheitliches Verhalten.
+   Getestet auf Grid-Features (auto-fit/minmax, grid-template-rows:0fr/1fr
+   für den Accordion), die in aktuellen Firefox-/Chrome-/Safari-Versionen
+   gleichermaßen unterstützt werden.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Gemeinsame Bausteine
+   -------------------------------------------------------------------------- */
+.omm {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.omm-section {
+  width: 100%;
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+}
+
+.omm-section--tint {
+  background-color: var(--color-primary-light);
+}
+
+.omm-section--border {
+  border-top: 1px solid #ece9e3;
+  border-bottom: 1px solid #ece9e3;
+}
+
+.omm-section--border-top {
+  border-top: 1px solid #ece9e3;
+}
+
+.omm-h2 {
+  /* base.css setzt h1-h4 standardmäßig auf var(--color-primary) (orange);
+     die Überschriften dieser Seite sollen stattdessen schwarz sein. */
+  color: var(--color-text);
+  font-size: var(--fs-h3);
+  letter-spacing: -0.015em;
+  max-width: 780px;
+}
+
+.omm-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.omm-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  display: inline-block;
+}
+
+/* Lucide ersetzt <i data-lucide> zur Laufzeit komplett durch <svg>, daher
+   zielen alle Icon-Größen-/Farbregeln in dieser Datei auf "svg", nicht "i". */
+.omm-eyebrow svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Bild-/Video-Rahmen mit Schatten, wie im Claude-Design */
+.omm-img-frame {
+  border-radius: var(--radius-image);
+  overflow: hidden;
+  box-shadow: 0 26px 52px -12px rgba(0, 0, 0, 0.32);
+}
+
+.omm-img-frame img,
+.omm-img-frame video {
+  width: 100%;
+  display: block;
+  border-radius: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Zentrales Reveal-System dieser Seite (Fly-in beim Scrollen ins Viewport)
+   Wird von navigate.js per IntersectionObserver auf ".omm-reveal"
+   angewendet (fügt "is-visible" hinzu, ".omm-reveal-item"-Kinder folgen
+   gestaffelt über --d).
+   -------------------------------------------------------------------------- */
+@keyframes ommFadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.omm-reveal { opacity: 0; }
+.omm-reveal.is-visible { animation: ommFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.omm-reveal-item { opacity: 0; display: block; }
+.omm-reveal.is-visible .omm-reveal-item {
+  animation: ommFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .omm-reveal,
+  .omm-reveal-item {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   HERO
+   -------------------------------------------------------------------------- */
+.omm-hero-inner {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xl);
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.omm-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--space-md);
+}
+
+.omm-hero-title {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.02em;
+  min-height: 2.2em;
+}
+
+.omm-hero-line1 { color: var(--color-primary); }
+.omm-hero-line2 { color: var(--color-text); }
+
+.omm-hero-lead {
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  max-width: 520px;
+  margin: 0;
+}
+
+.omm-hero-actions {
+  display: flex;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  padding-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+/* Zusätzliche Hover-Animation der Claude-Design-Buttons, nur innerhalb
+   dieser Seite (base.css definiert .btn-primary/.btn-secondary selbst ohne
+   Lift-Effekt) */
+.omm-hero-actions .btn-primary,
+.omm-hero-actions .btn-secondary {
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.omm-hero-actions .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -8px rgba(254, 107, 21, 0.45);
+}
+
+.omm-hero-actions .btn-secondary:hover {
+  transform: translateY(-2px);
+}
+
+.omm-hero-stats {
+  display: flex;
+  gap: var(--space-lg);
+  padding-top: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.omm-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.omm-stat-label {
+  font-size: 13px;
+  color: #9a8f80;
+  max-width: 160px;
+}
+
+.omm-hero-image img { height: 380px; object-fit: cover; }
+
+/* Typewriter-Cursor (blinkend) für Hero + About-Überschrift */
+@keyframes ommBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.omm-type-cursor {
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  background: var(--color-primary);
+  margin-left: 4px;
+  vertical-align: -0.1em;
+  animation: ommBlink 0.9s step-end infinite;
+}
+
+.omm-cursor-hidden { display: none; }
+
+/* --------------------------------------------------------------------------
+   THE CASE
+   -------------------------------------------------------------------------- */
+.omm-case {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.omm-case-text {
+  font-size: 16px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin: var(--space-sm) 0 0;
+  max-width: 900px;
+  text-align: left;
+}
+
+/* --------------------------------------------------------------------------
+   CASE TIMELINE
+   -------------------------------------------------------------------------- */
+.omm-timeline-card {
+  width: 100%;
+  padding: var(--space-md);
+  border-radius: var(--radius-image);
+  background: var(--color-white);
+}
+
+.omm-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-md);
+}
+
+.omm-timeline-line {
+  position: absolute;
+  top: 23px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: var(--color-primary);
+  opacity: 0.35;
+}
+
+.omm-timeline-dot {
+  position: absolute;
+  top: 16px;
+  left: 10%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-light);
+  opacity: 0;
+}
+
+.omm-reveal.is-visible .omm-timeline-dot {
+  animation: ommTimelineTravel 2s linear 0.2s forwards;
+}
+
+@keyframes ommTimelineTravel {
+  0% { left: 10%; opacity: 1; }
+  100% { left: 90%; opacity: 1; }
+}
+
+.omm-timeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+  position: relative;
+}
+
+.omm-timeline-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.omm-timeline-icon svg { width: 20px; height: 20px; color: var(--color-primary); }
+
+/* Der dunkelorangene Punkt läuft von Research bis Prototype durch (siehe
+   ".omm-timeline-dot" oben, 0.2s Delay + 2s Dauer). Jeder Kreis wechselt
+   genau in dem Moment, in dem der Punkt ihn erreicht (--ic pro Schritt,
+   siehe navigate.html), von Hell- auf Dunkelorange und das Icon wird
+   direkt weiß. */
+.omm-reveal.is-visible .omm-timeline-step .omm-timeline-icon {
+  animation: ommTimelineIconBg 0.01s linear forwards;
+  animation-delay: var(--ic, 0s);
+}
+
+.omm-reveal.is-visible .omm-timeline-step .omm-timeline-icon svg {
+  animation: ommTimelineIconGlyph 0.01s linear forwards;
+  animation-delay: var(--ic, 0s);
+}
+
+@keyframes ommTimelineIconBg {
+  to { background: var(--color-primary); }
+}
+
+@keyframes ommTimelineIconGlyph {
+  to { color: var(--color-white); }
+}
+
+.omm-timeline-title { font-size: 16px; font-weight: 600; color: var(--color-text); }
+.omm-timeline-sub { font-size: 13px; color: var(--color-text-muted); margin-top: 4px; }
+
+/* --------------------------------------------------------------------------
+   THE PROBLEM, EVIDENCED
+   -------------------------------------------------------------------------- */
+.omm-problem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.omm-problem-title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.omm-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+}
+
+.omm-stat-num {
+  display: inline-block;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--color-primary);
+  transform: scale(1);
+}
+
+.omm-reveal.is-visible .omm-stat-num {
+  animation: ommStatZoom 1.1s ease-in-out;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes ommStatZoom {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.3); }
+  65% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.omm-stat-desc {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-top: var(--space-xs);
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   PERSONA
+   -------------------------------------------------------------------------- */
+.omm-persona {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.omm-persona-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.omm-persona-figure { margin: 0; }
+
+.omm-persona-figure .omm-img-frame img { height: 440px; object-fit: cover; }
+
+.omm-persona-caption {
+  font-size: 13px;
+  color: #9a8f80;
+  margin: 12px 4px 4px;
+  text-align: center;
+}
+
+.omm-persona-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: 480px;
+}
+
+.omm-persona-list li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.omm-persona-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+/* Text startet blass und wird beim Reinscrollen nacheinander (pro Zeile
+   über "--d" gestaffelt, gleicher Trigger wie der Rest der Seite) dunkel. */
+.omm-persona-text {
+  color: #c9beb0;
+}
+
+.omm-reveal.is-visible .omm-persona-text {
+  animation: ommPersonaTextDarken 0.6s ease forwards;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes ommPersonaTextDarken {
+  from { color: #c9beb0; }
+  to { color: var(--color-text); }
+}
+
+/* --------------------------------------------------------------------------
+   EYETRACKING FINDINGS (Accordion)
+   -------------------------------------------------------------------------- */
+.omm-findings-eyebrow { margin-bottom: var(--space-md); }
+
+.omm-accordion-row { border-bottom: 1px solid #ece9e3; }
+.omm-accordion-row:last-child { border-bottom: none; }
+
+.omm-accordion-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: var(--space-md) 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  transition: opacity var(--transition);
+}
+
+.omm-accordion-header:hover { opacity: 0.75; }
+
+/* Heatmap (Punkt 01) lässt sich nicht schließen, siehe initFindingsAccordion
+   in navigate.js — kein Klick-Feedback, damit klar ist, dass hier nichts
+   umgeschaltet werden kann. */
+.omm-accordion-header--locked {
+  cursor: default;
+}
+
+.omm-accordion-header--locked:hover {
+  opacity: 1;
+}
+
+.omm-accordion-num {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-primary);
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.omm-accordion-title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.omm-accordion-chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-primary);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.omm-accordion-chevron svg { width: 22px; height: 22px; display: block; flex-shrink: 0; }
+.omm-accordion-chevron.open { transform: rotate(180deg); }
+
+.omm-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.omm-accordion-panel.open { grid-template-rows: 1fr; }
+
+.omm-accordion-panel-inner { overflow: hidden; min-height: 0; }
+
+.omm-accordion-content {
+  padding: 4px 4px var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.omm-finding-media {
+  width: 100%;
+  max-width: 780px;
+  position: relative;
+}
+
+/* Play-Button über dem Gazeplot-Video (Poster zeigt einen echten Frame
+   statt eines leeren/transparenten Videos). Versteckt sich beim Abspielen,
+   taucht bei Pause/Ende wieder auf (siehe initGazeplotPlayButton in
+   navigate.js). */
+.omm-video-wrap video {
+  width: 100%;
+  display: block;
+}
+
+.omm-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.omm-video-play:hover {
+  background-color: var(--color-primary-hover);
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.omm-video-play svg {
+  width: 26px;
+  height: 26px;
+  color: var(--color-white);
+  margin-left: 3px;
+}
+
+.omm-video-play.is-hidden {
+  display: none;
+}
+
+.omm-scan-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30%;
+  height: 30%;
+  background: linear-gradient(180deg, rgba(254, 107, 21, 0) 0%, rgba(254, 107, 21, 0.4) 50%, rgba(254, 107, 21, 0) 100%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Läuft dauerhaft, solange das Panel offen ist (Heatmap bleibt immer offen,
+   siehe .omm-accordion-header--locked) — wirkt wie ein wiederkehrender
+   Scan-Vorgang statt einer einmaligen Eintritts-Animation. */
+.omm-accordion-panel.open .omm-scan-sweep {
+  animation: ommScanSweep 3.2s ease-in-out 0.6s infinite;
+}
+
+@keyframes ommScanSweep {
+  0%, 12% { top: -30%; opacity: 0; }
+  22% { opacity: 1; }
+  78% { opacity: 1; }
+  90%, 100% { top: 100%; opacity: 0; }
+}
+
+.omm-finding-text {
+  font-size: 16px;
+  color: var(--color-text-muted);
+  max-width: 780px;
+  text-align: center;
+  margin: 0;
+}
+
+.omm-finding-results-title {
+  width: 100%;
+  max-width: 780px;
+  font-size: 20px;
+  margin: var(--space-md) 0 0;
+  text-align: left;
+}
+
+.omm-finding-table-wrap {
+  width: 100%;
+  max-width: 780px;
+  border-radius: var(--radius-image);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  border: 1px solid #ece9e3;
+  overflow-x: auto;
+}
+
+.omm-finding-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.omm-finding-table thead tr { background: var(--color-primary); }
+
+.omm-finding-table th {
+  text-align: left;
+  padding: 14px 20px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-white);
+  white-space: nowrap;
+}
+
+.omm-finding-table th:last-child,
+.omm-finding-table td:last-child { text-align: right; }
+
+.omm-finding-table td {
+  padding: 12px 20px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  background-color: #fffefe;
+  white-space: nowrap;
+}
+
+.omm-finding-table td:last-child {
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   GOALS
+   -------------------------------------------------------------------------- */
+.omm-goals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.omm-goals-title { margin: 8px 0 var(--space-lg); }
+
+.omm-goals-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.omm-goal-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.omm-goal-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 4px;
+  cursor: pointer;
+  border-bottom: 1px solid #ece9e3;
+  position: relative;
+  transition: padding-left 0.3s ease;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-body);
+}
+
+.omm-goal-nav:last-child .omm-goal-nav-row:last-child { border-bottom: none; }
+
+.omm-goal-nav-bar {
+  width: 3px;
+  height: 0;
+  background: var(--color-primary);
+  border-radius: 2px;
+  transition: height 0.3s ease;
+  flex-shrink: 0;
+}
+
+.omm-goal-nav-row.active .omm-goal-nav-bar { height: 28px; }
+.omm-goal-nav-row.active { padding-left: 8px; }
+
+.omm-goal-nav-num {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: #c9beb0;
+  transition: color 0.3s ease;
+  width: 22px;
+  flex-shrink: 0;
+}
+
+.omm-goal-nav-row.active .omm-goal-nav-num { color: var(--color-primary); }
+
+.omm-goal-nav-title {
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 600;
+  color: #c9beb0;
+  transition: color 0.3s ease;
+}
+
+.omm-goal-nav-row.active .omm-goal-nav-title { color: var(--color-text); }
+
+.omm-goal-panel {
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius-image);
+  background: var(--color-primary-light);
+  min-height: 280px;
+}
+
+.omm-goal-panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: ommGoalPanelIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Höhere Spezifität als ".omm-goal-panel-content" nötig, da sonst das
+   "display:flex" oben das native "[hidden]"-Verhalten überschreibt und
+   alle vier Karten gleichzeitig übereinander anzeigt. */
+.omm-goal-panel-content[hidden] {
+  display: none;
+}
+
+@keyframes ommGoalPanelIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.omm-goal-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-card);
+}
+
+.omm-goal-icon svg { width: 20px; height: 20px; color: var(--color-primary); }
+
+.omm-goal-title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.omm-goal-desc {
+  font-size: 16px;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.6;
+  max-width: 440px;
+}
+
+.omm-goal-compare {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.omm-goal-compare svg { width: 16px; height: 16px; color: var(--color-primary); flex-shrink: 0; }
+
+.omm-goal-before {
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: var(--color-white);
+  color: #9a8f80;
+}
+
+.omm-goal-after {
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   PROTOTYPE
+   -------------------------------------------------------------------------- */
+.omm-prototype {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.omm-prototype-eyebrow { width: 100%; }
+
+.omm-proto-window {
+  width: 100%;
+  max-width: 1140px;
+  border-radius: var(--radius-image);
+  overflow: hidden;
+  border: 1px solid #ece9e3;
+  background: var(--color-white);
+  box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.2);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+}
+
+.omm-proto-window:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 28px 56px -16px rgba(0, 0, 0, 0.25);
+}
+
+.omm-proto-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #f2ede6;
+  border-bottom: 1px solid #ece9e3;
+}
+
+.omm-proto-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e5e1d8;
+  display: inline-block;
+}
+
+.omm-proto-dot--active { background: var(--color-primary); }
+
+.omm-proto-label {
+  font-size: 12px;
+  color: #9a8f80;
+  margin-left: 8px;
+}
+
+.omm-proto-frame-wrap {
+  aspect-ratio: 16 / 9;
+  margin: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.omm-proto-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   ABOUT US
+   -------------------------------------------------------------------------- */
+.omm-about-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.omm-about-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Umschließt Typed-Text + Cursor als EIN Flex-Kind (wie ".omm-hero-line1"
+   in der Hero-Section), sonst würden Text und Cursor in ".omm-about-heading"
+   (flex-direction:column) je eine eigene Zeile bekommen. "min-width:0"
+   verhindert, dass die Zeile über den Rand hinausläuft, statt zu umbrechen
+   (bekannter Flexbox-Effekt bei langem Text ohne diese Eigenschaft). */
+.omm-about-typed-row {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.omm-about-typed {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: 0.02em;
+}
+
+.omm-about-sub {
+  max-width: 780px;
+  line-height: 1.2;
+  opacity: 0;
+}
+
+.omm-about-sub.is-visible {
+  animation: ommFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.omm-team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-lg);
+  width: 100%;
+  margin-top: var(--space-xs);
+}
+
+.omm-team-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-items: center;
+  opacity: 0;
+}
+
+@keyframes ommFlyInLeft {
+  from { opacity: 0; transform: translateX(-50px) translateY(20px) scale(0.9); }
+  to { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+}
+
+@keyframes ommFlyInUp {
+  from { opacity: 0; transform: translateY(60px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ommFlyInRight {
+  from { opacity: 0; transform: translateX(50px) translateY(20px) scale(0.9); }
+  to { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+}
+
+.omm-team-card--left.is-visible { animation: ommFlyInLeft 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: var(--d, 0s); }
+.omm-team-card--up.is-visible { animation: ommFlyInUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: var(--d, 0s); }
+.omm-team-card--right.is-visible { animation: ommFlyInRight 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: var(--d, 0s); }
+
+.omm-avatar-frame {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.omm-avatar-frame:hover {
+  transform: scale(1.08);
+  box-shadow: 0 20px 36px -10px rgba(0, 0, 0, 0.28);
+}
+
+.omm-avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+
+.omm-team-info { text-align: center; }
+
+.omm-team-name { font-size: 17px; font-weight: 600; color: var(--color-text); }
+.omm-team-id { font-size: 14px; color: var(--color-text-muted); margin-top: 2px; }
+
+.omm-team-mail {
+  font-size: 14px;
+  color: var(--color-primary);
+  margin-top: 2px;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.omm-team-mail:hover { text-decoration: underline; opacity: 1; }
+
+/* ==========================================================================
+   Responsive — Tablet (<= 900px) und Mobile (<= 768px / <= 560px)
+   Gleiche Breakpoints wie base.css (Nav) bzw. die anderen Subteam-Seiten.
+   ========================================================================== */
+@media (max-width: 900px) {
+  .omm-hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .omm-hero-image { order: -1; }
+
+  .omm-persona-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .omm-persona-figure { max-width: 360px; margin: 0 auto; }
+
+  .omm-goals-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .omm-stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .omm-team-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .omm-timeline {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-lg) var(--space-md);
+  }
+
+  .omm-timeline-line,
+  .omm-timeline-dot {
+    display: none;
+  }
+
+  .omm-hero-stats {
+    gap: var(--space-md);
+  }
+
+  .omm-team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .omm-goal-panel {
+    padding: var(--space-md);
+  }
+}
+
+@media (max-width: 560px) {
+  .omm-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .omm-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .omm-hero-actions .btn-primary,
+  .omm-hero-actions .btn-secondary {
+    text-align: center;
+  }
+
+  .omm-persona-list li {
+    font-size: 16px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Tooltip term — button + CSS-only popover so the definition is reachable
+   by keyboard/touch, not only mouse hover. Gleiches Pattern wie bei
+   Subteam_Diemer_Schmidt (siehe TOOLTIP-PATTERN.md), nur hier lokal in
+   navigate.css statt in base.css. Die Transition wird bereits durch die
+   allgemeine "*, *::before, *::after"-Regel im reduced-motion-Block unten
+   mit abgedeckt.
+   -------------------------------------------------------------------------- */
+.term {
+  position: relative;
+  display: inline;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-primary);
+  cursor: help;
+}
+
+.term:hover,
+.term:focus-visible {
+  color: var(--color-primary);
+}
+
+.term-tooltip {
+  position: absolute;
+  left: 50%;
+  /* Unterhalb statt oberhalb des Begriffs: viele Begriffe stecken in
+     Accordion-Panels mit "overflow:hidden" (nötig für die Klapp-Animation),
+     wodurch ein nach oben ausklappender Tooltip am Panel-Rand abgeschnitten
+     würde. */
+  top: calc(100% + var(--space-xs));
+  /* "--tooltip-shift" wird von initTooltipEdgeGuard (navigate.js) beim
+     Hover/Fokus gesetzt, falls der zentrierte Tooltip sonst links/rechts
+     über den Seitenrand hinausragen und dort abgeschnitten würde (z. B.
+     ".omm" hat "overflow-x:hidden"). */
+  --tooltip-shift: 0px;
+  transform: translateX(calc(-50% + var(--tooltip-shift))) translateY(-4px);
+  width: max-content;
+  max-width: min(260px, calc(100vw - 2 * var(--space-md)));
+  background-color: var(--color-text);
+  color: var(--color-white);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  text-decoration: none;
+  text-align: left;
+  line-height: 1.4;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition), transform var(--transition);
+  z-index: 20;
+}
+
+/* :focus (nicht nur :focus-visible), damit ein Touch-Tap den Tooltip
+   ebenfalls öffnet — Browser wenden :focus-visible bei Pointer-Taps auf
+   Buttons sonst nicht an. */
+.term:hover .term-tooltip,
+.term:focus .term-tooltip,
+.term:focus-visible .term-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(calc(-50% + var(--tooltip-shift))) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

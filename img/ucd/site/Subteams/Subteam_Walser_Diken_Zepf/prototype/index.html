@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  SAP Manufacturing Manager – Klickbarer UX-Prototyp
+  ----------------------------------------------------------------------------
+  Single-Page-Prototyp: alle Screens liegen im selben HTML-Dokument und werden
+  per jQuery ein-/ausgeblendet (kein echter Seitenwechsel).
+
+  HINWEIS: Dieser Prototyp wurde mit KI-Unterstuetzung durch Claude (Claude Code)
+  erstellt. Es werden KEINE echten SAP-Logos verwendet – nur ein
+  SAP-aehnliches Design mit dem Schriftzug "SAP Manufacturing Manager".
+
+  Verwendete externe Bibliotheken (CDN):
+    - jQuery        : Navigationslogik
+    - QRCode.js     : erzeugt einen ECHTEN, scanbaren QR-Code aus der Auftragsnr.
+    - Lucide Icons  : saubere Linien-Icons (Header & Kacheln)
+
+  Aufbau der Dateien:
+    - index.html  : Struktur / alle Screens
+    - style.css   : SAP-aehnliches (Fiori-inspiriertes) Design
+    - script.js   : Navigationslogik mit jQuery
+  ============================================================================
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAP Manufacturing Manager – UX-Prototyp</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- jQuery (Navigationslogik) -->
+  <script src="../../../jquery.min.js"></script>
+  <!-- QRCode.js – erzeugt einen echten QR-Code -->
+  <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+  <!-- Lucide – Linien-Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+  <!-- ====================================================================
+       OBERE NAVIGATIONSLEISTE (Original-Header 1:1 als Code nachgebaut)
+       Frueher als Bild (assets/header.png) eingebunden – jetzt vollstaendig
+       als HTML/CSS umgesetzt, ohne visuelle Aenderungen.
+  ===================================================================== -->
+  <header class="topbar">
+    <!-- Linke Seite: Zurueck-Pfeil, SAP-Logo, Titel mit Dropdown, APP / 100 -->
+    <div class="topbar__left">
+      <button class="topbar__back" data-action="goto-start" title="Zurück zum Start" aria-label="Zurück">
+        <i data-lucide="chevron-left"></i>
+      </button>
+      <img class="topbar__logo-img" src="assets/SAP-Logo.svg.png" alt="SAP Logo">
+      <span class="topbar__title">Manufacturing Manager</span>
+      <i data-lucide="chevron-down" class="topbar__caret"></i>
+      <span class="topbar__app">APP / 100</span>
+    </div>
+
+    <!-- Rechte Seite: Suche, Hilfe, Benachrichtigungen, Benutzer-Avatar -->
+    <div class="topbar__right">
+      <i data-lucide="search" class="topbar__icon"></i>
+      <i data-lucide="circle-help" class="topbar__icon"></i>
+      <i data-lucide="bell" class="topbar__icon"></i>
+      <span class="topbar__avatar">H</span>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       ARBEITSFLAECHE – enthaelt alle Screens
+  ===================================================================== -->
+  <main class="workspace">
+
+    <!-- ================================================================
+         SCREEN 1: STARTSCREEN
+    ================================================================= -->
+    <section id="screen-start" class="screen screen--center is-active">
+      <div class="card card--narrow card--center">
+        <h1 class="card__title">SAP Manufacturing Manager</h1>
+        <p class="card__subtitle">Auftrag per QR-Code starten</p>
+
+        <!-- ECHTER QR-Code (wird per QRCode.js in dieses Element gerendert) -->
+        <div class="qr-wrap">
+          <div id="start-qr" class="qr-box"></div>
+        </div>
+
+        <p class="card__text">
+          Scannen Sie den QR-Code an Ihrem Arbeitsplatz, um den passenden
+          Auftrag automatisch zu laden.
+        </p>
+
+        <div class="btn-group">
+          <button class="btn btn--primary" data-action="goto-scan">QR-Code scannen</button>
+          <button class="btn btn--ghost" data-action="goto-manual">Auftrag manuell eingeben</button>
+        </div>
+
+        <div class="infobox infobox--hint">
+          <span class="infobox__icon">i</span>
+          <span>Diese Funktion reduziert Suchaufwand und verhindert falsche Auftragseingaben.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 2: SCAN-ANIMATION
+    ================================================================= -->
+    <section id="screen-scan" class="screen screen--center">
+      <div class="card card--narrow card--center">
+        <h2 class="card__title">QR-Code wird geprüft</h2>
+        <p class="card__text">Bitte warten Sie, während der QR-Code erkannt wird.</p>
+
+        <!-- Echter QR-Code mit darueberlaufendem Scan-Strich -->
+        <div class="scanner">
+          <div id="scan-qr" class="qr-box qr-box--pulse"></div>
+          <div class="scanner__line" aria-hidden="true"></div>
+        </div>
+
+        <div class="progress" aria-hidden="true">
+          <div class="progress__bar"></div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn--ghost" data-action="goto-start">Zurück</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 3: ERGEBNISFENSTER / QR-CODE ERKANNT
+    ================================================================= -->
+    <section id="screen-result" class="screen screen--center">
+      <div class="card card--narrow card--center">
+        <div class="status status--success">
+          <span class="status__check">✓</span>
+          <span>QR-Code erkannt</span>
+        </div>
+
+        <p class="card__text">Auftrag <strong>1004903</strong> wurde automatisch erkannt.</p>
+
+        <div class="order-card">
+          <span class="order-card__label">Erkannter Auftrag</span>
+          <span class="order-card__number">1004903</span>
+          <span class="order-card__meta">DROHNE KOMPLETT · Montage Typenschild</span>
+        </div>
+
+        <p class="card__question">Möchten Sie mit diesem Auftrag fortfahren?</p>
+
+        <div class="btn-group">
+          <button class="btn btn--primary" data-action="goto-dashboard">Mit diesem Auftrag fortfahren</button>
+          <button class="btn btn--ghost" data-action="goto-scan">QR-Code erneut scannen</button>
+          <button class="btn btn--ghost" data-action="goto-manual">Auftrag manuell eingeben</button>
+          <button class="btn btn--link" data-action="goto-start">Zurück</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 4: MANUELLE EINGABE
+    ================================================================= -->
+    <section id="screen-manual" class="screen screen--center">
+      <div class="card card--narrow card--center">
+        <h2 class="card__title">Auftrag manuell eingeben</h2>
+        <p class="card__text">Geben Sie die Auftragsnummer ein.</p>
+
+        <label class="field">
+          <span class="field__label">Auftragsnummer</span>
+          <input type="text" id="manual-input" class="field__input" placeholder="z. B. 1004903" />
+        </label>
+
+        <!-- Fehlermeldung bei ungueltiger Eingabe (z. B. Buchstaben).
+             Standardmaessig versteckt, wird per JS eingeblendet. -->
+        <div class="infobox infobox--error" id="manual-error" hidden>
+          <span class="infobox__icon">!</span>
+          <span id="manual-error-text">Die Auftragsnummer ist ungültig. Bitte geben Sie nur Ziffern ein (z. B. 1004903).</span>
+        </div>
+
+        <!-- Standard-Buttons (gueltige Eingabe / Erstzustand) -->
+        <div class="btn-group" id="manual-actions">
+          <button class="btn btn--primary" data-action="submit-manual">Auftrag übernehmen</button>
+          <button class="btn btn--ghost" data-action="goto-scan">QR-Code scannen</button>
+          <button class="btn btn--link" data-action="goto-start">Zurück</button>
+        </div>
+
+        <!-- Fehler-Buttons: nur sichtbar, wenn die Eingabe ungueltig ist.
+             "Auftrag uebernehmen" prueft die Eingabe erneut (submit-manual):
+             gueltig -> Dashboard, weiterhin ungueltig -> Fehlermeldung bleibt. -->
+        <div class="btn-group" id="manual-error-actions" hidden>
+          <button class="btn btn--primary" data-action="submit-manual">Auftrag übernehmen</button>
+          <button class="btn btn--ghost" data-action="goto-scan">QR-Code scannen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 5: DASHBOARD (nach Vorlage nachgebaut)
+    ================================================================= -->
+    <section id="screen-dashboard" class="screen">
+      <div class="db">
+
+        <!-- ---------- LINKE SPALTE: Filter + Vorgänge ---------- -->
+        <aside class="db-side">
+          <!-- Filterformular -->
+          <div class="filter">
+            <div class="filter__grid">
+              <div class="filter__field filter__field--wide">
+                <span class="filter__lbl">&nbsp;</span>
+                <div class="filter__input">
+                  <span id="filter-order">1004903</span>
+                  <span class="filter__icons"><i data-lucide="x"></i><i data-lucide="search"></i></span>
+                </div>
+              </div>
+              <div class="filter__field">
+                <span class="filter__lbl">Op. Werk:</span>
+                <div class="filter__input"><span>=1010 ×</span><i data-lucide="square-arrow-out-up-right"></i></div>
+              </div>
+              <div class="filter__field">
+                <span class="filter__lbl">Sel. Profil Op.:</span>
+                <div class="filter__input"><span>=HNU001 ×</span><i data-lucide="square-arrow-out-up-right"></i></div>
+              </div>
+              <div class="filter__field">
+                <span class="filter__lbl">Auftrag:</span>
+                <div class="filter__input"><span class="filter__ph"></span><i data-lucide="square-arrow-out-up-right"></i></div>
+              </div>
+              <div class="filter__field">
+                <span class="filter__lbl">Material:</span>
+                <div class="filter__input"><span>=DROHNE KOMPLETT ×</span><i data-lucide="square-arrow-out-up-right"></i></div>
+              </div>
+              <div class="filter__actions">
+                <button class="btn btn--primary btn--sm">Start</button>
+                <a class="filter__link">Filter anpassen (4)</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="db-side__divider">
+            <i data-lucide="chevron-up"></i>
+            <i data-lucide="pin"></i>
+          </div>
+
+          <!-- Vorgänge -->
+          <div class="ops">
+            <div class="ops__head">
+              <span>Vorgänge (1)</span>
+              <i data-lucide="settings"></i>
+            </div>
+            <table class="ops__table">
+              <thead>
+                <tr><th>Auftrag</th><th>Vorgang</th><th>Werk</th><th>Rückmeldung</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr class="ops__row">
+                  <td>1004903</td><td>0010</td><td>1010</td><td>0000018509</td>
+                  <td><i data-lucide="chevron-right"></i></td>
+                </tr>
+              </tbody>
+            </table>
+            <dl class="ops__detail">
+              <div><dt>Material:</dt><dd>DROHNE KOMPLETT</dd></div>
+              <div><dt>MatKurztext:</dt><dd>Drohne komplett</dd></div>
+              <div><dt>Kurztext Vrg.:</dt><dd>Montage Typenschild</dd></div>
+              <div><dt>Eckstarttermin:</dt><dd>04/29/2026</dd></div>
+              <div><dt>Eckendtermin:</dt><dd>04/29/2026</dd></div>
+              <div><dt>Sollmenge:</dt><dd>1.000 ST</dd></div>
+            </dl>
+          </div>
+        </aside>
+
+        <!-- Trenn-Pfeil zwischen Spalten: klappt die linke Spalte ein/aus -->
+        <button class="db-toggle" data-action="toggle-side" title="Seitenbereich ein-/ausklappen" aria-label="Seitenbereich ein-/ausklappen">
+          <span class="db-toggle__icon"><i data-lucide="chevron-left"></i></span>
+        </button>
+
+        <!-- ---------- RECHTE SPALTE: Auftrag + Kacheln ---------- -->
+        <div class="db-main">
+
+          <!-- Auftrags-Kopfbereich -->
+          <div class="order-head">
+            <div class="order-head__top">
+              <div class="order-head__title">
+                <span class="order-head__avatar"><i data-lucide="file-text"></i></span>
+                <div>
+                  <h2 class="order-head__h">Auftrag <span id="db-order">1004903</span></h2>
+                  <p class="order-head__sub">Seriennummer: 131</p>
+                  <p class="order-head__sub order-head__sub--material">Material: DROHNE KOMPLETT - Drohne komplett</p>
+                </div>
+              </div>
+              <nav class="order-head__tabs">
+                <a><i data-lucide="layers"></i> Komponenten</a>
+                <a><i data-lucide="wrench"></i> FHM</a>
+                <a><i data-lucide="hash"></i> Serial-Nr.</a>
+                <a><i data-lucide="git-branch"></i> Flow</a>
+                <a><i data-lucide="sticky-note"></i> Notizen</a>
+                <a><i data-lucide="paperclip"></i> Anlagen</a>
+                <a class="order-head__more"><i data-lucide="ellipsis-vertical"></i></a>
+              </nav>
+            </div>
+
+            <div class="order-head__body">
+              <p class="order-head__vorgang">Vorgang: 0010 - Montage Typenschild</p>
+              <div class="order-head__props">
+                <span>Arbeitsplatz: <strong>ASSEMBLY - Montage</strong></span>
+                <span>Rüstzeit: <strong>0.00 MIN</strong></span>
+                <span>Maschinenzeit: <strong>10.00 MIN</strong></span>
+              </div>
+            </div>
+
+            <div class="order-head__metrics">
+              <div class="metric">
+                <span class="metric__lbl">Sollmenge</span>
+                <span class="metric__val">1.000 ST</span>
+              </div>
+              <div class="metric">
+                <span class="metric__lbl">Seriennummer</span>
+                <span class="metric__val">131</span>
+              </div>
+              <div class="metric metric--right">
+                <span class="metric__lbl">Vorgang</span>
+                <span class="metric__val metric__val--blue">0010 – Montage Typenschild</span>
+              </div>
+              <div class="metric metric--right">
+                <span class="metric__lbl">Arbeitsplatz</span>
+                <span class="metric__val metric__val--blue">ASSEMBLY – Montage</span>
+              </div>
+              <span class="status-badge"><i data-lucide="circle-check"></i> In Bearbeitung</span>
+            </div>
+          </div>
+
+          <!-- KACHELN mit Hover-Detail-Effekt -->
+          <div class="tiles">
+
+            <!-- 1: Montageanleitungen (oeffnet die Dokumentenansicht) -->
+            <div class="tile" data-tile>
+              <div class="tile__main">
+                <span class="tile__icon"><i data-lucide="book-open"></i></span>
+                <span class="tile__name">Montage&shy;anleitungen</span>
+                <span class="tile__desc">Montageanleitungen und Arbeitsunterlagen anzeigen</span>
+                <i data-lucide="arrow-right" class="tile__arrow"></i>
+              </div>
+              <div class="tile__detail">
+                <div class="tile__detail-head">
+                  <span class="tile__detail-title">Montageanleitungen</span>
+                  <i data-lucide="x" class="tile__detail-close"></i>
+                </div>
+                <p class="tile__detail-sub">Montageanleitungen und Arbeitsunterlagen anzeigen</p>
+                <ul class="tile__list">
+                  <li><i data-lucide="circle-check"></i> Öffnet die Montageanleitungen für diesen Auftrag.</li>
+                  <li><i data-lucide="circle-check"></i> Zeigt alle Arbeitsschritte im Detail an.</li>
+                  <li><i data-lucide="circle-check"></i> Stellt visuelle Hilfsmittel und Dokumente zur Ausführung bereit.</li>
+                </ul>
+                <button class="btn btn--primary btn--block" data-action="goto-documents">Montageanleitungen öffnen</button>
+              </div>
+            </div>
+
+            <!-- 2: Erfassung von Produktionsdaten -->
+            <div class="tile" data-tile>
+              <div class="tile__main">
+                <span class="tile__icon"><i data-lucide="timer"></i></span>
+                <span class="tile__name">Erfassung von Produktions&shy;daten</span>
+                <span class="tile__desc">Produktionsdaten erfassen und Rückmelden</span>
+                <i data-lucide="arrow-right" class="tile__arrow"></i>
+              </div>
+              <div class="tile__detail">
+                <div class="tile__detail-head">
+                  <span class="tile__detail-title">Erfassung von Produktionsdaten</span>
+                  <i data-lucide="x" class="tile__detail-close"></i>
+                </div>
+                <p class="tile__detail-sub">Produktionsdaten erfassen und rückmelden</p>
+                <ul class="tile__list">
+                  <li><i data-lucide="circle-check"></i> Erfasst Mengen, Zeiten und Rückmeldungen.</li>
+                  <li><i data-lucide="circle-check"></i> Bucht Gut- und Ausschussmengen.</li>
+                  <li><i data-lucide="circle-check"></i> Übermittelt die Daten direkt an SAP.</li>
+                </ul>
+                <button class="btn btn--primary btn--block" data-action="noop">Produktionsdaten erfassen</button>
+              </div>
+            </div>
+
+            <!-- 3: Produktionslogistik -->
+            <div class="tile" data-tile>
+              <div class="tile__main">
+                <span class="tile__icon"><i data-lucide="clipboard-check"></i></span>
+                <span class="tile__name">Produktions&shy;logistik</span>
+                <span class="tile__desc">Materialentnahme und Bestandsbewegungen</span>
+                <i data-lucide="arrow-right" class="tile__arrow"></i>
+              </div>
+              <div class="tile__detail">
+                <div class="tile__detail-head">
+                  <span class="tile__detail-title">Produktionslogistik</span>
+                  <i data-lucide="x" class="tile__detail-close"></i>
+                </div>
+                <p class="tile__detail-sub">Materialentnahme und Bestandsbewegungen</p>
+                <ul class="tile__list">
+                  <li><i data-lucide="circle-check"></i> Zeigt benötigte Komponenten an.</li>
+                  <li><i data-lucide="circle-check"></i> Bucht Materialentnahmen.</li>
+                  <li><i data-lucide="circle-check"></i> Verwaltet Bestände am Arbeitsplatz.</li>
+                </ul>
+                <button class="btn btn--primary btn--block" data-action="noop">Produktionslogistik öffnen</button>
+              </div>
+            </div>
+
+            <!-- 4: Qualität -->
+            <div class="tile" data-tile>
+              <div class="tile__main">
+                <span class="tile__icon"><i data-lucide="shield-check"></i></span>
+                <span class="tile__name">Qualität</span>
+                <span class="tile__desc">Prüfaufträge anzeigen und Ergebnisse erfassen</span>
+                <i data-lucide="arrow-right" class="tile__arrow"></i>
+              </div>
+              <div class="tile__detail">
+                <div class="tile__detail-head">
+                  <span class="tile__detail-title">Qualität</span>
+                  <i data-lucide="x" class="tile__detail-close"></i>
+                </div>
+                <p class="tile__detail-sub">Prüfaufträge anzeigen und Ergebnisse erfassen</p>
+                <ul class="tile__list">
+                  <li><i data-lucide="circle-check"></i> Listet offene Prüfaufträge.</li>
+                  <li><i data-lucide="circle-check"></i> Erfasst Prüfergebnisse.</li>
+                  <li><i data-lucide="circle-check"></i> Dokumentiert Qualitätsmeldungen.</li>
+                </ul>
+                <button class="btn btn--primary btn--block" data-action="noop">Qualität öffnen</button>
+              </div>
+            </div>
+
+            <!-- 5: Rückverfolgbarkeit -->
+            <div class="tile" data-tile>
+              <div class="tile__main">
+                <span class="tile__icon"><i data-lucide="route"></i></span>
+                <span class="tile__name">Rück&shy;verfolgbarkeit</span>
+                <span class="tile__desc">Chargen, Seriennummern und Historie verfolgen</span>
+                <i data-lucide="arrow-right" class="tile__arrow"></i>
+              </div>
+              <div class="tile__detail">
+                <div class="tile__detail-head">
+                  <span class="tile__detail-title">Rückverfolgbarkeit</span>
+                  <i data-lucide="x" class="tile__detail-close"></i>
+                </div>
+                <p class="tile__detail-sub">Chargen, Seriennummern und Historie verfolgen</p>
+                <ul class="tile__list">
+                  <li><i data-lucide="circle-check"></i> Verfolgt Chargen und Seriennummern.</li>
+                  <li><i data-lucide="circle-check"></i> Zeigt die komplette Auftragshistorie.</li>
+                  <li><i data-lucide="circle-check"></i> Stellt die Rückverfolgbarkeit sicher.</li>
+                </ul>
+                <button class="btn btn--primary btn--block" data-action="noop">Rückverfolgbarkeit öffnen</button>
+              </div>
+            </div>
+
+            <!-- 6: Wareneingang buchen -->
+            <div class="tile" data-tile>
+              <div class="tile__main">
+                <span class="tile__icon"><i data-lucide="truck"></i></span>
+                <span class="tile__name">Wareneingang buchen</span>
+                <span class="tile__desc">Wareneingänge buchen und bestätigen</span>
+                <i data-lucide="arrow-right" class="tile__arrow"></i>
+              </div>
+              <div class="tile__detail">
+                <div class="tile__detail-head">
+                  <span class="tile__detail-title">Wareneingang buchen</span>
+                  <i data-lucide="x" class="tile__detail-close"></i>
+                </div>
+                <p class="tile__detail-sub">Wareneingänge buchen und bestätigen</p>
+                <ul class="tile__list">
+                  <li><i data-lucide="circle-check"></i> Bucht eingehende Materialien.</li>
+                  <li><i data-lucide="circle-check"></i> Bestätigt Liefermengen.</li>
+                  <li><i data-lucide="circle-check"></i> Aktualisiert Bestände automatisch.</li>
+                </ul>
+                <button class="btn btn--primary btn--block" data-action="noop">Wareneingang buchen</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Aktion unten links: zurueck zum Startscreen (QR-Code erneut scannen) -->
+          <div class="db-rescan">
+            <button class="btn btn--rescan" data-action="goto-start">
+              <i data-lucide="qr-code"></i> QR-Code erneut scannen
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 6: BUSINESS DOCUMENTS ANSICHT
+         Nachgebaut nach der Original-SAP-Ansicht (Original_SAP_BD.png):
+         Auftrags-Kopf + Dokumententabelle (Work instruction Type label).
+    ================================================================= -->
+    <section id="screen-documents" class="screen">
+      <div class="bd">
+
+        <!-- ---------- Auftrags-Kopfbereich ---------- -->
+        <div class="bd-head">
+          <div class="bd-head__top">
+            <div class="bd-head__info">
+              <p class="bd-head__line"><strong>Auftrag: 1004901</strong>&nbsp;&nbsp;Sollmenge: 1.00ST</p>
+              <p class="bd-head__line bd-head__line--sub">Serialnummer: 129</p>
+              <p class="bd-head__line">Material: DROHNE KOMPLETT - Drohne komplett</p>
+            </div>
+            <nav class="bd-head__tabs">
+              <a class="bd-head__tab" title="Drucken"><i data-lucide="printer"></i></a>
+              <a class="bd-head__tab"><i data-lucide="clipboard-list"></i> Komponenten</a>
+              <a class="bd-head__tab"><i data-lucide="search"></i> FHM</a>
+              <a class="bd-head__tab"><i data-lucide="shield"></i> Serial-Nr.</a>
+              <a class="bd-head__tab"><i data-lucide="chevrons-right"></i> Flow</a>
+              <a class="bd-head__tab"><i data-lucide="sticky-note"></i> Notizen</a>
+              <a class="bd-head__tab"><i data-lucide="upload"></i> Anlagen</a>
+            </nav>
+          </div>
+
+          <div class="bd-head__nav">
+            <button class="bd-navbtn"><i data-lucide="chevron-left"></i> Vorheriger</button>
+            <span class="bd-head__vorgang">Vorgang: 0010 - Montage Typenschild</span>
+            <span class="bd-head__editor">wird bearbeitet von doe jean (1)</span>
+            <button class="bd-navbtn bd-navbtn--right">Nächster <i data-lucide="chevron-right"></i></button>
+          </div>
+
+          <div class="bd-head__props">
+            <div><span class="bd-head__plbl">Arbeitsplatz:</span><span>ASSEMBLY - Montage</span></div>
+            <div><span class="bd-head__plbl">Rüstzeit:</span><span>0.00 MIN</span></div>
+            <div><span class="bd-head__plbl">Maschinenzeit:</span><span>10.00 MIN</span></div>
+          </div>
+        </div>
+
+        <!-- ---------- Trenner mit Einklapp-/Pin-Steuerung ---------- -->
+        <div class="bd-divider">
+          <span class="bd-divider__ctrl"><i data-lucide="chevron-up"></i></span>
+          <span class="bd-divider__ctrl bd-divider__ctrl--pin"><i data-lucide="pin"></i></span>
+        </div>
+
+        <!-- ---------- Dokumentenbereich ---------- -->
+        <div class="bd-panel">
+          <div class="bd-toolbar">
+            <div class="bd-search">
+              <input type="text" class="bd-search__input" placeholder="Suchen" />
+              <i data-lucide="search"></i>
+            </div>
+            <div class="bd-toggle-wrap">
+              <span class="bd-toggle-lbl">Alle anzeigen</span>
+              <span class="bd-switch"><span class="bd-switch__knob"></span><span class="bd-switch__txt">AUS</span></span>
+            </div>
+            <button class="btn btn--primary bd-start">Start</button>
+          </div>
+
+          <div class="bd-tabletop">
+            <span class="bd-variant">Standard <i data-lucide="chevron-down"></i></span>
+            <i data-lucide="settings" class="bd-tabletop__gear"></i>
+          </div>
+
+          <table class="bd-table">
+            <thead>
+              <tr>
+                <th>Dokument</th>
+                <th>Dokumentversion</th>
+                <th>Teildokument</th>
+                <th>Dokumentart</th>
+                <th>Dateiname</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="bd-table__group">
+                <td colspan="6">Kopf</td>
+              </tr>
+              <tr class="bd-table__row">
+                <td>TYPE LABEL DRONE</td>
+                <td>00</td>
+                <td>000</td>
+                <td>DRW</td>
+                <td>Work instruction Type label.pdf</td>
+                <td class="bd-table__chev"><i data-lucide="chevron-right"></i></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ---------- Untere Leiste ---------- -->
+        <div class="bd-footer">
+          <button class="bd-footer__item" data-action="noop"><i data-lucide="clock"></i> Erfassung von Produktionsdaten</button>
+          <button class="bd-footer__item" data-action="goto-dashboard"><i data-lucide="home"></i> Home</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

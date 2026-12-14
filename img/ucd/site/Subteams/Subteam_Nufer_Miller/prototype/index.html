@@ -1,0 +1,1991 @@
+<!--
+  ============================================================
+  HINWEIS ZUR ENTSTEHUNG DES QUELLCODES
+  ============================================================
+  Der vorliegende Quellcode (HTML, CSS und JavaScript) wurde
+  vollständig mittels generativer KI (Claude Code, Anthropic via Integration in VS Code)
+  erstellt. Sämtliche Code-Zeilen dieser Datei stammen aus der
+  KI-generierten Ausgabe; eine manuelle Erstellung oder
+  Bearbeitung des Codes durch das Team fand nicht statt.
+
+  Verantwortlich für Konzeption, Anforderungen, Prompts sowie
+  Überprüfung und Weiterentwicklung der generierten Ergebnisse:
+  Nufer, Rafael und Miller, Felix.
+
+  Dieser Hinweis dient der Transparenz im Rahmen des Kurses
+  "User-Centered Design & Development" (Prof. Dr. Andrea
+  Kohlhase, HNU), Sommersemester 2026, IMUK 5.
+  ============================================================
+-->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAP Manufacturing Manager – UX Prototype</title>
+  <script src="../../../jquery.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      font-family: '72', Arial, sans-serif;
+    }
+
+    /* ── Screen switching ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ── Entry screen ── */
+    #screen-entry {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /*
+      zoom-layer wraps both the img and hotspots and is sized to the image's
+      natural pixel dimensions. A JS-computed transform maps a fixed content
+      rectangle (the SAP UI without its gray border, see CONTENT_RECT in the
+      script) so it exactly fills the viewport on ANY display size/ratio.
+      Because img + hotspots live inside this layer, they always stay aligned.
+    */
+    .zoom-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+    }
+
+    .zoom-layer img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Hotspot – pixel-positioned via JS, inside zoom-layer so it scales with the image */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+
+    .hotspot:hover {
+      background: rgba(0, 112, 195, 0.12);
+      box-shadow: inset 0 0 0 2px rgba(0, 112, 195, 0.5);
+    }
+
+    /* ── Screen 2 – Erfassung von Produktionsdaten ── */
+    #screen-produktionsdaten {
+      width: 100vw;
+      height: 100vh;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Shell Bar */
+    .shell-bar {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      background: #243341;
+      padding: 0 8px;
+      gap: 0;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .shell-bar-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      color: #d1e4f4;
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .shell-bar-back:hover { background: rgba(255,255,255,0.1); }
+
+    .shell-bar-logo {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      margin: 0 12px 0 2px;
+    }
+    .shell-bar-logo svg {
+      display: block;
+      height: 26px;
+      width: auto;
+    }
+
+    .shell-bar-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .shell-bar-app-title {
+      color: #d1e4f4;
+      font-size: 14px;
+      font-weight: 400;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .shell-bar-app-title .caret {
+      font-size: 10px;
+      color: #8fb0ce;
+    }
+
+    .shell-bar-separator {
+      width: 1px;
+      height: 18px;
+      background: rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+
+    .shell-bar-sub-title {
+      color: #8fb0ce;
+      font-size: 13px;
+    }
+
+    .shell-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: auto;
+    }
+
+    .shell-bar-icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      color: #d1e4f4;
+      font-size: 17px;
+      cursor: pointer;
+      border-radius: 4px;
+      position: relative;
+    }
+    .shell-bar-icon-btn:hover { background: rgba(255,255,255,0.1); }
+
+    .shell-bar-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #0870ad;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+
+    /* SVG icon helpers */
+    .shell-bar-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: #d1e4f4; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── Content area ── */
+    .content-area {
+      flex: 1;
+      overflow: auto;
+      padding: clamp(16px, 4vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Welcome Box */
+    .welcome-box {
+      width: 100%;
+      max-width: clamp(560px, 63vw, 1340px);
+      background: #ffffff;
+      border-radius: clamp(12px, 1vw, 20px);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      padding: clamp(28px, 3vw, 64px) clamp(24px, 3.4vw, 80px);
+      text-align: center;
+    }
+
+    .welcome-avatar {
+      width: clamp(84px, 8vw, 184px);
+      height: clamp(84px, 8vw, 184px);
+      border-radius: 50%;
+      overflow: hidden;
+      margin: 0 auto clamp(16px, 2vw, 32px);
+      border: 4px solid #5dff6a;
+      box-shadow: 0 0 0 1px #5dff6a;
+    }
+    .welcome-avatar svg,
+    .welcome-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    .welcome-title {
+      font-size: clamp(1.6rem, 2.6vw, 3.3rem);
+      font-weight: 800;
+      color: #2b2b2b;
+      margin-bottom: clamp(10px, 1.2vw, 20px);
+    }
+
+    .welcome-subtitle {
+      font-size: clamp(0.95rem, 1.4vw, 1.7rem);
+      color: #6a6a6a;
+      margin-bottom: clamp(22px, 2.6vw, 40px);
+    }
+
+    .welcome-actions {
+      display: flex;
+      justify-content: center;
+      gap: clamp(12px, 1.4vw, 26px);
+      flex-wrap: wrap;
+    }
+
+    .welcome-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: clamp(0.95rem, 1.1vw, 1.3rem);
+      font-weight: 700;
+      padding: clamp(11px, 1vw, 18px) clamp(18px, 1.8vw, 40px);
+      border-radius: 9px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-family: inherit;
+    }
+    .welcome-btn-primary {
+      background: #ffffff;
+      color: #2e7d32;
+      border-color: #2e7d32;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .welcome-btn-primary:hover {
+      background: #43a047;
+      color: #ffffff;
+      border-color: #5dff6a;
+      box-shadow: 0 0 0 2px #5dff6a;
+    }
+    .welcome-btn-secondary {
+      background: #ffffff;
+      color: #0a6ed1;
+      border-color: #0a6ed1;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .welcome-btn-secondary:hover {
+      background: #4a98e8;
+      color: #ffffff;
+      border-color: #5db4ff;
+      box-shadow: 0 0 0 2px #5db4ff;
+    }
+  </style>
+
+  <!-- ══════════ Responsive-Feinschliff (Header + Inhalte schmaler Viewports) ══════════
+       Greift nur unterhalb der Breakpoints – auf normalen Bildschirmen unverändert. -->
+  <style>
+    /* Header darf den Titel kürzen statt die Icons zu verdrängen */
+    .shell-bar-title-group { min-width: 0; }
+    .shell-bar-app-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Mittelbreite Frames (z. B. eingebettetes Prototyp-iframe auf der
+       Team-Website, ~750–1100px): Kontextstreifen etwas kompakter, damit die
+       neun Werte (Auftrag…Uhrzeit) ohne Scrollen in eine Zeile passen. Eigener
+       Breakpoint statt den 720px-Tablet-Block zu erweitern, da hier nur die
+       Streifen-Typografie betroffen ist, nicht Shell-Bar/Icons. */
+    @media (max-width: 1100px) {
+      .ctx-strip { gap: 8px clamp(10px, 1.4vw, 18px); }
+      .ctx-group { gap: clamp(8px, 1.2vw, 16px); }
+      .ctx-item .k { font-size: 9px; }
+      .ctx-item .v { font-size: 12px; }
+    }
+
+    /* Tablet / schmale Fenster */
+    @media (max-width: 720px) {
+      .shell-bar { height: 42px; }
+      .shell-bar-sub-title, .shell-bar-separator { display: none; }
+      .shell-bar-app-title { font-size: 13px; }
+      .ctx-strip { gap: 8px 16px; }
+      /* Race-Lanes etwas kompakter */
+      .lane-end { flex-basis: 48px; }
+    }
+
+    /* Handy-Breite */
+    @media (max-width: 480px) {
+      .shell-bar { padding: 0 4px; }
+      .shell-bar-back { width: 30px; }
+      .shell-bar-logo { margin: 0 8px 0 2px; }
+      .shell-bar-logo svg { height: 22px; }
+      .shell-bar-app-title { font-size: 12px; }
+      .shell-bar-icon-btn { width: 30px; }
+      /* Suche/Hilfe ausblenden, Glocke + Avatar bleiben */
+      .shell-bar-actions .shell-bar-icon-btn:nth-child(1),
+      .shell-bar-actions .shell-bar-icon-btn:nth-child(2) { display: none; }
+      .shell-bar-avatar { width: 26px; height: 26px; font-size: 12px; }
+      .ctx-strip { padding: 6px 12px; }
+    }
+
+    /* Große Monitore (z. B. 24"/27"): Header etwas größer */
+    @media (min-width: 1600px) {
+      .shell-bar { height: 56px; padding: 0 12px; }
+      .shell-bar-back { width: 44px; height: 44px; font-size: 22px; }
+      .shell-bar-logo svg { height: 32px; }
+      .shell-bar-app-title { font-size: 17px; }
+      .shell-bar-app-title .caret { font-size: 12px; }
+      .shell-bar-sub-title { font-size: 15px; }
+      .shell-bar-icon-btn { width: 44px; height: 44px; }
+      .shell-bar-icon-btn svg { width: 22px; height: 22px; }
+      .shell-bar-avatar { width: 38px; height: 38px; font-size: 16px; }
+      /* Kontextstreifen (Auftrag, Material, …) mitskalieren */
+      .shell-bar + .ctx-strip { padding: 14px clamp(16px, 3vw, 28px); }
+      .ctx-strip .ctx-item .k { font-size: 14px; }
+      .ctx-strip .ctx-item .v { font-size: 18px; }
+    }
+
+    /* Sehr große Monitore (27"+ / hohe Auflösung) */
+    @media (min-width: 2200px) {
+      .shell-bar { height: 66px; padding: 0 16px; }
+      .shell-bar-back { width: 50px; height: 50px; font-size: 26px; }
+      .shell-bar-logo svg { height: 38px; }
+      .shell-bar-app-title { font-size: 20px; }
+      .shell-bar-sub-title { font-size: 17px; }
+      .shell-bar-icon-btn { width: 50px; height: 50px; }
+      .shell-bar-icon-btn svg { width: 26px; height: 26px; }
+      .shell-bar-avatar { width: 44px; height: 44px; font-size: 18px; }
+      .shell-bar + .ctx-strip { padding: 18px clamp(20px, 3vw, 36px); }
+      .ctx-strip .ctx-item .k { font-size: 16px; }
+      .ctx-strip .ctx-item .v { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hinweis-Sprechblase auf der Image-Map (additiv) -->
+  <style>
+    #screen-entry { position: relative; }
+    .entry-hint {
+      position: absolute; z-index: 30;
+      left: 60%; transform: translateX(-50%); bottom: clamp(70px, 18vh, 220px);
+      /* Min-Breite war zuvor bei 240px fixiert (26vw griff erst ab sehr breiten
+         Viewports) — in einem kleinen Embed-iframe blieb die Sprechblase dadurch
+         unverhältnismäßig groß und legte sich über die "Erfassung von
+         Produktionsdaten"-Kachel. Min jetzt deutlich niedriger, damit sie in
+         schmalen Frames mitschrumpft statt am Boden aufzusetzen. */
+      width: clamp(150px, 20vw, 280px);
+      background: #fff; border: 2px solid #d32f2f; border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
+      padding: 12px 14px 14px; text-align: center;
+    }
+    .hint-arrow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 29; pointer-events: none; overflow: visible; }
+    .entry-hint-icon { width: clamp(34px, 5.5vw, 56px); height: clamp(34px, 5.5vw, 56px); margin: 0 auto 8px; }
+    .entry-hint-icon svg { width: 100%; height: 100%; display: block; }
+    .entry-hint-text { font-size: clamp(.68rem, 1.1vw, 0.85rem); line-height: 1.4; color: #32363a; margin: 0; font-family: '72', Arial, sans-serif; }
+  </style>
+
+  <!-- ══════════════════════════════════════════════
+       Screen 1 – SAP Entry Screen (image map)
+  ══════════════════════════════════════════════ -->
+  <div id="screen-entry" class="screen active">
+    <div class="zoom-layer">
+
+      <img
+        id="entry-img"
+        src="images/SAP_UI_Protoype.jpg"
+        alt="SAP Manufacturing Manager – Einstiegsmaske"
+        draggable="false"
+      >
+
+      <!--
+        Hotspot: "Erfassung von Produktionsdaten"
+        Coordinates as % of the original image dimensions.
+        JS converts these to px within zoom-layer; CSS scale keeps img + hotspot aligned.
+        Adjust data-left/top/width/height if the click zone drifts.
+      -->
+      <div
+        class="hotspot"
+        id="hotspot-erfassung"
+        data-left="48.5"
+        data-top="42.3"
+        data-width="10"
+        data-height="12.2"
+        title="Erfassung von Produktionsdaten"
+        role="button"
+        tabindex="0"
+        aria-label="Erfassung von Produktionsdaten öffnen"
+        data-target="screen-produktionsdaten"
+      ></div>
+
+    </div>
+
+    <!-- Pfeil von der Sprechblase zum Button (per JS positioniert) -->
+    <svg class="hint-arrow" id="hint-arrow" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <marker id="hintHead" markerWidth="10" markerHeight="10" refX="6.5" refY="5" orient="auto">
+          <path d="M0,0 L8,5 L0,10 Z" fill="#d32f2f"/>
+        </marker>
+      </defs>
+      <path id="hint-arrow-path" d="" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linecap="round" marker-end="url(#hintHead)"/>
+    </svg>
+
+    <!-- Hinweis-Sprechblase (unten rechts im freien Bereich) -->
+    <div class="entry-hint">
+      <div class="entry-hint-icon">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="32" cy="32" r="32" fill="#eaf1fb"/>
+          <!-- Schultern / Warnweste -->
+          <path d="M14 60c0-11 8-17 18-17s18 6 18 17Z" fill="#f0a500"/>
+          <path d="M27 44h10l-3 16h-4Z" fill="#d98b00"/>
+          <!-- reflektierende Streifen -->
+          <path d="M14 60c0-11 8-17 18-17s18 6 18 17Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="0 9 4 9"/>
+          <!-- Hals + Kopf -->
+          <rect x="28" y="38" width="8" height="8" rx="3" fill="#e8b48c"/>
+          <circle cx="32" cy="31" r="11" fill="#f1c9a5"/>
+          <!-- Helm -->
+          <path d="M20 30a12 12 0 0 1 24 0Z" fill="#1d6fc0"/>
+          <rect x="18" y="29" width="28" height="4" rx="2" fill="#1559a0"/>
+          <rect x="30" y="18" width="4" height="6" rx="1" fill="#1559a0"/>
+        </svg>
+      </div>
+      <p class="entry-hint-text">Um die Produktionsdaten zu erfassen, muss der Mitarbeiter hier klicken.</p>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════
+       Screen 2 – Begrüßung (unverändert)
+  ══════════════════════════════════════════════ -->
+  <div id="screen-produktionsdaten" class="screen">
+
+    <!-- SAP Fiori Shell Bar -->
+    <div class="shell-bar">
+
+      <!-- Back -->
+      <div class="shell-bar-back" data-target="screen-entry" role="button" tabindex="0" aria-label="Zurück">
+        &#8249;
+      </div>
+
+      <!-- SAP Logo -->
+      <div class="shell-bar-logo">
+        <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-label="SAP">
+          <defs>
+            <linearGradient id="sapGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#21A0E6"/>
+              <stop offset="1" stop-color="#0A5B94"/>
+            </linearGradient>
+          </defs>
+          <!-- linke Seite vertikal, rechte Seite schräg nach oben -->
+          <polygon points="0,0 60,0 34,30 0,30" fill="url(#sapGrad)"/>
+          <text x="5" y="22" font-family="Arial, Helvetica, sans-serif"
+                font-size="22" font-weight="900" fill="#ffffff" stroke="#ffffff"
+                stroke-width="1.4" letter-spacing="-1">SAP</text>
+        </svg>
+      </div>
+
+      <!-- Title + Sub-title -->
+      <div class="shell-bar-title-group">
+        <div class="shell-bar-app-title">
+          Erfassung von Produktionsdaten
+          <span class="caret">&#9660;</span>
+        </div>
+        <div class="shell-bar-separator"></div>
+        <div class="shell-bar-sub-title">APP / 100</div>
+      </div>
+
+      <!-- Right actions -->
+      <div class="shell-bar-actions">
+        <!-- Search -->
+        <div class="shell-bar-icon-btn" title="Suche">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+        </div>
+        <!-- Help -->
+        <div class="shell-bar-icon-btn" title="Hilfe">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 4"/><circle cx="12" cy="17.5" r=".8" fill="#d1e4f4" stroke="none"/></svg>
+        </div>
+        <!-- Notifications -->
+        <div class="shell-bar-icon-btn" title="Benachrichtigungen">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <!-- User Avatar -->
+        <div class="shell-bar-avatar" title="Benutzer">H</div>
+      </div>
+
+    </div>
+
+    <!-- Content area -->
+    <div class="content-area">
+
+      <!-- Welcome Box -->
+      <div class="welcome-box">
+        <div class="welcome-avatar">
+          <img src="images/heinz_avatar.jpg" alt="Heinz">
+        </div>
+        <div class="welcome-title">Willkommen zurück, Heinz!</div>
+        <div class="welcome-subtitle">Bereit, dich mit deinen Kollegen zu messen?<br><br>Brauchst du noch die Montageanleitung, oder hast du alles noch im Kopf?</div>
+        <div class="welcome-actions">
+          <button class="welcome-btn welcome-btn-primary">&#10003;&nbsp; Anleitung anzeigen</button>
+          <button class="welcome-btn welcome-btn-secondary">&#10005;&nbsp; Zur Lobby</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script>
+    /*
+      CONTENT_RECT defines the actual SAP UI area inside the screenshot
+      (excluding the gray desktop border), as % of the image's natural size.
+      This rectangle is mapped to fill the whole viewport on every display,
+      so the result looks identical on MacBook, 16" and 27" monitors.
+      Tune these four values if a gray edge shows or the UI is cropped.
+    */
+    var CONTENT_RECT = { left: 7.5, top: 11.5, right: 92.7, bottom: 87.5 };
+
+    function layoutEntry() {
+      var img  = document.getElementById('entry-img');
+      var natW = img.naturalWidth;
+      var natH = img.naturalHeight;
+      if (!natW || !natH) return;
+
+      // zoom-layer holds the image at its natural pixel size
+      var $zoom = $('.zoom-layer');
+      $zoom.css({ width: natW + 'px', height: natH + 'px' });
+
+      // Content rectangle in natural pixels
+      var cl = CONTENT_RECT.left   / 100 * natW;
+      var ct = CONTENT_RECT.top    / 100 * natH;
+      var cr = CONTENT_RECT.right  / 100 * natW;
+      var cb = CONTENT_RECT.bottom / 100 * natH;
+      var cW = cr - cl;
+      var cH = cb - ct;
+
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+
+      // "cover": scale so the content rect fully fills the viewport edge-to-edge
+      var scale = Math.max(vw / cW, vh / cH);
+
+      // Horizontally: center the content rectangle
+      var ccx = (cl + cr) / 2;
+      var tx  = vw / 2 - scale * ccx;
+
+      // Vertically: TOP-anchor the content rectangle so the shell bar is never
+      // clipped. If the scaled content is taller than the viewport, only the
+      // empty white area at the bottom gets cropped — never the top.
+      var ty  = -scale * ct;
+
+      $zoom.css('transform', 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')');
+
+      // Hotspots positioned in natural px; they scale via the same transform
+      $('.hotspot').each(function () {
+        $(this).css({
+          left:   parseFloat($(this).data('left'))   / 100 * natW + 'px',
+          top:    parseFloat($(this).data('top'))    / 100 * natH + 'px',
+          width:  parseFloat($(this).data('width'))  / 100 * natW + 'px',
+          height: parseFloat($(this).data('height')) / 100 * natH + 'px'
+        });
+      });
+
+      drawHintArrow(natW, natH, scale, tx, ty);
+    }
+
+    // Pfeil von der Sprechblase zur Mitte des Buttons ziehen
+    function drawHintArrow(natW, natH, scale, tx, ty) {
+      var hs = document.getElementById('hotspot-erfassung');
+      var hint = document.querySelector('.entry-hint');
+      var pathEl = document.getElementById('hint-arrow-path');
+      var entry = document.getElementById('screen-entry');
+      if (!hs || !hint || !pathEl || !entry) return;
+
+      var er = entry.getBoundingClientRect();
+      // Button-Mitte in Bildschirm-Koordinaten (gleiche Transform wie Zoom-Ebene)
+      var bcxNat = (parseFloat(hs.dataset.left) + parseFloat(hs.dataset.width)  / 2) / 100 * natW;
+      var bcyNat = (parseFloat(hs.dataset.top)  + parseFloat(hs.dataset.height) / 2) / 100 * natH;
+      var bx = tx + scale * bcxNat - er.left;
+      var by = ty + scale * bcyNat - er.top;
+      var btnHalf = scale * (parseFloat(hs.dataset.height) / 100 * natH) / 2;
+
+      // Senkrechter Pfeil: exakt unter der Button-Mitte gerade nach oben
+      var hr = hint.getBoundingClientRect();
+      var sx = bx;
+      var sy = hr.top - er.top;        // obere Kante der Sprechblase
+      var ex = bx;
+      var ey = by;                     // bis in die Kachel hinein (Mitte des Buttons)
+      pathEl.setAttribute('d', 'M' + sx + ',' + sy + ' L' + ex + ',' + ey);
+    }
+
+    $('#entry-img').on('load', layoutEntry);
+    $(window).on('resize', layoutEntry);
+    if (document.getElementById('entry-img').complete) layoutEntry();
+
+    function navigateTo(screenId) {
+      $('.screen').removeClass('active');
+      $('#' + screenId).addClass('active');
+      if (screenId === 'screen-entry') layoutEntry();
+    }
+
+    $(document).on('click keydown', '[data-target]', function (e) {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      navigateTo($(this).data('target'));
+    });
+  </script>
+
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SPRINT 2 – Gamification-Screens (Montageanleitung, Lobby,
+       Rennen, Level-Aufstieg, Auswertung), Look & Feel an Referenz
+       angelehnt. Entry + Header + Begrüßung bleiben wie gehabt.
+       Header (Shell Bar) wird auf jedem Screen 1:1 wiederverwendet.
+  ══════════════════════════════════════════════════════════════ -->
+
+  <style>
+    /* Header-Profilbild (Heinz) statt "H" – gilt für alle Screens */
+    .shell-bar-avatar {
+      background-image: url('images/heinz_avatar.jpg');
+      background-size: cover;
+      background-position: center 22%;
+      color: transparent;
+      font-size: 0;
+    }
+
+    /* ── Screen-Umschaltung: Vorrang vor ID-/game-screen-Regeln ── */
+    #screen-produktionsdaten:not(.active) { display: none !important; }
+    .screen.game-screen { display: none; }
+    .screen.game-screen.active { display: flex !important; }
+
+    /* ── Gemeinsamer Rahmen ── */
+    .game-screen { width: 100vw; height: 100vh; background: #edeff0; display: flex; flex-direction: column; }
+    .game-content { flex: 1; position: relative; overflow: auto; padding: clamp(20px,4vh,40px) clamp(16px,4vw,36px); }
+    .gc-inner { width: 100%; max-width: 980px; margin: 0 auto; }
+    .page-h1 { font-size: clamp(1.4rem,3vw,1.95rem); font-weight: 700; color: #32363a; margin: 0 0 4px; }
+    .page-sub { color: #6a6d70; font-size: clamp(.9rem,1.5vw,1rem); margin: 0 0 24px; }
+
+    /* ── Buttons ── */
+    .btn { font-family: inherit; font-size: clamp(.9rem,1.5vw,.95rem); font-weight: 600; cursor: pointer;
+           border-radius: 6px; padding: 11px 22px; border: 1px solid transparent;
+           transition: background .15s, border-color .15s, color .15s, box-shadow .15s; }
+    .btn.primary { background: #0a6ed1; color: #fff; }
+    .btn.primary:hover { background: #0854a0; }
+    .btn.ghost { background: #fff; color: #0a6ed1; border-color: #0a6ed1; }
+    .btn.ghost:hover { background: #eef5fc; }
+    .btn.green { background: #107e3e; color: #fff; }
+    .btn.green:hover { filter: brightness(1.08); }
+    .btn-lg { padding: 13px 28px; font-size: clamp(.95rem,1.6vw,1.05rem); }
+    .btn-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+
+    /* ── Profilbilder ── */
+    .pic { border-radius: 50%; overflow: hidden; display: inline-flex; flex: 0 0 auto; background: #dbe2ea; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+    .pic svg { width: 100%; height: 100%; display: block; }
+    .pic img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    /* ── Montageanleitung (PDF-Optik) ── */
+    .pdf-frame { max-width: 640px; margin: 0 auto; background: #525659; border-radius: 10px; padding: clamp(14px,2vw,22px); }
+    .pdf-bar { display: flex; justify-content: space-between; color: #e7e9ea; font-size: 13px; margin-bottom: 12px; }
+    .pdf-page { background: #fff; border-radius: 4px; padding: clamp(22px,3vw,34px); box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+    .pdf-page h2 { margin: 0 0 2px; font-size: clamp(1.1rem,2vw,1.25rem); }
+    .pdf-meta { color: #6a6d70; font-size: 12px; border-bottom: 1px solid #e3e6e8; padding-bottom: 12px; margin-bottom: 16px; }
+    .pdf-page ol { padding-left: 22px; line-height: 1.9; font-size: clamp(.9rem,1.5vw,.95rem); }
+    .drone-svg { display: block; margin: 14px auto 18px; max-width: 240px; width: 100%; height: auto; }
+    .pdf-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .pdf-foot .pg { color: #6a6d70; font-size: 12px; }
+
+    /* ── Lobby ── */
+    .lobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 16px; max-width: 720px; margin: 0 auto; }
+    .player { background: #fff; border: 1px solid #e3e6e8; border-radius: 8px; padding: 20px 14px; text-align: center; transition: border-color .2s, box-shadow .2s; }
+    .player.you { border-color: #9ec3ec; box-shadow: inset 0 0 0 2px #d6e6f7; }
+    .player.is-ready { border-color: #107e3e; }
+    .pic.lobby { width: clamp(60px,8vw,70px); height: clamp(60px,8vw,70px); margin: 0 auto 10px; }
+    .pname { font-weight: 600; font-size: clamp(.95rem,1.5vw,1rem); }
+    .you-tag { font-size: 11px; color: #0a6ed1; font-weight: 700; }
+    .status { margin-top: 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; }
+    .status.ready { background: #ebf5eb; color: #107e3e; }
+    .status.waiting { background: #f1f3f4; color: #6a6d70; }
+    .spin { width: 11px; height: 11px; border: 2px solid #cdd2d7; border-top-color: #8a9097; border-radius: 50%; display: inline-block; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ready-btn { margin-top: 12px; font-family: inherit; font-size: 13px; font-weight: 700; color: #fff; background: #0a6ed1; border: none; border-radius: 6px; padding: 9px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+    .ready-btn:hover { background: #0854a0; }
+    .lobby-foot { text-align: center; margin-top: 30px; }
+    .countdown { margin-bottom: 14px; }
+    .cd-num { font-size: clamp(3rem,9vw,3.6rem); font-weight: 800; color: #0a6ed1; line-height: 1; animation: pop .35s ease; }
+    .cd-lbl { font-size: 13px; color: #6a6d70; font-weight: 600; margin-top: 2px; }
+    .lobby-hint { color: #6a6d70; font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+    /* ── Rennen (Lanes, F1-Reorder) ── */
+    .race-head { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 auto 18px; max-width: 840px; text-align: center; }
+    .timer { font-variant-numeric: tabular-nums; font-size: clamp(1.2rem,3vw,1.5rem); font-weight: 700; color: #354a5f; }
+    .timer small { font-size: 10px; color: #6a6d70; font-weight: 600; display: block; text-align: center; letter-spacing: .5px; }
+    .lanes { max-width: 840px; margin: 0 auto; position: relative; }
+    .lane { position: absolute; left: 0; right: 0; height: 66px; background: #fff; border: 1px solid #e3e6e8; border-left: 6px solid transparent; border-radius: 8px; padding: 0 14px; display: flex; align-items: center; gap: 12px; transition: transform .55s cubic-bezier(.4,0,.2,1), box-shadow .25s, border-color .25s, background .25s; will-change: transform; }
+    .pos { flex: 0 0 30px; text-align: center; font-weight: 800; font-size: 15px; color: #6a6d70; font-variant-numeric: tabular-nums; }
+    .pic.lane-pic { width: 42px; height: 42px; }
+    .lane-mid { flex: 1; min-width: 0; }
+    .lane-name { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .lane-name .cnt { color: #6a6d70; }
+    .track { position: relative; height: 16px; background: #e9edf1; border-radius: 10px; overflow: hidden; }
+    .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 10px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+    .ticks { position: absolute; inset: 0; display: flex; pointer-events: none; }
+    .ticks span { flex: 1; border-right: 1px solid rgba(255,255,255,.75); }
+    .ticks span:last-child { border-right: none; }
+    .lane-end { flex: 0 0 88px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+    .lane-cnt { font-size: 13px; font-weight: 600; color: #6a6d70; white-space: nowrap; }
+    .place { color: #6a6d70; font-size: 12px; }
+    .lead-pill { font-size: 11px; font-weight: 700; color: #0a6ed1; background: #e8f1fb; padding: 3px 9px; border-radius: 10px; }
+    .lane.leader { border-left-color: #5a8fc7; box-shadow: inset 0 0 0 2px #cfe1f4; }
+    .lane.done { background: #f7f8fa; }
+    .lane.rank-1 { border-left-color: #d4a017; background: #fff7da; animation: goldblink 1.05s ease-in-out infinite; }
+    .lane.rank-2 { border-left-color: #8a96a3; background: #e8edf2; }
+    .lane.rank-3 { border-left-color: #a9743b; background: #f7efe6; }
+    .lane.rank-x { border-left-color: #dfe3e7; background: #fff; }
+    @keyframes goldblink { 0%,100% { box-shadow: inset 0 0 0 0 rgba(212,160,23,0), 0 0 0 0 rgba(212,160,23,0); } 50% { box-shadow: inset 0 0 0 2px rgba(212,160,23,.6), 0 0 14px 1px rgba(212,160,23,.4); } }
+    .medal { font-size: 22px; line-height: 1; }
+    .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 800; background: #aeb4ba; margin-bottom: 2px; }
+    .ftime { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: #354a5f; }
+    .race-foot { max-width: 840px; margin: 24px auto 0; text-align: center; min-height: 46px; }
+
+    /* ── Level-Aufstieg ── */
+    .levelup { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .lvl-tag { display: inline-block; background: #fff4d6; color: #8a6300; font-weight: 800; font-size: 12px; letter-spacing: 1px; padding: 5px 14px; border-radius: 20px; border: 1px solid #f3d61790; transition: opacity .4s; }
+    .lvl-tag.hide { opacity: 0; }
+    .badge-wrap { position: relative; margin: 14px 0 6px; animation: pop .55s ease; }
+    .badge-wrap.flash { animation: flashpulse .9s ease; }
+    .badge-wrap svg { width: clamp(140px,22vw,172px); height: auto; display: block; }
+    @keyframes pop { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes flashpulse { 0% { filter: none; transform: scale(1); } 40% { filter: drop-shadow(0 0 18px rgba(240,180,41,.95)); transform: scale(1.09); } 100% { filter: none; transform: scale(1); } }
+    .lvl-number { position: absolute; left: 0; right: 0; top: 48%; transform: translateY(-50%); text-align: center; font-size: clamp(2.4rem,7vw,2.9rem); font-weight: 800; color: #0a6ed1; line-height: 1; }
+    .lvl-number.bump { animation: bump .65s ease; }
+    @keyframes bump { 0% { transform: translateY(-50%) scale(1); } 25% { transform: translateY(-50%) scale(.45); opacity: .25; } 55% { transform: translateY(-50%) scale(1.4); } 100% { transform: translateY(-50%) scale(1); } }
+    .lvl-bar-wrap { width: 100%; background: #fff; border: 1px solid #e3e6e8; border-radius: 8px; padding: 22px; margin-top: 8px; }
+    .lvl-line { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    .lvl-bar { height: 18px; background: #eef0f1; border-radius: 10px; overflow: hidden; margin: 14px 0 8px; }
+    .lvl-fill { height: 100%; width: 80%; border-radius: 10px; background: linear-gradient(90deg,#16ab54,#0a6ed1); }
+    .lvl-pct { font-weight: 700; font-size: 15px; }
+    .lvl-cap { color: #6a6d70; font-size: 12px; margin-top: 6px; }
+
+    /* ── Auswertung (Podest) ── */
+    .podium { display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px,2vw,14px); margin: 18px 0 26px; min-height: 260px; }
+    .pod { display: flex; flex-direction: column; align-items: center; width: clamp(92px,15vw,150px); }
+    .pic.pod-pic { width: clamp(48px,7vw,56px); height: clamp(48px,7vw,56px); margin-bottom: 8px; }
+    .pod.winner .pic { border: 3px solid #d4a017; animation: goldpulse 1.15s ease-in-out infinite; }
+    @keyframes goldpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(212,160,23,0); } 50% { box-shadow: 0 0 0 8px rgba(212,160,23,.45); } }
+    .rankchip { font-size: 11px; font-weight: 800; padding: 3px 11px; border-radius: 10px; margin-bottom: 8px; }
+    .rankchip.c1 { background: #f3d573; color: #6b5200; }
+    .rankchip.c2 { background: #cfd5db; color: #3a3f44; }
+    .rankchip.c3 { background: #d8a878; color: #5a3618; }
+    .pod .nm { font-size: 13px; font-weight: 600; margin-bottom: 2px; text-align: center; }
+    .pod .tm { font-size: 12px; color: #6a6d70; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+    .stand { width: 100%; border-radius: 8px 8px 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px; color: #fff; font-weight: 800; font-size: clamp(1.4rem,3vw,1.9rem); text-shadow: 0 1px 2px rgba(0,0,0,.18); box-shadow: inset 0 2px 0 rgba(255,255,255,.25); }
+    .stand.p1 { height: 150px; background: linear-gradient(180deg,#e9bb44,#b8860b); }
+    .stand.p2 { height: 112px; background: linear-gradient(180deg,#d2d8de,#969ea7); }
+    .stand.p3 { height: 84px;  background: linear-gradient(180deg,#cb9466,#9c6b3b); }
+    /* Auf Wunsch komplett entfernt (nicht nur bei leerem Inhalt ausgeblendet
+       — der :empty-Ansatz griff nicht zuverlässig): die Rangliste unter dem
+       Podium erscheint auf screen-auswertung nicht mehr, nur noch Podium +
+       "Leaderboard"-Button. showPodium() befüllt #ranklist im Hintergrund
+       weiterhin per JS, das Element selbst bleibt aber immer unsichtbar. */
+    .ranklist { display: none !important; }
+    .rrow { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid #e3e6e8; font-size: 14px; }
+    .rrow:last-child { border-bottom: none; }
+    .rrow.you { background: #eef4fb; }
+    .rk { width: 26px; text-align: center; font-weight: 800; color: #6a6d70; }
+    .pic.row-pic { width: 34px; height: 34px; }
+    .rn { flex: 1; font-weight: 600; }
+    .rt { font-variant-numeric: tabular-nums; font-weight: 700; color: #354a5f; }
+    .podium-foot { text-align: center; margin-top: 24px; }
+
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+
+  <!-- ══════════ Screen 3 – Montageanleitung ══════════ -->
+  <div id="screen-anleitung" class="screen game-screen">
+    <div class="shell-bar">
+      <div class="shell-bar-back" data-target="screen-produktionsdaten" role="button" tabindex="0" aria-label="Zurück">&#8249;</div>
+      <div class="shell-bar-logo">
+        <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-label="SAP">
+          <defs><linearGradient id="sapGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21A0E6"/><stop offset="1" stop-color="#0A5B94"/></linearGradient></defs>
+          <polygon points="0,0 60,0 34,30 0,30" fill="url(#sapGrad2)"/>
+          <text x="5" y="22" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" fill="#ffffff" stroke="#ffffff" stroke-width="1.4" letter-spacing="-1">SAP</text>
+        </svg>
+      </div>
+      <div class="shell-bar-title-group">
+        <div class="shell-bar-app-title">Erfassung von Produktionsdaten<span class="caret">&#9660;</span></div>
+        <div class="shell-bar-separator"></div>
+        <div class="shell-bar-sub-title">APP / 100</div>
+      </div>
+      <div class="shell-bar-actions">
+        <div class="shell-bar-icon-btn" title="Suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Hilfe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 4"/><circle cx="12" cy="17.5" r=".8" fill="#d1e4f4" stroke="none"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="shell-bar-avatar" title="Benutzer">H</div>
+      </div>
+    </div>
+    <div class="game-content">
+      <div class="gc-inner">
+        <h1 class="page-h1" style="text-align:center">Montageanleitung</h1>
+        <div class="wi-card">
+          <p class="wi-intro">Das Typenschild dient sp&auml;ter zur eindeutigen Identifikation jeder Drohne. Es muss <b>mittig</b> auf dem Bauteil &bdquo;Haube&ldquo; angebracht werden, das anschlie&szlig;end auf den Drohnenk&ouml;rper montiert wird.</p>
+          <p class="wi-note">Achte darauf, dass das Schild an der richtigen Stelle angebracht ist:</p>
+
+          <div class="wi-figure">
+            <img src="images/montage_typenschild.png" alt="Drohne – Draufsicht: Typenschild mittig auf der Haube" draggable="false">
+          </div>
+
+          <strong class="wi-steps-title">Arbeitsschritte</strong>
+          <ol class="wi-steps">
+            <li>Typenschild mittig auf das Bauteil &bdquo;Haube&ldquo; aufbringen.</li>
+            <li>&bdquo;Haube&ldquo; anschlie&szlig;end auf den Drohnenk&ouml;rper montieren.</li>
+          </ol>
+        </div>
+        <div class="btn-row"><button class="btn primary btn-lg" id="btn-anleitung-lobby">Lobby&nbsp;&#8594;</button></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════ Screen 4 – Lobby ══════════ -->
+  <div id="screen-lobby" class="screen game-screen">
+    <div class="shell-bar">
+      <div class="shell-bar-back" data-target="screen-produktionsdaten" role="button" tabindex="0" aria-label="Zurück">&#8249;</div>
+      <div class="shell-bar-logo">
+        <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-label="SAP">
+          <defs><linearGradient id="sapGrad3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21A0E6"/><stop offset="1" stop-color="#0A5B94"/></linearGradient></defs>
+          <polygon points="0,0 60,0 34,30 0,30" fill="url(#sapGrad3)"/>
+          <text x="5" y="22" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" fill="#ffffff" stroke="#ffffff" stroke-width="1.4" letter-spacing="-1">SAP</text>
+        </svg>
+      </div>
+      <div class="shell-bar-title-group">
+        <div class="shell-bar-app-title">Erfassung von Produktionsdaten<span class="caret">&#9660;</span></div>
+        <div class="shell-bar-separator"></div>
+        <div class="shell-bar-sub-title">APP / 100</div>
+      </div>
+      <div class="shell-bar-actions">
+        <div class="shell-bar-icon-btn" title="Suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Hilfe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 4"/><circle cx="12" cy="17.5" r=".8" fill="#d1e4f4" stroke="none"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="shell-bar-avatar" title="Benutzer">H</div>
+      </div>
+    </div>
+    <div class="game-content">
+      <div class="gc-inner">
+        <h1 class="page-h1" style="text-align:center">Schicht-Lobby</h1>
+        <p class="page-sub" style="text-align:center">Warten auf das Team. Die Schicht startet automatisch, sobald alle bereit sind.</p>
+        <div class="lobby-grid" id="lobby-grid"></div>
+        <div class="lobby-foot">
+          <div class="countdown" id="countdown" hidden></div>
+          <div class="lobby-hint" id="lobby-hint">Drücke Enter oder tippe auf „Bereit", wenn du startklar bist.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════ Screen 5 – Das Rennen ══════════ -->
+  <div id="screen-rennen" class="screen game-screen">
+    <div class="shell-bar">
+      <div class="shell-bar-back" data-target="screen-lobby" role="button" tabindex="0" aria-label="Zurück">&#8249;</div>
+      <div class="shell-bar-logo">
+        <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-label="SAP">
+          <defs><linearGradient id="sapGrad4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21A0E6"/><stop offset="1" stop-color="#0A5B94"/></linearGradient></defs>
+          <polygon points="0,0 60,0 34,30 0,30" fill="url(#sapGrad4)"/>
+          <text x="5" y="22" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" fill="#ffffff" stroke="#ffffff" stroke-width="1.4" letter-spacing="-1">SAP</text>
+        </svg>
+      </div>
+      <div class="shell-bar-title-group">
+        <div class="shell-bar-app-title">Erfassung von Produktionsdaten<span class="caret">&#9660;</span></div>
+        <div class="shell-bar-separator"></div>
+        <div class="shell-bar-sub-title">APP / 100</div>
+      </div>
+      <div class="shell-bar-actions">
+        <div class="shell-bar-icon-btn" title="Suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Hilfe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 4"/><circle cx="12" cy="17.5" r=".8" fill="#d1e4f4" stroke="none"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="shell-bar-avatar" title="Benutzer">H</div>
+      </div>
+    </div>
+    <div class="game-content">
+      <div class="gc-inner">
+        <div class="race-head">
+          <h1 class="page-h1" style="margin:0">Montage-Rennen</h1>
+          <div class="timer" id="timer">08:00:00<small>SCHICHTZEIT</small></div>
+        </div>
+        <div class="lanes" id="lanes"></div>
+        <div class="race-foot" id="race-foot"></div>
+      </div>
+    </div>
+
+    <!-- Dauerhaft erreichbarer Anleitungs-Button (unten links) + Overlay -->
+    <button class="race-manual-btn" id="btn-race-manual" type="button">&#128196; Anleitung</button>
+    <div class="manual-modal" id="manual-modal" hidden>
+      <div class="manual-modal-card">
+        <div class="mm-head"><span>Montageanleitung</span><button class="mm-close" id="btn-manual-close" type="button" aria-label="Schließen">&#10005;</button></div>
+        <div class="mm-body">
+          <div class="wi-card" style="border:none;box-shadow:none;padding:0;max-width:none">
+            <p class="wi-intro">Das Typenschild dient sp&auml;ter zur eindeutigen Identifikation jeder Drohne. Es muss <b>mittig</b> auf dem Bauteil &bdquo;Haube&ldquo; angebracht werden, das anschlie&szlig;end auf den Drohnenk&ouml;rper montiert wird.</p>
+            <p class="wi-note">Achte darauf, dass das Schild an der richtigen Stelle angebracht ist:</p>
+            <div class="wi-figure">
+              <img src="images/montage_typenschild.png" alt="Drohne – Draufsicht: Typenschild mittig auf der Haube" draggable="false">
+            </div>
+            <strong class="wi-steps-title">Arbeitsschritte</strong>
+            <ol class="wi-steps">
+              <li>Typenschild mittig auf das Bauteil &bdquo;Haube&ldquo; aufbringen.</li>
+              <li>&bdquo;Haube&ldquo; anschlie&szlig;end auf den Drohnenk&ouml;rper montieren.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════ Screen 6 – Level-Aufstieg ══════════ -->
+  <div id="screen-level" class="screen game-screen">
+    <div class="shell-bar">
+      <div class="shell-bar-back" data-target="screen-rennen" role="button" tabindex="0" aria-label="Zurück">&#8249;</div>
+      <div class="shell-bar-logo">
+        <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-label="SAP">
+          <defs><linearGradient id="sapGrad5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21A0E6"/><stop offset="1" stop-color="#0A5B94"/></linearGradient></defs>
+          <polygon points="0,0 60,0 34,30 0,30" fill="url(#sapGrad5)"/>
+          <text x="5" y="22" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" fill="#ffffff" stroke="#ffffff" stroke-width="1.4" letter-spacing="-1">SAP</text>
+        </svg>
+      </div>
+      <div class="shell-bar-title-group">
+        <div class="shell-bar-app-title">Erfassung von Produktionsdaten<span class="caret">&#9660;</span></div>
+        <div class="shell-bar-separator"></div>
+        <div class="shell-bar-sub-title">APP / 100</div>
+      </div>
+      <div class="shell-bar-actions">
+        <div class="shell-bar-icon-btn" title="Suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Hilfe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 4"/><circle cx="12" cy="17.5" r=".8" fill="#d1e4f4" stroke="none"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="shell-bar-avatar" title="Benutzer">H</div>
+      </div>
+    </div>
+    <div class="game-content">
+      <div class="gc-inner levelup">
+        <span class="lvl-tag hide" id="lvl-tag">★ LEVEL-AUFSTIEG</span>
+        <div class="badge-wrap" id="badge-wrap">
+          <svg viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg" aria-label="Level-Abzeichen">
+            <path d="M72 150 L60 224 L86 204 L100 222 Z" fill="#0854a0"/>
+            <path d="M128 150 L140 224 L114 204 L100 222 Z" fill="#0a6ed1"/>
+            <rect x="42" y="40" width="116" height="116" rx="14" fill="#f0b429"/>
+            <rect x="42" y="40" width="116" height="116" rx="14" fill="#f7c54a" transform="rotate(45 100 98)"/>
+            <circle cx="100" cy="98" r="60" fill="#0a6ed1"/>
+            <circle cx="100" cy="98" r="60" fill="none" stroke="#0854a0" stroke-width="5"/>
+            <circle cx="100" cy="98" r="46" fill="#fff"/>
+            <text x="100" y="80" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" fill="#6a6d70" letter-spacing="2">LEVEL</text>
+          </svg>
+          <div class="lvl-number" id="lvl-number">3</div>
+        </div>
+        <h1 class="page-h1" id="lvl-head">Schicht abgeschlossen!</h1>
+        <p class="page-sub" id="lvl-sub" style="margin-bottom:0">Diese Schicht vervollständigt deine Woche – sieh dir den Balken an.</p>
+        <div class="lvl-bar-wrap">
+          <div class="lvl-line"><span>Wochenfortschritt</span><span class="lvl-pct" id="lvl-pct">80%</span></div>
+          <div class="lvl-bar"><div class="lvl-fill" id="lvl-fill"></div></div>
+          <div class="lvl-cap" id="lvl-cap">1 Schicht = 20 % · 5 Schichten (1 Woche) = 1 volles Level</div>
+        </div>
+        <div class="btn-row"><button class="btn primary btn-lg" id="btn-to-results">Auswertung →</button></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Auswertung: alles sichtbar, nur die Tabelle scrollt (Breite bleibt gleich) -->
+  <style>
+    #screen-auswertung .game-content { overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+    #screen-auswertung .gc-inner { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: 100%; }
+    #screen-auswertung .ranklist { flex: 0 1 auto; min-height: 0; overflow-y: auto; max-width: none; width: 100%; }
+    #screen-auswertung .podium, #screen-auswertung .podium-foot,
+    #screen-auswertung .page-h1, #screen-auswertung .page-sub { flex: 0 0 auto; }
+
+    /* Etwas größer dargestellt (nur dieser Screen, weiterhin responsive) */
+    #screen-auswertung .page-h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+    #screen-auswertung .page-sub { font-size: clamp(1rem, 1.7vw, 1.15rem); }
+    #screen-auswertung .podium { min-height: clamp(250px, 34vh, 330px); gap: clamp(12px, 2.6vw, 22px); }
+    #screen-auswertung .pod { width: clamp(112px, 17vw, 184px); }
+    #screen-auswertung .pic.pod-pic { width: clamp(58px, 8.5vw, 76px); height: clamp(58px, 8.5vw, 76px); }
+    #screen-auswertung .stand { font-size: clamp(1.7rem, 3.6vw, 2.4rem); }
+    #screen-auswertung .stand.p1 { height: clamp(160px, 23vh, 200px); }
+    #screen-auswertung .stand.p2 { height: clamp(120px, 17vh, 150px); }
+    #screen-auswertung .stand.p3 { height: clamp(90px, 13vh, 112px); }
+    #screen-auswertung .rankchip { font-size: 13px; padding: 4px 13px; }
+    #screen-auswertung .pod .nm { font-size: clamp(13px, 1.4vw, 15px); }
+    #screen-auswertung .pod .tm { font-size: clamp(12px, 1.3vw, 14px); }
+    #screen-auswertung .rrow { padding: clamp(13px, 1.6vw, 17px) clamp(16px, 2vw, 22px); font-size: clamp(14px, 1.5vw, 16px); gap: clamp(12px, 1.6vw, 18px); }
+    #screen-auswertung .rk { width: 30px; font-size: clamp(14px, 1.5vw, 16px); }
+    #screen-auswertung .pic.row-pic { width: clamp(36px, 4.5vw, 44px); height: clamp(36px, 4.5vw, 44px); }
+    #screen-auswertung .rt { font-size: clamp(14px, 1.5vw, 16px); }
+  </style>
+
+  <!-- ══════════ Screen 7 – Auswertung ══════════ -->
+  <div id="screen-auswertung" class="screen game-screen">
+    <div class="shell-bar">
+      <div class="shell-bar-back" data-target="screen-level" role="button" tabindex="0" aria-label="Zurück">&#8249;</div>
+      <div class="shell-bar-logo">
+        <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-label="SAP">
+          <defs><linearGradient id="sapGrad6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21A0E6"/><stop offset="1" stop-color="#0A5B94"/></linearGradient></defs>
+          <polygon points="0,0 60,0 34,30 0,30" fill="url(#sapGrad6)"/>
+          <text x="5" y="22" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" fill="#ffffff" stroke="#ffffff" stroke-width="1.4" letter-spacing="-1">SAP</text>
+        </svg>
+      </div>
+      <div class="shell-bar-title-group">
+        <div class="shell-bar-app-title">Erfassung von Produktionsdaten<span class="caret">&#9660;</span></div>
+        <div class="shell-bar-separator"></div>
+        <div class="shell-bar-sub-title">APP / 100</div>
+      </div>
+      <div class="shell-bar-actions">
+        <div class="shell-bar-icon-btn" title="Suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Hilfe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 4"/><circle cx="12" cy="17.5" r=".8" fill="#d1e4f4" stroke="none"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="shell-bar-avatar" title="Benutzer">H</div>
+      </div>
+    </div>
+    <div class="game-content">
+      <div class="gc-inner">
+        <h1 class="page-h1" style="text-align:center">Schicht-Auswertung</h1>
+        <p class="page-sub" style="text-align:center">Rangliste nach gebauten Drohnen.</p>
+        <div class="podium" id="podium"></div>
+        <div class="ranklist" id="ranklist"></div>
+        <div class="podium-foot"><button class="btn primary btn-lg" id="btn-to-leaderboard">Leaderboard →</button></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SPRINT 3 – All-Time Leaderboard (additiv, erster Entwurf)
+  ══════════════════════════════════════════════════════════════ -->
+  <style>
+    .lb-meta { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; color: #6a6d70; font-size: 12px; margin-bottom: 22px; }
+    .lb-meta b { color: #354a5f; }
+    .lb-list { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .lb-row { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e3e6e8; border-radius: 8px; padding: 10px 14px; }
+    .lb-row.you { background: #eef4fb; border-color: #9ec3ec; box-shadow: inset 0 0 0 1px #9ec3ec; }
+    .lb-rank { width: 26px; text-align: center; font-weight: 800; color: #6a6d70; font-variant-numeric: tabular-nums; font-size: 15px; }
+    .pic.lb-pic { width: 38px; height: 38px; }
+    .lb-main { flex: 1; min-width: 0; }
+    .lb-name { font-size: 13px; font-weight: 600; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+    .lb-gain { font-size: 11px; font-weight: 800; color: #107e3e; background: #ebf5eb; padding: 2px 8px; border-radius: 10px; }
+    .lb-bar { height: 12px; background: #e9edf1; border-radius: 8px; overflow: hidden; }
+    .lb-fill { height: 100%; width: 0; border-radius: 8px; background: #7e9ec0; transition: width 1s cubic-bezier(.4,0,.2,1); }
+    .lb-fill.me { background: linear-gradient(90deg,#16ab54,#107e3e); }
+    .lb-pts { width: 84px; text-align: right; font-weight: 700; font-size: 13px; color: #354a5f; font-variant-numeric: tabular-nums; }
+    .lb-pts small { color: #6a6d70; font-weight: 600; }
+  </style>
+
+  <!-- All-Time-Personal-Stats (klickbarer Heinz-Avatar im Leaderboard) -->
+  <style>
+    #screen-leaderboard .game-content { position: relative; }
+    /* Eigener Avatar = klickbar; Hover: grünlicher Ring als Hinweis */
+    .lb-row.you .lb-pic { cursor: pointer; transition: box-shadow .15s; }
+    .lb-row.you .lb-pic:hover { box-shadow: 0 0 0 3px #5dff6a; }
+    .lb-row.you .lb-pic.active { box-shadow: 0 0 0 3px #16ab54; }
+
+    /* Slot mit der GLEICHEN Breite/Zentrierung wie #lb-list selbst
+       (max-width:680px; margin:auto) — das Panel richtet sich links an
+       diesem Slot aus, statt an .gc-inner (das bei unseren Embed-Breiten
+       praktisch die volle Breite einnimmt und "links ausgerichtet" dort
+       fast am Bildschirmrand landen würde). Ergebnis: das Panel sitzt am
+       linken Rand der ohnehin zentrierten Listenspalte — "mittig-links",
+       nicht am echten Seitenrand und nicht exakt mittig. */
+    .stats-panel-slot { max-width: 680px; margin: 0 auto; }
+    /* Panel sitzt im normalen Textfluss direkt vor #lb-list (siehe
+       mountPanel() im Script weiter unten) und schiebt die Liste beim
+       Öffnen nach unten, statt sie zu überlagern — auf jeder Breite
+       ausgeschlossen, nicht nur berechnet. margin-top schafft etwas Abstand
+       nach oben, damit es nicht direkt an der Meta-Zeile klebt. */
+    .stats-panel {
+      position: relative; width: min(230px, 100%); margin: 28px 0 14px 0;
+      background: #fff; border: 1px solid #e3e6e8; border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.1); padding: 12px 14px 8px; z-index: 1;
+      animation: statsIn .18s ease;
+    }
+    .stats-panel[hidden] { display: none; }
+    @keyframes statsIn { from { opacity: 0; } to { opacity: 1; } }
+    .sp-close { position: absolute; top: 6px; right: 6px; border: none; background: transparent; color: #6a6d70; cursor: pointer; width: 20px; height: 20px; border-radius: 5px; font-size: 11px; }
+    .sp-close:hover { background: #f1f3f4; }
+    .sp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .sp-ava { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex: 0 0 auto; }
+    .sp-ava svg, .sp-ava img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .sp-name { font-weight: 700; font-size: 12px; color: #32363a; }
+    .sp-sub { font-size: 10px; color: #6a6d70; }
+    .sp-title { font-size: 9px; text-transform: uppercase; letter-spacing: .04em; color: #6a6d70; font-weight: 700; margin-bottom: 2px; }
+    .sp-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px solid #eef0f1; }
+    .sp-stat:last-child { border-bottom: none; }
+    .sp-stat .k { font-size: 10px; color: #6a6d70; }
+    .sp-stat .v { font-size: 12px; font-weight: 800; color: #0a6ed1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Ab genug Breite (Embed liegt bei ~952px): Panel als eigene Spalte LINKS
+       neben die Liste stellen, statt darüber zu stapeln. Bleibt dabei relativ
+       zur selben zentrierten Spalte verankert wie .stats-panel-slot oben
+       (max-width:680px; margin:auto) — "right:100%" setzt die rechte Panel-
+       Kante exakt an die linke Kante dieser Spalte, die Spalte selbst bewegt
+       sich also nie (Panel überlagert nur den ohnehin leeren Rand links vom
+       zentrierten Board). .stats-panel-slot bekommt height:0, damit sie die
+       Liste nicht mehr nach unten schiebt wie im Stack-Fallback unten 900px.
+       Unterhalb von 900px bleibt der ursprüngliche Stapel-Fallback (siehe
+       .stats-panel-slot/.stats-panel oben) unverändert aktiv — dort ist neben
+       der Liste kein Platz für eine zweite Spalte. */
+    @media (min-width: 900px) {
+      .stats-panel-slot { position: relative; height: 0; margin: 0 auto; }
+      .stats-panel {
+        position: absolute;
+        top: 0;
+        right: 100%;
+        margin: 0 16px 0 0;
+      }
+    }
+  </style>
+
+  <!-- ══════════ Screen 8 – All-Time Leaderboard ══════════ -->
+  <div id="screen-leaderboard" class="screen game-screen">
+    <div class="shell-bar">
+      <div class="shell-bar-back" data-target="screen-auswertung" role="button" tabindex="0" aria-label="Zurück">&#8249;</div>
+      <div class="shell-bar-logo">
+        <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-label="SAP">
+          <defs><linearGradient id="sapGrad7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21A0E6"/><stop offset="1" stop-color="#0A5B94"/></linearGradient></defs>
+          <polygon points="0,0 60,0 34,30 0,30" fill="url(#sapGrad7)"/>
+          <text x="5" y="22" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" fill="#ffffff" stroke="#ffffff" stroke-width="1.4" letter-spacing="-1">SAP</text>
+        </svg>
+      </div>
+      <div class="shell-bar-title-group">
+        <div class="shell-bar-app-title">Erfassung von Produktionsdaten<span class="caret">&#9660;</span></div>
+        <div class="shell-bar-separator"></div>
+        <div class="shell-bar-sub-title">APP / 100</div>
+      </div>
+      <div class="shell-bar-actions">
+        <div class="shell-bar-icon-btn" title="Suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Hilfe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 4"/><circle cx="12" cy="17.5" r=".8" fill="#d1e4f4" stroke="none"/></svg></div>
+        <div class="shell-bar-icon-btn" title="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="shell-bar-avatar" title="Benutzer">H</div>
+      </div>
+    </div>
+    <div class="game-content">
+      <div class="gc-inner">
+        <h1 class="page-h1" style="text-align:center">Leaderboard</h1>
+        <p class="page-sub" style="text-align:center;margin-bottom:14px">Deine Schichtpunkte wurden gutgeschrieben.</p>
+        <div class="lb-meta"><span><b>Linie 3 – Drohnenmontage</b></span><span>Schicht <b>Früh</b></span><span>Punkte: 1. = 25; 2. = 18; 3. = 12</span></div>
+        <div class="lb-list" id="lb-list"></div>
+        <div class="btn-row"><button class="btn ghost btn-lg" id="btn-neue-runde">↺ Nächste Schicht</button></div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script>
+  /* ════════ SPRINT 2 – Gamification-Logik (an Referenz angelehnt) ════════ */
+  (function () {
+    'use strict';
+
+    // ── Profilbilder (illustriert) ──
+    var AV = {
+      heinz:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="#d7e3f0"/><path d="M16 100c0-22 15-31 34-31s34 9 34 31Z" fill="#4a6b8a"/><rect x="42" y="55" width="16" height="15" rx="4" fill="#f1c9a5"/><circle cx="50" cy="42" r="19" fill="#f1c9a5"/><path d="M31 41c0-15 9-23 19-23s19 8 19 23c0 0-6-9-19-9s-19 9-19 9Z" fill="#5a3a22"/></svg>`,
+      jean:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="#dde3ea"/><path d="M16 100c0-22 15-31 34-31s34 9 34 31Z" fill="#3a7d7b"/><rect x="42" y="55" width="16" height="15" rx="4" fill="#d9a878"/><circle cx="50" cy="42" r="19" fill="#d9a878"/><path d="M30 42c0-16 40-16 40 0 0 0-7-9-20-9s-20 9-20 9Z" fill="#241f1c"/></svg>`,
+      maria:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="#dbe2ea"/><path d="M16 100c0-22 15-31 34-31s34 9 34 31Z" fill="#6b7785"/><path d="M28 40c0-22 44-22 44 0v26c-3 1-7-3-7-9 0 0-2 9-4 9H39c-2 0-4-9-4-9 0 6-4 10-7 9Z" fill="#7a4631"/><rect x="42" y="55" width="16" height="14" rx="4" fill="#f0c7a8"/><circle cx="50" cy="41" r="18" fill="#f0c7a8"/><path d="M33 40c0-13 34-13 34 0 0 0-5-7-17-7s-17 7-17 7Z" fill="#7a4631"/></svg>`,
+      klaus:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="#dde6ec"/><path d="M16 100c0-22 15-31 34-31s34 9 34 31Z" fill="#34516e"/><rect x="42" y="55" width="16" height="14" rx="4" fill="#c98a5e"/><circle cx="50" cy="42" r="19" fill="#c98a5e"/><path d="M33 46c0 15 7 23 17 23s17-8 17-23c0 9-7 13-17 13s-17-4-17-13Z" fill="#3b3530"/><path d="M31 41c0-15 9-22 19-22s19 7 19 22c0 0-6-9-19-9s-19 9-19 9Z" fill="#3b3530"/></svg>`
+    };
+    // Avatare für die zusätzlichen Schicht-Kollegen (wiederverwendet)
+    AV.sabine = AV.maria; AV.tom = AV.klaus; AV.fatima = AV.jean; AV.lars = AV.heinz;
+    // Echtes Foto für Heinz, gezeichnete Avatare für alle anderen
+    var HEINZ_IMG = '<img src="images/heinz_avatar.jpg" alt="Heinz">';
+    function pic(id, cls) { return '<span class="pic ' + cls + '">' + (id === 'heinz' ? HEINZ_IMG : AV[id]) + '</span>'; }
+
+    // ── Teilnehmer (Heinz + 7 Kollegen = 8 in der Schicht) ──
+    var WORKERS = [
+      { id:'heinz',  name:'Heinz',  you:true,  speed:0.55, bar:'green'   },
+      { id:'jean',   name:'Jean',   you:false, speed:0.52, bar:'#6b8caf' },
+      { id:'maria',  name:'Maria',  you:false, speed:0.58, bar:'#5a82ad' },
+      { id:'klaus',  name:'Klaus',  you:false, speed:0.50, bar:'#7e9ec0' },
+      { id:'sabine', name:'Sabine', you:false, speed:0.56, bar:'#6f93b8' },
+      { id:'tom',    name:'Tom',    you:false, speed:0.49, bar:'#5f86ad' },
+      { id:'fatima', name:'Fatima', you:false, speed:0.57, bar:'#7596bd' },
+      { id:'lars',   name:'Lars',   you:false, speed:0.51, bar:'#688fb5' }
+    ];
+    // Schicht läuft auf Zeit: 8 Stunden, komprimiert (nicht in Echtzeit).
+    var SHIFT_SECONDS = 8 * 3600;   // 8-Stunden-Schicht
+    var SHIFT_REAL_MS = 10000;      // ~10 s realer Demo-Ablauf (8 h komprimiert)
+    var MEDALS = { 1:'🥇', 2:'🥈', 3:'🥉' };
+    var LANE_H = 66, GAP = 12, STEP = LANE_H + GAP;
+    function barBg(w) { return w.bar === 'green' ? 'linear-gradient(90deg,#16ab54,#107e3e)' : w.bar; }
+    function fmtClock(sec) { sec = Math.max(0, Math.round(sec)); var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60; return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0'); }
+
+    var ready = {}, race = null, lobbyTimers = [], countdownStarted = false, countdownIv = null;
+    function clearLobbyTimers() { lobbyTimers.forEach(clearTimeout); lobbyTimers = []; if (countdownIv) { clearInterval(countdownIv); countdownIv = null; } }
+
+    // ───────────────────────── LOBBY ─────────────────────────
+    function playLobbyMusic() { var m = document.getElementById('snd-lobby'); if (m) { m.volume = 0.10; m.currentTime = 0; try { m.play(); } catch (e) {} } }
+    function stopLobbyMusic() { var m = document.getElementById('snd-lobby'); if (m) m.pause(); }
+    function enterLobby() {
+      navigateTo('screen-lobby');
+      ready = {}; WORKERS.forEach(function (w) { ready[w.id] = false; });
+      countdownStarted = false; clearLobbyTimers();
+      document.getElementById('countdown').hidden = true;
+      buildLobby(); updateHint();
+      playLobbyMusic();
+      var others = WORKERS.filter(function (w) { return !w.you; });
+      [1000, 1600, 2200, 2800, 3400, 4000, 4600].forEach(function (t, i) {
+        if (others[i]) lobbyTimers.push(setTimeout(function () { ready[others[i].id] = true; buildLobby(); checkReady(); }, t));
+      });
+    }
+    function buildLobby() {
+      document.getElementById('lobby-grid').innerHTML = WORKERS.map(function (w) {
+        var r = ready[w.id], status;
+        if (w.you) {
+          status = r ? '<span class="status ready">✓ Bereit</span>'
+                     : '<button class="ready-btn"><span>☐</span> Bereit</button>';
+        } else {
+          status = r ? '<span class="status ready">✓ Bereit</span>'
+                     : '<span class="status waiting"><span class="spin"></span> Wartet</span>';
+        }
+        return '<div class="player ' + (w.you ? 'you ' : '') + (r ? 'is-ready' : '') + '">' + pic(w.id, 'lobby')
+             + '<div class="pname">' + w.name + (w.you ? ' <span class="you-tag">(Du)</span>' : '') + '</div>' + status + '</div>';
+      }).join('');
+    }
+    function toggleMe() { if (countdownStarted) return; ready.heinz = !ready.heinz; buildLobby(); checkReady(); }
+    function updateHint() {
+      var all = WORKERS.every(function (w) { return ready[w.id]; });
+      var hint = document.getElementById('lobby-hint');
+      if (all) { hint.textContent = 'Alle sind bereit!'; hint.style.color = '#107e3e'; }
+      else if (ready.heinz) { hint.textContent = 'Warten auf deine Kollegen…'; hint.style.color = '#6a6d70'; }
+      else { hint.textContent = 'Drücke Enter oder tippe auf „Bereit", wenn du startklar bist.'; hint.style.color = '#6a6d70'; }
+    }
+    function checkReady() {
+      updateHint();
+      if (WORKERS.every(function (w) { return ready[w.id]; }) && !countdownStarted) { countdownStarted = true; startCountdown(); }
+    }
+    function playBeep() { var b = document.getElementById('snd-beep'); if (b) { var a = b.cloneNode(true); a.volume = 1.0; try { a.play(); } catch (e) {} } }
+    function playGo() { var b = document.getElementById('snd-go'); if (b) { var a = b.cloneNode(true); a.volume = 1.0; try { a.play(); } catch (e) {} } }
+    function startCountdown() {
+      stopLobbyMusic();   // alle bereit → Musik aus
+      var cd = document.getElementById('countdown'); cd.hidden = false;
+      var n = 3;
+      cd.innerHTML = '<div class="cd-num">' + n + '</div><div class="cd-lbl">Die Schicht startet automatisch…</div>';
+      playBeep();   // Beep bei "3"
+      countdownIv = setInterval(function () {
+        n--;
+        var num = cd.querySelector('.cd-num');
+        if (n > 0) { num.textContent = n; num.style.animation = 'none'; void num.offsetWidth; num.style.animation = 'pop .35s ease'; playBeep(); }  // Beep bei "2" und "1"
+        else { clearInterval(countdownIv); countdownIv = null; num.textContent = 'LOS'; playGo(); setTimeout(startRace, 650); }  // Soft-Ton bei "LOS"
+      }, 1000);
+    }
+
+    // ───────────────────────── RENNEN ─────────────────────────
+    function buildLanes() {
+      var lanes = document.getElementById('lanes');
+      lanes.style.height = (WORKERS.length * LANE_H + (WORKERS.length - 1) * GAP) + 'px';
+      lanes.innerHTML = WORKERS.map(function (w, i) {
+        return '<div class="lane" id="lane-' + w.id + '" style="transform:translateY(' + (i*STEP) + 'px)">'
+          + '<div class="pos" id="pos-' + w.id + '">' + (i+1) + '</div>'
+          + pic(w.id, 'lane-pic')
+          + '<div class="lane-mid"><div class="lane-name"><span>' + w.name + (w.you ? ' (Du)' : '') + '</span></div>'
+          + '<div class="track"><div class="fill" id="fill-' + w.id + '" style="background:' + barBg(w) + '"></div></div></div>'
+          + '<div class="lane-end"><span class="lane-cnt" id="cnt-' + w.id + '">0 Drohnen</span></div>'
+          + '</div>';
+      }).join('');
+    }
+    function startRace() {
+      navigateTo('screen-rennen');
+      buildLanes();
+      document.getElementById('race-foot').innerHTML = '';
+      var now = Date.now();
+      race = {
+        start: now,
+        ended: false,
+        ranking: null,
+        prog: Object.fromEntries(WORKERS.map(function (w) { return [w.id, 0]; })),
+        arrived: Object.fromEntries(WORKERS.map(function (w) { return [w.id, now]; })),
+        tick: null, clock: null
+      };
+      reorder();
+      if (window.fitUiScale) window.fitUiScale();   // Renn-Screen ist timergesteuert (kein Klick) → einpassen
+      race.clock = setInterval(updateTimer, 100);
+      race.tick = setInterval(stepRace, 700);
+    }
+    function updateTimer() {
+      var elapsed = Date.now() - race.start;
+      var remain = SHIFT_SECONDS * (1 - elapsed / SHIFT_REAL_MS);
+      if (remain <= 0) {
+        document.getElementById('timer').innerHTML = fmtClock(0) + '<small>SCHICHTZEIT</small>';
+        if (!race.ended) { race.ended = true; endRace(); }
+        return;
+      }
+      document.getElementById('timer').innerHTML = fmtClock(remain) + '<small>SCHICHTZEIT</small>';
+    }
+    // Balken relativ zum aktuellen Spitzenreiter (kein festes Ziel mehr)
+    function updateBars() {
+      var max = 1;
+      WORKERS.forEach(function (w) { if (race.prog[w.id] > max) max = race.prog[w.id]; });
+      WORKERS.forEach(function (w) {
+        var f = document.getElementById('fill-' + w.id);
+        if (f) f.style.width = (race.prog[w.id] / max * 100) + '%';
+      });
+    }
+    function stepRace() {
+      if (race.ended) return;
+      WORKERS.forEach(function (w) {
+        if (Math.random() < w.speed) {
+          var p = ++race.prog[w.id];
+          race.arrived[w.id] = Date.now();
+          document.getElementById('cnt-' + w.id).textContent = p + (p === 1 ? ' Drohne' : ' Drohnen');
+        }
+      });
+      updateBars();
+      updateLeader();
+      reorder();
+    }
+    function standings() {
+      return WORKERS.slice().sort(function (a, b) {
+        var pa = race.prog[a.id], pb = race.prog[b.id];
+        if (pb !== pa) return pb - pa;            // mehr Drohnen = besser
+        return race.arrived[a.id] - race.arrived[b.id];  // bei Gleichstand: wer zuerst dort war
+      });
+    }
+    function reorder() {
+      standings().forEach(function (w, i) {
+        document.getElementById('lane-' + w.id).style.transform = 'translateY(' + (i*STEP) + 'px)';
+        var pos = document.getElementById('pos-' + w.id);
+        if (pos) pos.textContent = (i+1);
+      });
+    }
+    function updateLeader() {
+      if (race.ended) return;
+      var id = null, val = 0;
+      WORKERS.forEach(function (w) { if (race.prog[w.id] > val) { val = race.prog[w.id]; id = w.id; } });
+      // Nur die Lane des Spitzenreiters hervorheben (Rahmen) – Anzahl rechts bleibt erhalten
+      WORKERS.forEach(function (w) {
+        document.getElementById('lane-' + w.id).classList.toggle('leader', w.id === id && val > 0);
+      });
+    }
+    // Schichtende: endgültige Platzierung nach gebauten Drohnen
+    function endRace() {
+      clearInterval(race.tick); clearInterval(race.clock);
+      document.getElementById('timer').innerHTML = fmtClock(0) + '<small>SCHICHTZEIT</small>';
+      var ranked = standings();
+      race.ranking = ranked.map(function (w) { return w.id; });
+      ranked.forEach(function (w, i) {
+        var pos = i + 1, key = pos <= 3 ? pos : 'x';
+        var lane = document.getElementById('lane-' + w.id);
+        lane.classList.remove('leader'); lane.classList.add('done', 'rank-' + key);
+        // Links: Medaille für Platz 1–3, sonst die Platzzahl
+        document.getElementById('pos-' + w.id).innerHTML = pos <= 3
+          ? '<span class="medal">' + MEDALS[pos] + '</span>'
+          : pos;
+        // Rechts: finale Drohnenanzahl bleibt stehen
+        var cnt = race.prog[w.id];
+        document.getElementById('cnt-' + w.id).textContent = cnt + (cnt === 1 ? ' Drohne' : ' Drohnen');
+      });
+      document.getElementById('race-foot').innerHTML = '<button class="btn primary btn-lg" id="btn-to-level">Weiter →</button>';
+    }
+
+    // ── Confetti (beim Level-Aufstieg) ──
+    function fireConfetti() {
+      var colors = ['#0a6ed1', '#16ab54', '#f0b429', '#e8506b', '#7d5fff', '#21a0e6'];
+      var n = window.innerWidth < 700 ? 80 : 140;
+      for (var i = 0; i < n; i++) {
+        var p = document.createElement('div');
+        var size = 6 + Math.random() * 8;
+        p.style.cssText = 'position:fixed;top:-20px;z-index:200;pointer-events:none;border-radius:2px;'
+          + 'left:' + (Math.random() * 100) + 'vw;'
+          + 'width:' + size + 'px;height:' + (size * 0.5) + 'px;'
+          + 'background:' + colors[i % colors.length] + ';';
+        document.body.appendChild(p);
+        (function (el) {
+          var dx = (Math.random() - 0.5) * 240;
+          var dur = 2200 + Math.random() * 1600;
+          var rot = (Math.random() - 0.5) * 1080;
+          el.animate([
+            { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+            { transform: 'translate(' + dx + 'px,' + (window.innerHeight + 60) + 'px) rotate(' + rot + 'deg)', opacity: 1 }
+          ], { duration: dur, easing: 'cubic-bezier(.2,.6,.4,1)', delay: Math.random() * 350 })
+            .onfinish = function () { el.remove(); };
+        })(p);
+      }
+    }
+
+    // ───────────────────── LEVEL-AUFSTIEG (3 → 4) ─────────────────────
+    function showLevel() {
+      navigateTo('screen-level');
+      var fill = document.getElementById('lvl-fill'), pct = document.getElementById('lvl-pct'),
+          num = document.getElementById('lvl-number'), cap = document.getElementById('lvl-cap'),
+          head = document.getElementById('lvl-head'), sub = document.getElementById('lvl-sub'),
+          tag = document.getElementById('lvl-tag'), wrap = document.getElementById('badge-wrap');
+
+      num.textContent = '3'; num.classList.remove('bump');
+      wrap.style.animation = ''; wrap.classList.remove('flash'); tag.classList.add('hide');
+      head.textContent = 'Schicht abgeschlossen!';
+      sub.textContent = 'Diese Schicht vervollständigt deine Woche – sieh dir den Balken an.';
+      cap.textContent = '1 Schicht = 20 % · 5 Schichten (1 Woche) = 1 volles Level';
+      fill.style.transition = 'none'; fill.style.width = '80%'; void fill.offsetWidth; pct.textContent = '80%';
+
+      setTimeout(function () {
+        fill.style.transition = 'width 1.2s cubic-bezier(.4,0,.2,1)';
+        fill.style.width = '100%';
+        var v = 80; var iv = setInterval(function () { v++; pct.textContent = v + '%'; if (v >= 100) clearInterval(iv); }, 24);
+        setTimeout(levelUp, 1300);
+      }, 400);
+
+      function levelUp() {
+        var snd = document.getElementById('snd-levelup');
+        if (snd) { try { snd.currentTime = 0; snd.play(); } catch (e) {} }
+        fireConfetti();
+        wrap.classList.add('flash'); tag.classList.remove('hide');
+        head.textContent = 'Level-Aufstieg!';
+        sub.textContent = 'Du hast ein neues Level erreicht – stark!';
+        num.classList.add('bump');
+        setTimeout(function () { num.textContent = '4'; }, 270);
+        setTimeout(function () {
+          fill.style.transition = 'width .7s ease';
+          fill.style.width = '0%'; pct.textContent = '0%';
+        }, 1000);
+        // animation:none verhindert, dass nach dem Entfernen von .flash
+        // die Basis-Regel (pop) das Badge erneut „aufploppen" lässt.
+        setTimeout(function () { wrap.style.animation = 'none'; wrap.classList.remove('flash'); }, 1250);
+      }
+    }
+
+    // ───────────────────────── AUSWERTUNG ─────────────────────────
+    function showPodium() {
+      navigateTo('screen-auswertung');
+      if (!race) return;   // ohne gespieltes Rennen nur anzeigen
+      var ranked = standings();
+      var order = [ranked[1], ranked[0], ranked[2]], stands = ['p2','p1','p3'], places = [2,1,3];
+      var lbls = ['🥈 2.', '🥇 1.', '🥉 3.'];
+      document.getElementById('podium').innerHTML = order.map(function (w, i) {
+        return '<div class="pod ' + (places[i] === 1 ? 'winner' : '') + '"><span class="rankchip c' + places[i] + '">' + lbls[i] + '</span>'
+          + pic(w.id, 'pod-pic')
+          + '<div class="nm">' + w.name + (w.you ? ' (Du)' : '') + '</div>'
+          + '<div class="tm">' + race.prog[w.id] + ' Drohnen</div>'
+          + '<div class="stand ' + stands[i] + '">' + places[i] + '</div></div>';
+      }).join('');
+      document.getElementById('ranklist').innerHTML = ranked.map(function (w, i) {
+        return '<div class="rrow ' + (w.you ? 'you' : '') + '"><div class="rk">' + (i < 3 ? MEDALS[i+1] : (i+1)) + '</div>'
+          + pic(w.id, 'row-pic')
+          + '<div class="rn">' + w.name + (w.you ? ' (Du)' : '') + '</div>'
+          + '<div class="rt">' + race.prog[w.id] + ' Drohnen</div></div>';
+      }).join('');
+    }
+
+    // ───────────────────── ALL-TIME LEADERBOARD ─────────────────────
+    var POINTS = { 1:25, 2:18, 3:12 };   // nur Podiumsplätze bekommen Punkte
+    // Bisherige Gesamtpunkte aller Produktionsmitarbeiter dieser Halle/Schicht
+    var HALL_BASE = { heinz:142, jean:168, maria:155, klaus:121, sabine:187, tom:96, fatima:174, lars:133 };
+    var HALL = [
+      { id:'heinz',  name:'Heinz',  you:true,  av:AV.heinz },
+      { id:'jean',   name:'Jean',   av:AV.jean },
+      { id:'maria',  name:'Maria',  av:AV.maria },
+      { id:'klaus',  name:'Klaus',  av:AV.klaus },
+      { id:'sabine', name:'Sabine', av:AV.maria },
+      { id:'tom',    name:'Tom',    av:AV.klaus },
+      { id:'fatima', name:'Fatima', av:AV.jean },
+      { id:'lars',   name:'Lars',   av:AV.heinz }
+    ];
+    function countUp(el, from, to) {
+      var dur = 900, t0 = performance.now();
+      (function f(t) {
+        var p = Math.min((t - t0) / dur, 1);
+        el.textContent = Math.round(from + (to - from) * p);
+        if (p < 1) requestAnimationFrame(f);
+      })(t0);
+    }
+    function showLeaderboard() {
+      navigateTo('screen-leaderboard');
+      if (!race) return;   // ohne gespieltes Rennen nur anzeigen
+      // Platzierung der Schicht-Teilnehmer → Punkte
+      var placeById = {};
+      standings().forEach(function (w, i) { placeById[w.id] = i + 1; });
+      var rows = HALL.map(function (w) {
+        var gain = POINTS[placeById[w.id]] || 0;   // nur Top 3 bekommen Punkte, sonst 0
+        return { id:w.id, name:w.name, you:!!w.you, av:w.av, base:HALL_BASE[w.id], gain:gain, total:HALL_BASE[w.id] + gain };
+      }).sort(function (a, b) { return b.total - a.total; });
+
+      document.getElementById('lb-list').innerHTML = rows.map(function (w, i) {
+        var rank = i < 3 ? MEDALS[i + 1] : (i + 1);
+        return '<div class="lb-row ' + (w.you ? 'you' : '') + '" data-id="' + w.id + '">'
+          + '<div class="lb-rank">' + rank + '</div>'
+          + '<span class="pic lb-pic">' + (w.id === 'heinz' ? HEINZ_IMG : w.av) + '</span>'
+          + '<div class="lb-main"><div class="lb-name">' + w.name + (w.you ? ' (Du)' : '')
+          +   (w.gain ? '<span class="lb-gain">+' + w.gain + '</span>' : '') + '</div></div>'
+          + '<div class="lb-pts"><span class="lb-pts-num">' + (w.gain ? w.base : w.total) + '</span> <small>Pkt</small></div>'
+          + '</div>';
+      }).join('');
+
+      // Punkte der Podiumsplätze sichtbar dazuzählen (hochzählen)
+      setTimeout(function () {
+        rows.forEach(function (w) {
+          if (!w.gain) return;
+          var row = document.querySelector('#lb-list .lb-row[data-id="' + w.id + '"]');
+          countUp(row.querySelector('.lb-pts-num'), w.base, w.total);
+        });
+      }, 220);
+    }
+
+    // ───────────────────────── RESET ─────────────────────────
+    function resetAll() {
+      if (race) { clearInterval(race.tick); clearInterval(race.clock); }
+      clearLobbyTimers(); countdownStarted = false;
+      navigateTo('screen-produktionsdaten');
+    }
+
+    // Lobby-Musik stoppen, sobald die Lobby verlassen wird
+    $(document).on('click keydown', function () {
+      setTimeout(function () {
+        if (!$('#screen-lobby').hasClass('active')) stopLobbyMusic();
+      }, 0);
+    });
+
+    // ───────────────────── Klick-Verdrahtung ─────────────────────
+    $(document).on('click', '.welcome-btn-primary', function () { navigateTo('screen-anleitung'); });
+    $(document).on('click', '.welcome-btn-secondary', enterLobby);
+    $(document).on('click', '#btn-anleitung-lobby', enterLobby);
+    $(document).on('click', '.ready-btn', toggleMe);
+    $(document).on('click', '#btn-to-level', showLevel);
+    $(document).on('click', '#btn-to-results', showPodium);
+    $(document).on('click', '#btn-to-leaderboard', showLeaderboard);
+    $(document).on('click', '#btn-neue-runde', resetAll);
+    $(document).on('keydown', function (e) {
+      if (e.key === 'Enter' && $('#screen-lobby').hasClass('active') && !ready.heinz && !countdownStarted) {
+        ready.heinz = true; buildLobby(); checkReady();
+      }
+    });
+  })();
+  </script>
+
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SPRINT 4 – SAP-Kontextstreifen + Gamification-Spielerkarte
+       (Demo: vorerst nur auf der Begrüßung). Rein additiv, per JS
+       unter dem bestehenden Header eingefügt – Header bleibt unverändert.
+  ══════════════════════════════════════════════════════════════ -->
+  <style>
+    /* ── Kontextstreifen (unter dem Header) ──
+       flex-wrap:nowrap statt wrap: der Streifen soll auf jeder Bildschirm-
+       breite eine einzige Zeile bleiben, statt in "Werk / Linie…Uhrzeit" auf
+       eine zweite Zeile umzubrechen. overflow-x:auto ist das Sicherheitsnetz
+       für sehr schmale Frames (z. B. eingebettet) — dann scrollt die Zeile
+       horizontal, statt umzubrechen oder Inhalt abzuschneiden. */
+    .ctx-strip {
+      flex: 0 0 auto;
+      display: flex; align-items: center; flex-wrap: nowrap;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      gap: clamp(10px, 1.6vw, 22px) clamp(14px, 2vw, 28px);
+      background: #fafbfc;
+      border-bottom: 1px solid #e3e6e8;
+      padding: 8px clamp(12px, 3vw, 24px);
+      user-select: none;
+    }
+    .ctx-group { display: flex; align-items: center; flex-wrap: nowrap; flex-shrink: 0; gap: clamp(12px, 1.8vw, 26px); }
+    .ctx-group.right { margin-left: auto; }
+    .ctx-item { display: flex; flex-direction: column; line-height: 1.25; flex-shrink: 0; }
+    .ctx-item .k { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #6a6d70; font-weight: 600; }
+    .ctx-item .v { font-size: 13px; color: #32363a; font-weight: 600; white-space: nowrap; }
+    .ctx-item .v.accent { color: #0a6ed1; font-variant-numeric: tabular-nums; }
+
+    /* ── Gamification-Spielerkarte (ruhige Screens) ── */
+    #screen-produktionsdaten .content-area { position: relative; }
+    .player-card {
+      position: absolute; top: clamp(16px, 3vh, 28px); right: clamp(16px, 2vw, 24px);
+      width: 210px; background: #fff; border: 1px solid #e3e6e8; border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.05); padding: 15px; z-index: 5;
+    }
+    .pc-title { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #6a6d70; font-weight: 700; margin-bottom: 10px; }
+    .pc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .pc-ava { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex: 0 0 auto; }
+    .pc-ava svg { width: 100%; height: 100%; display: block; }
+    .pc-name { font-weight: 700; font-size: 14px; color: #32363a; }
+    .pc-role { font-size: 11px; color: #6a6d70; }
+    .pc-level { margin-left: auto; background: #eaf1fb; color: #0a6ed1; font-weight: 800; font-size: 11px; padding: 3px 9px; border-radius: 12px; }
+    .pc-block { margin-bottom: 12px; }
+    .pc-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #6a6d70; margin-bottom: 5px; }
+    .pc-bar { height: 8px; background: #eef0f1; border-radius: 6px; overflow: hidden; }
+    .pc-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg,#0a6ed1,#5db4ff); }
+    .pc-fill.alt { background: linear-gradient(90deg,#16ab54,#107e3e); }
+    .pc-cap { font-size: 11px; color: #6a6d70; margin-top: 5px; }
+    .pc-streak { font-size: 12px; font-weight: 700; color: #b25a00; background: #fff4e5; border: 1px solid #ffe0b3; border-radius: 8px; padding: 6px 10px; margin-bottom: 12px; text-align: center; }
+    /* Bei wenig Platz ausblenden, damit nichts überlappt (wird beim Rollout je Screen passend platziert) */
+    @media (max-width: 1300px) { .player-card { display: none; } }
+  </style>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var HEINZ_AVA = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="#d7e3f0"/><path d="M16 100c0-22 15-31 34-31s34 9 34 31Z" fill="#4a6b8a"/><rect x="42" y="55" width="16" height="15" rx="4" fill="#f1c9a5"/><circle cx="50" cy="42" r="19" fill="#f1c9a5"/><path d="M31 41c0-15 9-23 19-23s19 8 19 23c0 0-6-9-19-9s-19 9-19 9Z" fill="#5a3a22"/></svg>';
+
+    function timeStr() { return new Date().toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit', second:'2-digit' }); }
+    function dateStr() { return new Date().toLocaleDateString('de-DE', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric' }); }
+    function it(k, v, vClass) { return '<div class="ctx-item"><span class="k">' + k + '</span><span class="v' + (vClass ? ' ' + vClass : '') + '">' + v + '</span></div>'; }
+
+    function stripHTML() {
+      return '<div class="ctx-strip">'
+        + '<div class="ctx-group">'
+        +   it('Auftrag', '1004813')
+        +   it('Material', 'DROHNE KOMPLETT')
+        +   it('Serialnr.', 'DRN-0098432')
+        +   it('Vorgang', '0010 – Montage Typenschild')
+        +   it('Arbeitsplatz', 'ASSEMBLY – Montage')
+        + '</div>'
+        + '<div class="ctx-group right">'
+        +   it('Werk / Linie', 'Werk TTZ Leipheim · Linie 3')
+        +   it('Schicht', 'Frühschicht 06:00–14:00')
+        +   it('Datum', dateStr())
+        +   it('Uhrzeit', '<span class="js-clock">' + timeStr() + '</span>', 'accent')
+        + '</div></div>';
+    }
+
+    function cardHTML() {
+      return '<aside class="player-card">'
+        + '<div class="pc-title">Mein Fortschritt</div>'
+        + '<div class="pc-head"><span class="pc-ava">' + HEINZ_AVA + '</span>'
+        +   '<div><div class="pc-name">Heinz</div><div class="pc-role">Montage · Linie 3</div></div>'
+        +   '<span class="pc-level">Lvl 3</span></div>'
+        + '<div class="pc-block"><div class="pc-row"><span>Wochen-XP</span><span>80%</span></div>'
+        +   '<div class="pc-bar"><div class="pc-fill" style="width:80%"></div></div></div>'
+        + '<div class="pc-streak">🔥 3 Tage in Folge</div>'
+        + '<div class="pc-block"><div class="pc-row"><span>Tagesziel</span><span>18 / 24</span></div>'
+        +   '<div class="pc-bar"><div class="pc-fill alt" style="width:75%"></div></div>'
+        +   '<div class="pc-cap">24 Drohnen – 18 geschafft</div></div>'
+        + '</aside>';
+    }
+
+    // ── Demo-Ziele (vorerst nur Begrüßung) ──
+    var stripScreens = ['screen-produktionsdaten', 'screen-anleitung', 'screen-lobby',
+                        'screen-rennen', 'screen-level', 'screen-auswertung', 'screen-leaderboard'];
+    var cardTargets  = [];
+
+    stripScreens.forEach(function (id) {
+      var s = document.getElementById(id); if (!s) return;
+      var bar = s.querySelector('.shell-bar'); if (bar) bar.insertAdjacentHTML('afterend', stripHTML());
+    });
+    cardTargets.forEach(function (t) {
+      var host = document.querySelector('#' + t.screen + ' ' + t.host);
+      if (host) host.insertAdjacentHTML('beforeend', cardHTML());
+    });
+
+    // Mitlaufende Uhr (Datum bleibt für die Sitzung statisch)
+    setInterval(function () {
+      var t = timeStr();
+      document.querySelectorAll('.js-clock').forEach(function (el) { el.textContent = t; });
+    }, 1000);
+  })();
+  </script>
+
+
+  <!-- ══════════ Montageanleitung – integrierte Arbeitsanweisung ══════════ -->
+  <style>
+    .wi-card { max-width: 560px; margin: 0 auto; background: #fff; border: 1px solid #e3e6e8; border-radius: 8px; padding: clamp(16px,2.4vw,26px); box-shadow: 0 1px 2px rgba(0,0,0,.04); text-align: center; }
+    .wi-intro { font-size: clamp(.84rem,1.3vw,.95rem); color: #32363a; line-height: 1.55; margin: 0 0 10px; }
+    .wi-note { font-size: clamp(.84rem,1.3vw,.95rem); color: #6a6d70; margin: 0 0 6px; }
+    .wi-figure { text-align: center; margin: 6px 0 14px; }
+    .wi-figure svg,
+    .wi-figure img { width: 100%; max-width: 280px; height: auto; display: block; margin: 0 auto; }
+    .wi-steps-title { display: block; margin-bottom: 5px; color: #32363a; text-align: center; font-size: clamp(.9rem,1.4vw,1rem); }
+    .wi-steps { list-style-position: inside; padding-left: 0; line-height: 1.7; font-size: clamp(.84rem,1.3vw,.95rem); margin: 0; color: #32363a; text-align: center; }
+  </style>
+
+  <!-- ══════════ Anleitungs-Button + Overlay (Rennen) ══════════ -->
+  <style>
+    .race-manual-btn {
+      position: fixed; left: 16px; bottom: 16px; z-index: 55;
+      background: #fff; color: #0a6ed1; border: 1px solid #0a6ed1; border-radius: 24px;
+      padding: 9px 16px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 4px 16px rgba(0,0,0,.14);
+    }
+    .race-manual-btn:hover { background: #eef5fc; }
+    .manual-modal { position: fixed; inset: 0; background: rgba(20,30,41,.55); display: flex; align-items: center; justify-content: center; z-index: 80; padding: 20px; }
+    .manual-modal[hidden] { display: none; }
+    /* max-width 560→400: auf der Renn-Seite ist das nur eine kurze
+       Erinnerungshilfe (2 Arbeitsschritte), kein vollflächiges Dokument wie
+       auf der eigenständigen Anleitungs-Seite (screen-anleitung) — die nutzt
+       .wi-card/.pdf-page unverändert weiter, hier wird nur das Modal verkleinert. */
+    .manual-modal-card { background: #fff; border-radius: 10px; max-width: 400px; width: 100%; max-height: 85vh; overflow: auto; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+    .mm-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #e3e6e8; font-weight: 700; font-size: 13px; color: #32363a; position: sticky; top: 0; background: #fff; }
+    .mm-close { border: none; background: transparent; font-size: 13px; color: #6a6d70; cursor: pointer; width: 26px; height: 26px; border-radius: 6px; }
+    .mm-close:hover { background: #f1f3f4; }
+    .mm-body { padding: 12px 14px; }
+    .mm-body .pdf-meta { color: #6a6d70; font-size: 11px; border-bottom: 1px solid #e3e6e8; padding-bottom: 10px; margin-bottom: 10px; }
+    /* Nur innerhalb des Renn-Modals verkleinert (Selektor mit .manual-modal
+       Präfix) — die .wi-* Basisklassen bleiben für screen-anleitung unverändert. */
+    .manual-modal .wi-intro,
+    .manual-modal .wi-note,
+    .manual-modal .wi-steps { font-size: clamp(.72rem, 1.1vw, .8rem); }
+    .manual-modal .wi-intro { line-height: 1.45; margin-bottom: 8px; }
+    .manual-modal .wi-note { margin-bottom: 4px; }
+    .manual-modal .wi-figure { margin: 4px 0 10px; }
+    .manual-modal .wi-figure img { max-width: 190px; }
+    .manual-modal .wi-steps-title { font-size: clamp(.78rem, 1.2vw, .86rem); margin-bottom: 3px; }
+    .manual-modal .wi-steps { line-height: 1.5; }
+  </style>
+  <script>
+  (function () {
+    var modal = document.getElementById('manual-modal');
+    var openBtn = document.getElementById('btn-race-manual');
+    var closeBtn = document.getElementById('btn-manual-close');
+    if (!modal) return;
+    function open() { modal.hidden = false; }
+    function close() { modal.hidden = true; }
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+  })();
+  </script>
+
+  <!-- UI-Skalierung: mittlere Inhaltsfläche (.gc-inner) so skalieren, dass sie
+       auf großen Monitoren größer wirkt, aber IMMER komplett ohne Scrollen in
+       die verfügbare Fläche passt (kleinerer Faktor aus Breite & Höhe).
+       Basis 1512px (14") = 1.0; Header/Streifen/Nav bleiben normal. -->
+  <script>
+  (function () {
+    function fitActiveScreen() {
+      var screen = document.querySelector('.screen.game-screen.active');
+      if (!screen) return;
+      var el = screen.querySelector('.gc-inner');
+      if (!el) return;
+      var content = el.parentElement;            // .game-content
+      // erst zurücksetzen, dann natürliche Größe messen
+      el.style.transform = 'none';
+      el.style.marginBottom = '';
+      var cs = getComputedStyle(content);
+      var availW = content.clientWidth  - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var availH = content.clientHeight - parseFloat(cs.paddingTop)  - parseFloat(cs.paddingBottom);
+      var natW = el.offsetWidth, natH = el.offsetHeight;
+      if (!natW || !natH) return;
+      var sTarget = window.innerWidth / 1512;     // gewünschter „gleicher Look" nach Breite
+      var sFit    = Math.min(availW / natW, availH / natH);  // passt garantiert ohne Scrollen
+      var s = Math.min(sTarget, sFit, 1.7);
+      if (s < 0.5) s = 0.5;                        // Sicherheitsuntergrenze
+      // Standardkonformes transform:scale statt der non-standard CSS-Eigenschaft `zoom`.
+      // Grund: In Firefox ließ ein gezoomter Vorfahre die transform-Transitions der
+      // Renn-Lanes (.lane translateY) „springen" statt gleiten – die Animationen sahen
+      // dort falsch aus. transform:scale verhält sich in allen Browsern identisch.
+      // transform-origin oben-mittig + marginBottom-Ausgleich bilden das Reflow-
+      // Verhalten von zoom nach (kein zusätzlicher Scrollbereich, gleiche Optik).
+      el.style.transformOrigin = 'top center';
+      el.style.transform = 'scale(' + s + ')';
+      el.style.marginBottom = (natH * (s - 1)) + 'px';
+    }
+    // global verfügbar machen, damit die Spiel-Logik nach dem Aufbau nachskalieren kann
+    window.fitUiScale = fitActiveScreen;
+
+    window.addEventListener('resize', fitActiveScreen);
+    window.addEventListener('load', fitActiveScreen);
+    // nach jeder Navigation/Interaktion neu einpassen (Inhalte werden teils dynamisch aufgebaut)
+    document.addEventListener('click', function () { setTimeout(fitActiveScreen, 0); }, true);
+    document.addEventListener('keydown', function () { setTimeout(fitActiveScreen, 0); }, true);
+    fitActiveScreen();
+  })();
+  </script>
+
+  <!-- Soundeffekt für den Level-Aufstieg -->
+  <audio id="snd-levelup" preload="auto" src="sounds/levelup.mp3"></audio>
+  <!-- Loopende Wartemusik in der Lobby -->
+  <audio id="snd-lobby" preload="auto" loop src="sounds/lobby.mp3"></audio>
+  <!-- Klick-Sound für alle klickbaren Elemente -->
+  <audio id="snd-click" preload="auto" src="sounds/click.mp3"></audio>
+  <!-- Beep für den Lobby-Countdown: 3-2-1 = Scifi-Beep, LOS = Soft-Tone-Up -->
+  <audio id="snd-beep" preload="auto" src="sounds/beep.mp3"></audio>
+  <audio id="snd-go" preload="auto" src="sounds/go.mp3"></audio>
+  <script>
+  (function () {
+    var base = document.getElementById('snd-click');
+    if (!base) return;
+    // Auswahl aller klickbaren Steuerelemente
+    var SEL = 'button, [data-target], .hotspot, .shell-bar-icon-btn, .shell-bar-avatar, .lobby-card.is-you';
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest(SEL)) return;
+      // Klon erlauben überlappende, schnelle Klicks ohne Abschneiden
+      var a = base.cloneNode(true);
+      a.volume = 0.4;
+      try { a.play(); } catch (err) {}
+    }, true);
+  })();
+  </script>
+
+
+  <!-- ══════════ All-Time-Personal-Stats (Leaderboard) ══════════ -->
+  <script>
+  (function () {
+    var screen = document.getElementById('screen-leaderboard');
+    if (!screen) return;
+    var content = screen.querySelector('.game-content');
+    if (!content) return;
+
+    var HEINZ_AVA = '<img src="images/heinz_avatar.jpg" alt="Heinz">';
+
+    function stat(k, v) { return '<div class="sp-stat"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
+
+    var panel = document.createElement('aside');
+    panel.className = 'stats-panel';
+    panel.hidden = true;
+    panel.innerHTML =
+        '<button class="sp-close" type="button" aria-label="Schließen">&#10005;</button>'
+      + '<div class="sp-head"><span class="sp-ava">' + HEINZ_AVA + '</span>'
+      +   '<div><div class="sp-name">Heinz</div><div class="sp-sub">Montage · Linie 3</div></div></div>'
+      + '<div class="sp-title">All-Time-Statistiken</div>'
+      + stat('Schichten gesamt', '87')
+      + stat('Drohnen gesamt', '1.842')
+      + stat('Ø Drohnen / Schicht', '21,2')
+      + stat('Beste Schicht', '28 Drohnen')
+      + stat('Podestplätze', '34 ×')
+      + stat('Siege (1. Platz)', '11 ×')
+      + stat('Aktuelles Level', '4');
+    // Erzeugt einmalig einen Slot (.stats-panel-slot) mit derselben Breite/
+    // Zentrierung wie #lb-list vor der Liste und setzt das Panel hinein —
+    // das Panel richtet sich dadurch links an der Listenspalte aus (siehe
+    // .stats-panel-slot), nicht an .gc-inner. Sitzt weiterhin im normalen
+    // Textfluss, schiebt die Liste beim Öffnen also nach unten statt sie zu
+    // überlagern. Idempotent: spätere Aufrufe legen den Slot nicht erneut an.
+    function mountPanel() {
+      var list = document.getElementById('lb-list');
+      if (!list) { content.appendChild(panel); return; }
+      var slot = panel.parentNode;
+      if (!slot || !slot.classList.contains('stats-panel-slot')) {
+        slot = document.createElement('div');
+        slot.className = 'stats-panel-slot';
+        list.parentNode.insertBefore(slot, list);
+        slot.appendChild(panel);
+      } else if (slot.nextSibling !== list) {
+        list.parentNode.insertBefore(slot, list);
+      }
+    }
+    mountPanel();
+
+    function clearActive() {
+      document.querySelectorAll('.lb-row.you .lb-pic.active').forEach(function (p) { p.classList.remove('active'); });
+    }
+    function close() { panel.hidden = true; clearActive(); }
+
+    panel.querySelector('.sp-close').addEventListener('click', close);
+
+    document.addEventListener('click', function (e) {
+      var pic = e.target.closest ? e.target.closest('.lb-row.you .lb-pic') : null;
+      if (pic) {
+        if (panel.hidden) { mountPanel(); panel.hidden = false; clearActive(); pic.classList.add('active'); }
+        else { close(); }
+        return;
+      }
+      // Klick außerhalb des Panels schließt es
+      if (!panel.hidden && !(e.target.closest && e.target.closest('.stats-panel'))) close();
+    });
+
+    // Beim Verlassen des Leaderboard-Screens automatisch schließen
+    document.addEventListener('click', function () {
+      setTimeout(function () { if (!screen.classList.contains('active')) close(); }, 0);
+    });
+  })();
+  </script>
+
+
+  <!-- ══════════ Hilfe-Button (?) + Screen-Erklärungen ══════════ -->
+  <style>
+    .help-fab {
+      position: fixed; right: 16px; bottom: 16px; z-index: 70;
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: #0a6ed1; color: #fff; font-size: 22px; font-weight: 800; line-height: 1;
+      cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .help-fab:hover { background: #0854a0; }
+    .help-modal { position: fixed; inset: 0; background: rgba(20,30,41,.55); display: flex; align-items: center; justify-content: center; z-index: 90; padding: 20px; }
+    .help-modal[hidden] { display: none; }
+    .help-card { background: #fff; border-radius: 10px; max-width: 560px; width: 100%; max-height: 85vh; overflow: auto; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+    .help-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #e3e6e8; font-weight: 700; font-size: 16px; color: #32363a; position: sticky; top: 0; background: #fff; }
+    .help-eyebrow { display: block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #0a6ed1; margin-bottom: 2px; }
+    .help-close { border: none; background: transparent; font-size: 15px; color: #6a6d70; cursor: pointer; width: 30px; height: 30px; border-radius: 6px; flex: 0 0 auto; }
+    .help-close:hover { background: #f1f3f4; }
+    .help-body { padding: 18px; color: #32363a; font-size: 14px; line-height: 1.6; }
+    .help-body p { margin: 0 0 10px; }
+    .help-body ul { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; }
+    .help-body li { margin-bottom: 3px; }
+    .help-body .help-note { color: #6a6d70; font-size: 12.5px; border-top: 1px solid #eceff3; padding-top: 10px; margin-top: 4px; }
+  </style>
+
+  <button class="help-fab" id="help-fab" type="button" aria-label="Hilfe – Was passiert auf diesem Screen?">?</button>
+  <div class="help-modal" id="help-modal" hidden>
+    <div class="help-card">
+      <div class="help-head"><span><span class="help-eyebrow">Was passiert hier?</span><span id="help-title">Hilfe</span></span><button class="help-close" id="help-close" type="button" aria-label="Schließen">&#10005;</button></div>
+      <div class="help-body" id="help-body"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var HELP = {
+      'screen-produktionsdaten': {
+        t: 'Anleitung oder Lobby',
+        h: '<ul><li><b>&bdquo;Anleitung anzeigen&ldquo;</b> &ndash; falls du nochmal nachsehen m&ouml;chtest, wie es geht.</li><li><b>&bdquo;Zur Lobby&ldquo;</b> &ndash; wenn du alles im Kopf hast und direkt zu deinem Team willst.</li></ul>'
+      },
+      'screen-anleitung': {
+        t: 'Montageanleitung',
+        h: '<p>Diese Seite zeigt dir, wie das Typenschild angebracht wird.</p>'
+         + '<ul><li><b>&bdquo;Lobby &rarr;&ldquo;</b> &ndash; weiter zu deinem Team, wenn du fertig gelesen hast.</li></ul>'
+      },
+      'screen-lobby': {
+        t: 'Bereit melden',
+        h: '<ul><li><b>&bdquo;Bereit&ldquo;</b> (oder <b>Enter</b>) &ndash; damit meldest du dich startklar.</li></ul>'
+         + '<p>Deine Kollegen melden sich nach und nach selbst bereit. Sobald alle bereit sind, z&auml;hlt ein Countdown runter und die Schicht beginnt.</p>'
+      },
+      'screen-rennen': {
+        t: 'Das Rennen',
+        h: '<ul><li><b>Links</b>: dein aktueller Platz &ndash; die Reihenfolge &auml;ndert sich live.</li><li><b>Rechts</b>: wie viele Drohnen jeder schon gebaut hat.</li><li>Dein Balken ist <b style="color:#107e3e">gr&uuml;n</b>, die der Kollegen blau.</li><li><b>&bdquo;Anleitung&ldquo;</b> (unten links) &ndash; &ouml;ffnet jederzeit die Montageanleitung.</li><li><b>&bdquo;Weiter &rarr;&ldquo;</b> &ndash; erscheint am Schichtende und f&uuml;hrt zum Ergebnis.</li></ul>'
+      },
+      'screen-level': {
+        t: 'Level-Aufstieg',
+        h: '<p>Dein Wochenfortschritt f&uuml;llt sich und du steigst ein Level auf.</p>'
+         + '<ul><li><b>&bdquo;Zur Auswertung &rarr;&ldquo;</b> &ndash; zeigt dir das Schichtergebnis.</li></ul>'
+      },
+      'screen-auswertung': {
+        t: 'Auswertung',
+        h: '<p>Podest der besten drei und die Rangliste mit den gebauten Drohnen &ndash; deine Zeile ist hervorgehoben.</p>'
+         + '<ul><li><b>&bdquo;Leaderboard &rarr;&ldquo;</b> &ndash; weiter zur Gesamtauswertung.</li></ul>'
+      },
+      'screen-leaderboard': {
+        t: 'Gesamtwertung',
+        h: '<p>Deine Schichtpunkte kommen oben drauf: <b>Platz 1 = 25; 2 = 18; 3 = 12</b> (nur die ersten drei). Dein Zuwachs ist gr&uuml;n mit <b>&bdquo;+X&ldquo;</b> markiert.</p>'
+         + '<ul><li>Klicke auf deinen eigenen Avatar (<b>Heinz</b>), um deine pers&ouml;nlichen All-Time-Statistiken einzublenden.</li>'
+         + '<li><b>&bdquo;N&auml;chste Schicht&ldquo;</b> &ndash; startet die n&auml;chste Schicht.</li></ul>'
+      }
+    };
+
+    var modal = document.getElementById('help-modal');
+    var titleEl = document.getElementById('help-title');
+    var bodyEl = document.getElementById('help-body');
+
+    function activeId() { var s = document.querySelector('.screen.active'); return s ? s.id : null; }
+    function openHelp() {
+      var info = HELP[activeId()] || { t: 'Hilfe', h: '<p>F&uuml;r diesen Screen ist keine Erkl&auml;rung hinterlegt.</p>' };
+      titleEl.textContent = info.t;
+      bodyEl.innerHTML = info.h;
+      modal.hidden = false;
+    }
+    function closeHelp() { modal.hidden = true; }
+
+    var fab = document.getElementById('help-fab');
+    // Auf der allerersten Seite (Einstieg) keinen Hilfe-Button zeigen – dort erklärt der rote Kasten
+    function updateHelpFab() { fab.style.display = (activeId() === 'screen-entry') ? 'none' : 'flex'; }
+
+    fab.addEventListener('click', openHelp);
+    document.getElementById('help-close').addEventListener('click', closeHelp);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeHelp(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeHelp(); });
+
+    // Sichtbarkeit nach jeder Navigation aktualisieren
+    document.addEventListener('click', function () { setTimeout(updateHelpFab, 0); }, true);
+    document.addEventListener('keydown', function () { setTimeout(updateHelpFab, 0); }, true);
+    updateHelpFab();
+  })();
+  </script>
+
+</body>
+</html>

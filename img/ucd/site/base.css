@@ -1,0 +1,899 @@
+/* ==========================================================================
+   base.css
+   Gemeinsame Basis-Styles für die Team-Website (Homepage, Über-uns, 4 Subgroups)
+   ==========================================================================
+   Diese Datei enthält alle globalen Design-Variablen (Farben, Schriften,
+   Abstände, Radien) sowie grundlegende Basis-Styles (Reset, Typografie,
+   Buttons, Bilder/Cards, Navigation, Footer), die auf JEDER Seite gelten.
+
+   WICHTIG für alle Subgroups:
+   Bitte verwendet für eigene Unterseiten IMMER die hier definierten
+   CSS-Variablen (z. B. var(--color-primary), var(--space-md) ...) statt
+   eigener/neuer Werte, damit die Website optisch konsistent bleibt.
+   Bindet base.css auf jeder Seite VOR eurem eigenen Stylesheet ein.
+
+   Seiten-spezifische Styles (z. B. Homepage-Hero/Process/Cases) gehören
+   NICHT hierher, sondern in die jeweilige Seiten-CSS-Datei (z. B. home.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Google Fonts Import
+   --------------------------------------------------------------------------
+   Hinweis: Dieser @import lädt die Fonts zwar auch, für beste Performance
+   sollten Figtree und Space Grotesk zusätzlich direkt im <head> jeder
+   HTML-Seite per <link rel="preconnect"> und <link rel="stylesheet">
+   eingebunden werden (siehe Beispiel am Ende dieser Datei / im Chat).
+   -------------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+/*
+  ============================================================
+  HINWEIS ZUR ENTSTEHUNG DES QUELLCODES
+  ============================================================
+  Der vorliegende Quellcode (HTML, CSS und JavaScript) wurde
+  vollständig mittels generativer KI (Claude Code, Anthropic via Integration in VS Code)
+  erstellt. Sämtliche Code-Zeilen dieser Datei stammen aus der
+  KI-generierten Ausgabe; eine manuelle Erstellung oder
+  Bearbeitung des Codes durch das Team fand nicht statt.
+
+  Verantwortlich für Konzeption, Anforderungen, Prompts sowie
+  Überprüfung und Weiterentwicklung der generierten Ergebnisse:
+ Treß, Smilla und Döring, Marie und Diken, Gamze
+
+  Dieser Hinweis dient der Transparenz im Rahmen des Kurses
+  "User-Centered Design & Development" (Prof. Dr. Andrea
+  Kohlhase, HNU), Sommersemester 2026, IMUK 5.
+  ============================================================
+*/
+/* --------------------------------------------------------------------------
+   CSS-Variablen (Design Tokens)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Farben */
+  --color-primary: #fe6b15;        /* Hauptfarbe der Website (Orange) */
+  --color-primary-hover: #e25a0c;  /* Hover-Zustand für Primary-Elemente/Buttons */
+  --color-primary-light: #fff1e6;  /* Helle Variante, z. B. für Hintergründe/Badges */
+  --color-white: #ffffff;
+  --color-text: #1a1a1a;           /* Standard-Textfarbe (Fließtext, Überschriften auf Weiß) */
+  --color-text-muted: #4d4d4d;     /* Gedämpfte Textfarbe, z. B. für Subtexte */
+
+  /* Fonts */
+  --font-body: 'Figtree', sans-serif;         /* Fließtext-Schrift */
+  --font-heading: 'Space Grotesk', sans-serif; /* Überschriften-Schrift */
+
+  /* Font-Größen (responsive via clamp(): min, bevorzugt in vw, Desktop-Max) */
+  --fs-hero: clamp(2.5rem, 8vw, 8rem);     /* 128px Desktop – NUR für die Hero-Headline (.hero-title) */
+  --fs-h2: clamp(2rem, 5vw, 4rem);         /* 64px Desktop */
+  --fs-h3: clamp(1.5rem, 3vw, 2.5rem);     /* 40px Desktop */
+  --fs-h4: clamp(1.25rem, 2vw, 1.75rem);   /* 28px Desktop */
+  --fs-body: 1.125rem;                     /* 18px – Fließtext */
+  --fs-small: 0.875rem;                    /* 14px – Kleingedrucktes, Labels */
+
+  /* Spacing-Skala (für margin/padding/gap – bitte konsistent verwenden) */
+  --space-xs: 8px;
+  --space-sm: 16px;
+  --space-md: 24px;
+  --space-lg: 48px;
+  --space-xl: 96px;
+
+  /* Radius-Skala */
+  --radius-btn: 30px;    /* Abrundung für Buttons */
+  --radius-image: 20px;  /* Abrundung für Bilder und Cards */
+  --radius-sm: 12px;     /* Abrundung für Badges, Inputs, kleine Elemente */
+
+  /* Sonstiges */
+  --transition: 0.2s ease;                     /* Standard-Übergang für Hover/Fokus-Effekte */
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08); /* Standard-Schatten für Cards */
+  --content-max-width: 1200px;                 /* Maximale Inhaltsbreite (.container) */
+}
+
+/* --------------------------------------------------------------------------
+   Globale Basis-Styles
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  background: var(--color-white);
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Zentrales Scroll-Animations-System
+   Ein IntersectionObserver beobachtet alle ".animate-on-scroll"-Elemente;
+   je nach data-animation wird eine der drei Varianten unten ausgelöst.
+   Implementiert in der jeweiligen Seiten-JS-Datei (siehe z. B. home.js:
+   initScrollAnimations).
+   -------------------------------------------------------------------------- */
+
+/* 1) Fly-in + Scale-up: Karten, Sektions-Blöcke, Prozess-Punkte */
+.animate-on-scroll[data-animation="fly-in"] {
+  opacity: 0;
+  transform: scale(0.8) translateY(40px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-on-scroll[data-animation="fly-in"].is-visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* 2) Typewriter: das jeweilige Seiten-JS zerlegt den Text in .char-Spans,
+   die hier einzeln (nacheinander per JS) eingeblendet werden. */
+.animate-on-scroll[data-animation="typewriter"] .char {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.animate-on-scroll[data-animation="typewriter"] .char.is-visible {
+  opacity: 1;
+}
+
+/* 3) Count-up: keine eigene CSS-Animation nötig, das jeweilige Seiten-JS
+   schreibt den hochzählenden Zahlenwert direkt in den Textinhalt. */
+
+/* Überschriften nutzen standardmäßig die Heading-Font und Primärfarbe */
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  color: var(--color-primary);
+  margin: 0 0 var(--space-sm) 0;
+}
+
+/* Hero-Headline: großes H1 innerhalb des Hero-Bereichs, weiße Schrift
+   (da der Hero-Hintergrund var(--color-primary) ist) */
+.hero-title {
+  font-size: var(--fs-hero);
+  color: var(--color-white);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+}
+
+h3 {
+  font-size: var(--fs-h3);
+}
+
+h4 {
+  font-size: var(--fs-h4);
+}
+
+/* Container: zentriert Inhalte und begrenzt die Breite auf großen Screens */
+.container {
+  max-width: var(--content-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--space-md);
+  padding-right: var(--space-md);
+}
+
+/* --------------------------------------------------------------------------
+   Navigation, Hero, Footer
+   --------------------------------------------------------------------------
+   Alle drei Bereiche teilen sich Hintergrund- und Textfarbe (Primary/Weiß).
+   -------------------------------------------------------------------------- */
+.navbar,
+.hero,
+.footer,
+.site-header {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.navbar a,
+.hero a,
+.footer a,
+.site-header a {
+  color: var(--color-white);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.navbar a:hover,
+.hero a:hover,
+.footer a:hover,
+.site-header a:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+/* Gefüllter Primär-Button (z. B. Call-to-Action) */
+.btn-primary {
+  display: inline-block;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-btn);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* Umrandeter Sekundär-Button (z. B. weniger wichtige Aktion) */
+.btn-secondary {
+  display: inline-block;
+  background-color: var(--color-white);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-btn);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* Sichtbarer Fokus-Ring für beide Buttons (wichtig für Tastaturnavigation/Barrierefreiheit) */
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 3px solid var(--color-primary-hover);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Bilder & Cards
+   -------------------------------------------------------------------------- */
+
+/* Standard-Bilder: abgerundete Ecken, füllen ihren Rahmen ohne Verzerrung */
+img {
+  border-radius: var(--radius-image);
+  object-fit: cover;
+  max-width: 100%;
+  display: block;
+}
+
+/* Card-Komponente, z. B. für Team-/Subgroup-Vorschauen */
+.card {
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-image);
+  padding: var(--space-md);
+}
+
+/* --------------------------------------------------------------------------
+   Site Header / Navigation (team-weit auf jeder Seite nutzbar)
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid transparent;
+  transition: box-shadow var(--transition), border-color var(--transition);
+}
+
+.site-header.is-solid {
+  box-shadow: var(--shadow-card);
+  border-bottom-color: var(--color-primary-hover);
+}
+
+.site-header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-top: var(--space-sm);
+  padding-bottom: var(--space-sm);
+}
+
+/* Logo wird absolut positioniert, damit es unabhängig von der Breite der
+   Nav-Punkte links/rechts horizontal mittig in der Navbar bleibt. */
+.logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  display: block;
+  height: 36px;
+  width: auto;
+  border-radius: 0;
+}
+
+.nav-list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-list a {
+  font-weight: 600;
+  font-size: var(--fs-small);
+  padding: var(--space-xs) 2px;
+  text-transform: uppercase;
+}
+
+/* "The Line"-Dropdown im Hauptmenü */
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: var(--space-xs) 2px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  color: var(--color-white);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+/* An ".nav-dropdown" (statt nur am Trigger) gebunden, damit der "aktive"
+   Look (Abdunklung + Unterstreichung) bestehen bleibt, solange man sich
+   irgendwo im Dropdown befindet — auch unten im Menü, nicht nur direkt auf
+   "The Line" selbst. Verlässt man den ganzen Bereich, geht beides wieder
+   in den Ausgangszustand zurück. Gleiche Selektor-Gruppe wie beim Öffnen
+   des Menüs (.nav-dropdown-menu), damit beides synchron bleibt. */
+.nav-dropdown:hover .nav-dropdown-trigger,
+.nav-dropdown:focus-within .nav-dropdown-trigger,
+.nav-dropdown.is-open .nav-dropdown-trigger {
+  opacity: 0.75;
+}
+
+/* Nur der Textteil wird unterstrichen (nicht der Caret-Pfeil daneben) —
+   dafür sitzt "The Line" in einem eigenen Span statt direkt im Button.
+   Erst im aktiven Zustand sichtbar, nicht im Ruhezustand. */
+.nav-dropdown-label {
+  text-underline-offset: 3px;
+}
+
+.nav-dropdown:hover .nav-dropdown-label,
+.nav-dropdown:focus-within .nav-dropdown-label,
+.nav-dropdown.is-open .nav-dropdown-label {
+  text-decoration: underline;
+}
+
+.nav-dropdown-caret {
+  font-size: 0.7em;
+  transition: transform var(--transition);
+}
+
+.nav-dropdown.is-open .nav-dropdown-caret {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-xs);
+  list-style: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: var(--space-sm);
+  min-width: 220px;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-image);
+  /* Kräftigerer, weicherer Schatten als --shadow-card (die ist für weiße
+     Cards auf weißem Grund gedacht) — das Dropdown soll über allen
+     Hintergründen (Navbar, Hero, weißer Content) sichtbar "schweben". */
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+  padding: var(--space-sm);
+  z-index: 50;
+}
+
+.nav-dropdown-menu a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-white);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+/* Ersetzt den nativen Listenpunkt (der bei list-style:none wegfällt) durch
+   einen kleinen Ring, der dank display:flex+gap auf dem Link direkt neben
+   seinem Text sitzt statt wie ein loses Element davor zu wirken. currentColor
+   sorgt dafür, dass der Ring im Hover automatisch mit dem Text mitfärbt. */
+.nav-dropdown-menu a::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+.nav-dropdown-menu a:hover,
+.nav-dropdown-menu a:focus-visible {
+  color: var(--color-primary);
+  background-color: var(--color-white);
+  opacity: 1;
+  text-decoration: none;
+}
+
+.nav-dropdown.is-open .nav-dropdown-menu {
+  display: flex;
+}
+
+/* Ab Desktop-Breite bleibt das Dropdown permanent im Layout und wird über
+   Opacity/Transform ein- bzw. ausgeblendet (statt display:none/flex), damit
+   das Öffnen/Schließen sanft animiert werden kann (Fade + leichtes
+   Slide-Down). Auf Mobile bleibt die einfache display-Umschaltung aktiv,
+   damit das geschlossene Dropdown keinen leeren Platz im gestapelten
+   Menü hinterlässt. */
+@media (min-width: 901px) {
+  .nav-list {
+    flex: 1;
+  }
+
+  /* Unsichtbare Platzhalter-Elemente, die "The Crew" und "The Line" nah ans
+     zentrierte Logo heranziehen, statt sie an die äußeren Ränder der Navbar
+     zu drücken: je ein flexibler Spacer links von "The Crew" und rechts von
+     "The Line" (beide gleich groß, dadurch bleibt die Crew/Logo/Line-Gruppe
+     mittig) plus eine feste Lücke in Logo-Breite zwischen "The Crew" und
+     "The Line", damit das absolut positionierte Logo dort Platz hat. */
+  .nav-spacer {
+    flex: 1;
+  }
+
+  .nav-cta-ghost {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .nav-logo-slot {
+    flex: 0 0 320px;
+  }
+
+  /* Zusätzlicher Außenabstand zum rechten Navbar-Rand, damit der Button
+     nicht am Rand "klebt" (kommt zum bestehenden Container-Padding dazu). */
+  .nav-list a.nav-cta {
+    margin-right: var(--space-sm);
+  }
+
+  .nav-dropdown-menu {
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity var(--transition), transform var(--transition), visibility var(--transition);
+  }
+
+  /* Unsichtbare Brücke über die "margin-top"-Lücke zwischen Trigger und
+     Dropdown: ohne sie verlässt die Maus beim diagonalen Runterfahren kurz
+     ".nav-dropdown" (weder Trigger noch Menü sind an dieser Stelle
+     hoverbar), wodurch :hover verloren geht und das Menü zuklappt, bevor
+     die Maus es erreicht. Erbt pointer-events von .nav-dropdown-menu
+     (none im Ruhezustand, auto sobald geöffnet), ist also nur aktiv,
+     während das Dropdown tatsächlich offen/am Öffnen ist. */
+  .nav-dropdown-menu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(-1 * var(--space-sm));
+    height: var(--space-sm);
+  }
+
+  .nav-dropdown:hover .nav-dropdown-menu,
+  .nav-dropdown:focus-within .nav-dropdown-menu,
+  .nav-dropdown.is-open .nav-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+/* Nav-CTA-Button — kompaktere Variante von .btn-secondary (kleineres Padding
+   und kleinere Font-Size als der Basis-Button), damit er proportional zur
+   restlichen, eher schlanken Navbar wirkt statt sie zu dominieren. Radius
+   und Border kommen unverändert von .btn-secondary. Der Selektor
+   ".nav-list a.nav-cta" braucht mehr Spezifität als ".nav-list a" (das
+   sonst Font-Size/Padding/Font-Weight der Nav-Links erzwingen würde) und
+   mehr als ".nav-cta" allein.
+   Eigene Ruhezustand-Farbe nötig, da die geteilte Regel ".site-header a"
+   sonst weißen (unsichtbaren) Text auf dem weißen Button-Hintergrund
+   erzwingen würde. Der Hover-Zustand wird bewusst NICHT von
+   .btn-secondary:hover übernommen (das würde den Button orange auf der
+   bereits orangenen Navbar praktisch unsichtbar machen), sondern eigens
+   auf transparenten Hintergrund + weiße Outline umgestellt. */
+.nav-list a.nav-cta {
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--fs-small);
+  font-weight: normal;
+}
+
+.site-header .nav-cta {
+  color: var(--color-primary);
+}
+
+.nav-list a.nav-cta:hover,
+.nav-list a.nav-cta:focus-visible {
+  background-color: transparent;
+  border-color: var(--color-white);
+  color: var(--color-white);
+  opacity: 1;
+  text-decoration: none;
+}
+
+/* Hamburger-Button, standardmäßig versteckt (nur < 900px sichtbar, siehe Media Query) */
+.nav-toggle {
+  display: none;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-sm);
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nav-toggle-bar {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 2px;
+  background-color: var(--color-white);
+}
+
+.nav-toggle-bar::before,
+.nav-toggle-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 2px;
+  background-color: var(--color-white);
+  transition: transform var(--transition);
+}
+
+.nav-toggle-bar::before { top: -6px; }
+.nav-toggle-bar::after { top: 6px; }
+
+@media (max-width: 900px) {
+  .nav-toggle {
+    display: flex;
+    margin-left: auto;
+  }
+
+  .nav-list {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background-color: var(--color-primary);
+    border-top: 1px solid var(--color-primary-hover);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .nav-list.is-open {
+    display: flex;
+  }
+
+  /* Nur für die Desktop-Zentrierung um das Logo gedacht (siehe
+     @media min-width:901px) — auf Mobile ausblenden, sonst entstehen
+     leere Lücken im gestapelten Menü. */
+  .nav-spacer,
+  .nav-logo-slot,
+  .nav-cta-ghost {
+    display: none;
+  }
+
+  .nav-list a,
+  .nav-dropdown-trigger {
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .nav-dropdown {
+    width: 100%;
+  }
+
+  .nav-dropdown-menu {
+    position: static;
+    box-shadow: none;
+    background-color: transparent;
+    padding: 0 0 0 var(--space-md);
+    margin-top: 0;
+  }
+
+  .nav-dropdown-menu a {
+    color: var(--color-white);
+    border-bottom: none;
+    /* überschreibt "justify-content: space-between" von ".nav-list a"
+       (dort für Trigger/Caret-Ausrichtung gedacht) — hier soll der Ring
+       dicht am Text bleiben statt an den linken Rand zu springen. */
+    justify-content: flex-start;
+  }
+
+  .nav-dropdown-menu a:hover,
+  .nav-dropdown-menu a:focus-visible {
+    color: var(--color-white);
+    background-color: transparent;
+    opacity: 0.75;
+    text-decoration: underline;
+  }
+
+  .nav-cta {
+    margin-top: var(--space-sm);
+    text-align: center;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Footer (.site-footer) — team-weit auf jeder Seite nutzbar
+   --------------------------------------------------------------------------
+   4 Elemente (Logo / Pages / The Line / Contact) als kompakte, zentrierte
+   Gruppe statt über die volle Breite gestreckt — plus untere Zeile
+   (Copyright + Impressum, ebenfalls zentriert).
+   Mobile (< 768px): gestapelt & zentriert.
+   Ab 768px (Tablet + Desktop): nebeneinander, als Gruppe mittig im Footer.
+
+   Safari-Hinweis: Es wird bewusst KEIN Flexbox-"gap" verwendet, sondern
+   margin für die Abstände zwischen Spalten/Links/Bottom-Elementen – so
+   funktioniert das Layout auch in älteren Safari-Versionen zuverlässig.
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-lg);
+  /* Safari rendert Schrift auf farbigen Flächen sonst oft zu fett */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Wrapper für Logo + die 3 Spalten */
+.footer-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .footer-container {
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+.footer-col {
+  margin-bottom: var(--space-lg);
+}
+
+.footer-col:last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .footer-col {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+    margin-right: var(--space-xl);
+  }
+
+  .footer-col:last-child {
+    margin-right: 0;
+  }
+}
+
+/* SPALTE 1: Logo (FrontLINER_Logo_white.svg – umgefärbte Variante für dunklen/orangenen Hintergrund).
+   height:44px ergibt bei der zugeschnittenen viewBox (siehe Assets/FrontLINER_Logo_white.svg)
+   eine Breite von ca. 280px, wie ursprünglich mit der alten, unbeschnittenen viewBox bei 200px
+   Höhe beabsichtigt — die alten 200px stammten noch von vor dem viewBox-Zuschnitt und ließen
+   das Logo zuletzt ca. 4,5x zu breit rendern. */
+.footer-logo-img {
+  height: 44px;
+  width: auto;
+  /* Bild-Standardstyles (border-radius/object-fit) für normale Fotos gelten
+     hier nicht sinnvoll, deshalb für das Logo gezielt zurücksetzen */
+  border-radius: 0;
+  object-fit: contain;
+}
+
+/* Überschriften "PAGES" / "CONTACT" – gemeinsamer Stil für beide Spalten-Titel */
+.footer-heading {
+  display: block;
+  font-family: var(--font-heading);
+  color: var(--color-white);
+  font-size: var(--fs-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+  margin-bottom: var(--space-sm);
+}
+
+/* SPALTE 2: Seitenlinks (vertikale Liste ohne Aufzählungszeichen) */
+.footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-links li {
+  margin-bottom: var(--space-xs);
+}
+
+.footer-links li:last-child {
+  margin-bottom: 0;
+}
+
+.footer-links a {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  color: var(--color-white);
+  text-decoration: none;
+  transition: var(--transition);
+  -webkit-transition: var(--transition);
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+  opacity: 0.75;
+}
+
+/* SPALTE 3: Kontakt / Social-Icon
+   Rundes Icon-Button (dezenter halbtransparenter Kreis hinter dem Icon),
+   angelehnt an gängige Footer-Referenzen mit runden Social-Buttons. */
+.footer-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.15);
+  color: var(--color-white);
+  transition: var(--transition);
+  -webkit-transition: var(--transition);
+}
+
+.footer-social:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+  -webkit-transform: scale(1.1);
+}
+
+/* Untere Zeile: Trennlinie + Copyright/Imprint */
+.footer-bottom-container {
+  margin-top: var(--space-lg);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  padding-top: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .footer-bottom {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    text-align: left;
+  }
+}
+
+.footer-copyright {
+  font-size: var(--fs-small);
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 var(--space-xs) 0;
+}
+
+@media (min-width: 768px) {
+  .footer-copyright {
+    margin: 0 var(--space-sm) 0 0;
+  }
+}
+
+/* Steht in der unteren Zeile, im Slot unter Spalte 2 (Pages/About Us) */
+.footer-legal {
+  display: inline-block;
+  font-size: var(--fs-small);
+  color: var(--color-white);
+  text-decoration: underline;
+  transition: var(--transition);
+  -webkit-transition: var(--transition);
+}
+
+.footer-legal:hover {
+  opacity: 0.75;
+}
+
+/* --------------------------------------------------------------------------
+   Scroll-to-Top-Button (.scroll-top-btn) — team-weit auf jeder Seite nutzbar
+   --------------------------------------------------------------------------
+   Markup lebt auf der jeweiligen Seite (z. B. am Ende von <body>), Sichtbarkeit
+   nach Scroll-Position wird per base.js über die Klasse ".is-visible"
+   gesteuert (siehe initScrollTopButton in base.js).
+   -------------------------------------------------------------------------- */
+.scroll-top-btn {
+  display: none;
+  position: fixed;
+  bottom: var(--space-md);
+  right: var(--space-md);
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-white);
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  z-index: 60;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.scroll-top-btn.is-visible {
+  display: flex;
+}
+
+.scroll-top-btn:hover,
+.scroll-top-btn:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.34);
+}
+
+.scroll-top-btn:focus-visible {
+  outline: 3px solid var(--color-primary-hover);
+  outline-offset: 2px;
+}
+
+.scroll-top-btn svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  color: var(--color-primary);
+}
