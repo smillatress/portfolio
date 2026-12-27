@@ -254,6 +254,9 @@ main>section.on{display:block;animation:fade .7s var(--ease)}
 .ct2-h p{margin:0;font-size:clamp(17px,1.5vw,21px);max-width:40ch;color:#333}
 .ct2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:start;padding-bottom:120px}
 @media(max-width:900px){.ct2{grid-template-columns:1fr}}
+.ct2.solo{grid-template-columns:1fr}
+.solo .ct2-side{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:start}.solo .ct2-side .cf{margin-top:-14px}
+@media(max-width:900px){.solo .ct2-side{grid-template-columns:1fr;gap:24px}.solo .ct2-side .cf{margin-top:0}}
 .pad{border:1px solid var(--ink);border-radius:18px;padding:clamp(14px,1.6vw,20px);background:var(--bg)}
 .pad-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .pad-top b{font-weight:500;font-size:clamp(18px,1.6vw,22px);letter-spacing:-.03em}
@@ -608,8 +611,9 @@ footer{padding:16px 0 26px}footer .wrap{align-items:center}
     <h1>Say hello<i class="d"></i></h1>
     <p>Questions, projects or just a hello: write me anytime.</p>
    </div>
-   <div class="ct2">
-    <div class="pad">
+   <div class="ct2 solo">
+    <!-- doodle pad hidden for now: remove "hidden" here and "solo" above to bring it back -->
+    <div class="pad" hidden>
      <div class="pad-top"><b>Leave me a doodle</b><span id="padPrompt">a flower, a mountain, a smile…</span></div>
      <div class="pad-cv"><canvas id="cv" aria-label="Drawing canvas: draw with your mouse or finger"></canvas></div>
      <div class="pad-bar">
@@ -618,16 +622,16 @@ footer{padding:16px 0 26px}footer .wrap{align-items:center}
      </div>
     </div>
     <div class="ct2-side">
-     <span class="lbl">Email</span>
+     <div><span class="lbl">Email</span>
      <a class="mail" href="mailto:smillatress@icloud.com">smillatress@icloud.com</a>
-     <div class="row"><button class="ul" id="copyMail">Copy email</button><a class="ul" href="https://www.linkedin.com/in/smilla-tre%C3%9F/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
-     <form class="cf" id="cf" novalidate>
+     <div class="row"><button class="ul" id="copyMail">Copy email</button><a class="ul" href="https://www.linkedin.com/in/smilla-tre%C3%9F/" target="_blank" rel="noopener">LinkedIn ↗</a></div></div>
+     <div><form class="cf" id="cf" novalidate>
       <label><span class="lbl">Name</span><input id="from" autocomplete="name"></label>
       <label><span class="lbl">Email</span><input id="reply" type="email" autocomplete="email"></label>
       <label><span class="lbl">Message</span><textarea id="msg" rows="4"></textarea></label>
       <button class="pill" type="submit">Send message</button>
      </form>
-     <p id="note" aria-live="polite"></p>
+     <p id="note" aria-live="polite"></p></div>
     </div>
    </div>
   </div>
