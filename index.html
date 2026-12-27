@@ -718,7 +718,7 @@ const ph=(art,tone,label='Photo placeholder')=>`<div class="img" style="--tone:$
 
 /* ---------- projects (placeholders, filled in one by one) ---------- */
 const P=[
- {id:'adidas-campaign',t:'Adidas Spec Campaign',c:'photography',y:'2026',img:'img/adidas/thumb.jpg',album:{dir:'img/adidas/',n:32,cover:27,back:10}},
+ {id:'adidas-campaign',t:'Adidas Spec Campaign',c:'photography',y:'2026',img:'img/adidas/thumb.jpg',album:{dir:'img/adidas/',n:32,cover:26,back:10}},
  {id:'catch-your-bug',t:'Catch Your Bug',c:'ux',y:'2024/25',img:'img/cyb/thumb.jpg',k:'Media design project, HNU · Grade 1.3',cs:'cyb',s:'A complete rebrand for an insect-snack start-up: new logo, corporate design, print and an online shop, all documented in a 35-page style guide.'},
  {id:'patricia-phillips',t:'Patricia Phillips Coaching',c:'ux',y:'2026',img:'img/pp/thumb.jpg',k:'Media Design III, HNU · Grade 1.3',r:'UX, visual design, Figma components',cs:'pp',s:'A full redesign of a coach’s website, every page for desktop and mobile, for a real client. She chose our design, and her live site is now built on it.'},
  {id:'liqui-moly',t:'Liqui Moly Love Brand',c:'marketing',y:'2026',img:'img/lm/thumb.jpg',k:'Communication Project, HNU · Grade 1.0',cs:'lm',s:'How do you make people love a motor oil? Our answer: a community app that turns Liqui Moly from something in the boot into part of who drivers are.'},
@@ -1013,7 +1013,7 @@ const zigzag=(cs,title)=>{const st=projBody.querySelector('.story');if(!st||!ZZ[
 const heroCheck=()=>{const h=view==='project'&&projBody.querySelector('.ph-hero,.al:not([hidden])');document.body.classList.toggle('on-hero',!!h&&scrollY<h.offsetHeight-60);document.body.classList.toggle('hero-ink',!!h&&!!h.querySelector('[data-ink]'))};
 addEventListener('scroll',heroCheck,{passive:true});
 /* ---------- photo page: no text, just the photos ---------- */
-const alSrc=(p,i,k='')=>p.album.dir+k+String(i+1).padStart(2,'0')+'.jpg';
+const alSrc=(p,i,k='')=>p.album.dir+k+String(i+1).padStart(2,'0')+'.jpg?2';
 const albumHTML=p=>`<h1 class="sr">${esc(p.t)}</h1>
  <div class="ag" id="ag"><div class="ag-g">${[...Array(p.album.n)].map((_,i)=>`<button data-i="${i}" aria-label="Open photo ${i+1} of ${p.album.n}"><img src="${alSrc(p,i,'t')}" width="960" height="1440" alt="${esc(p.t)}, photo ${i+1}" decoding="async"></button>`).join('')}</div></div>
  <div class="al" id="al" hidden><div class="al-st"><canvas id="alC" role="img" aria-label="${esc(p.t)}, photo book"></canvas></div></div>
