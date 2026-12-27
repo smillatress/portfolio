@@ -355,6 +355,8 @@ body.alb header{transition:opacity .3s}body.lbo header{opacity:0}
 body.on-hero header{background:none;mix-blend-mode:difference;color:#fff}
 body.on-hero header .logo i{outline-color:#fff}
 body.on-hero.hero-ink header{mix-blend-mode:normal}
+body.on-hero.alb header{mix-blend-mode:normal;color:var(--ink)}
+body.on-hero.alb header .logo i{outline-color:var(--ink)}
 /* zigzag: text beside image, alternating */
 .zz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,80px);align-items:center;margin-bottom:clamp(56px,8vw,120px)}
 .zz.flip{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
@@ -752,7 +754,7 @@ document.querySelectorAll('.list').forEach(l=>{
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;tx=mx+40;ty=my-127;cur.style.opacity=1});
 addEventListener('mouseover',e=>cur.classList.toggle('big',!!e.target.closest('a,button,input,textarea')));
 (function loop(){px+=(tx-px)*.12;py+=(ty-py)*.12;cx+=(mx-cx)*.35;cy+=(my-cy)*.35;
- cur.style.transform=`translate(${cx}px,${cy}px)`;
+ if(Math.abs(mx-cx)+Math.abs(my-cy)>.05)cur.style.transform=`translate(${cx}px,${cy}px)`;
  if(peekOn)peek.style.transform=`translate(${Math.min(px,innerWidth-400)}px,${Math.max(80,Math.min(py,innerHeight-270))}px)`;
  requestAnimationFrame(loop)})();
 
@@ -1021,30 +1023,31 @@ const albumHTML=p=>`<h1 class="sr">${esc(p.t)}</h1>
 let albOff=null; /* cleans up when the page is left */
 const gridInit=p=>{const ag=document.getElementById('ag'),seg=document.getElementById('alS'),al=document.getElementById('al'),its=[...ag.querySelectorAll('button')],ims=its.map(b=>b.firstChild),N=its.length;
  const off=[];albOff=()=>{off.forEach(f=>f());albOff=null};
+ let stop=null;const hi=[];
  /* small files first, the sharper ones as soon as a photo gets close */
- const sharp=i=>{const im=ims[i];if(im.dataset.m)return;im.dataset.m=1;const x=new Image();x.src=alSrc(p,i,'m');x.decode().then(()=>{im.src=x.src},()=>{})};
+ const sharp=i=>{const im=ims[i];if(im.dataset.m)return;im.dataset.m=1;const x=new Image();x.src=alSrc(p,i,'m');x.decode().then(()=>{im.src=x.src;if(stop&&window.createImageBitmap)createImageBitmap(x).then(b=>hi[i]=b,()=>{})},()=>{})};
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sharp(+e.target.dataset.i);io.unobserve(e.target)}}),{rootMargin:'900px 0px'});
  off.push(()=>io.disconnect());
  /* intro: the whole grid tiny and far away, then the camera flies in */
- let stop=null;off.push(()=>stop&&stop());
+ off.push(()=>stop&&stop());
  const intro=from=>{if(still||scrollY>10){its.forEach(b=>io.observe(b));return}
   const cv=document.createElement('canvas');cv.className='ag-z';ag.append(cv);ag.classList.add('wait');seg.classList.add('wait');
   const c=cv.getContext('2d'),mips=ims.map(()=>null);
-  const mip=i=>{const im=ims[i];if(mips[i]||!im.complete||!im.naturalWidth)return mips[i];let src=im,w=480;const a=[];while(w>40){w/=2;const k=document.createElement('canvas');k.width=w;k.height=w*1.5;const g=k.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,w*1.5);a.push(k);src=k}return mips[i]=a};
-  const pick=(i,w)=>{const a=mip(i);if(!a)return null;let r=ims[i];for(const k of a){if(k.width<w)break;r=k}return r};
+  const mip=i=>{const im=ims[i];if(mips[i]||!im.complete||!im.naturalWidth)return mips[i];let src=im,w=960;const a=[];while(w>40){w/=2;const k=document.createElement('canvas');k.width=w;k.height=w*1.5;const g=k.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,w*1.5);a.push(k);src=k}return mips[i]=a};
+  const pick=(i,w)=>{const a=mip(i);if(!a)return null;if(hi[i]&&w>480)return hi[i];let r=a[0];for(const k of a){if(k.width<w)break;r=k}return r};
   const E=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},O=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,4)};
-  const T2=900,T3=2300;let t=from?T2+80:0,last=0,run=1,sp=1,dead=false,began=performance.now();
-  const end=()=>{if(dead)return;dead=true;stop=null;ag.classList.remove('wait');seg.classList.remove('wait');cv.remove();its.forEach(b=>io.observe(b));H.forEach(([n,f])=>removeEventListener(n,f))};stop=end;
+  const T2=900,T3=2300;let R=null,t=from?T2+80:0,last=0,run=1,sp=1,dead=false,began=performance.now();
+  const end=()=>{if(dead)return;dead=true;stop=null;hi.forEach(b=>b.close());hi.length=0;ag.classList.remove('wait');seg.classList.remove('wait');cv.remove();its.forEach(b=>io.observe(b));H.forEach(([n,f])=>removeEventListener(n,f))};stop=end;
   const fast=e=>{if(e.cancelable&&e.type!=='pointerdown')e.preventDefault();sp=4},sk=e=>{if(!['Tab','Shift','Meta','Alt','Control'].includes(e.key))end()},sc=()=>{if(scrollY>10)end()};
   const H=[['wheel',fast],['touchmove',fast],['pointerdown',fast],['keydown',sk],['scroll',sc]];H.forEach(([n,f])=>addEventListener(n,f,{passive:false}));
   for(let i=0;i<8;i++)sharp(i);
   const fr=now=>{if(dead)return;if(!cv.isConnected){end();return}requestAnimationFrame(fr);
    if(run){if(!ims.every(x=>x.complete)&&now-began<3000)return;run=0;last=now;ims.forEach((_,i)=>mip(i))}
    t+=Math.min(40,now-last)*sp;last=now;
-   const d=Math.min(2,devicePixelRatio||1),W=innerWidth,Hh=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(Hh*d)){cv.width=Math.round(W*d);cv.height=Math.round(Hh*d)}
-   const R=its.map(b=>b.getBoundingClientRect()),top=R[0].top,hg=R[N-1].bottom-top,vw=document.documentElement.clientWidth;
+   const d=Math.min(2,devicePixelRatio||1),W=innerWidth,Hh=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(Hh*d)){cv.width=Math.round(W*d);cv.height=Math.round(Hh*d);R=null}
+   if(!R)R=its.map(b=>b.getBoundingClientRect());const top=R[0].top,hg=R[N-1].bottom-top,vw=document.documentElement.clientWidth;
    const s0=Hh*.62/hg,e=E((t-T2)/T3),S=s0*Math.pow(1/s0,e),k=(S-s0)/(1-s0),tx=(vw-vw*s0)/2*(1-k),ty=(Hh/2-s0*(top+hg/2))*(1-k);
-   c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,Hh);c.imageSmoothingQuality='high';
+   c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,Hh);c.imageSmoothingQuality='low';
    for(let i=0;i<N;i++){const r=R[i],a=O((t-i*13)/360);if(a<=0)continue;
     const q=.7+.3*a,w=r.width*S*q,h=r.height*S*q,x=tx+(r.left+r.width*(1-q)/2)*S,y=ty+(r.top+r.height*(1-q)/2)*S;
     if(y>Hh||y+h<0||x>W||x+w<0)continue;const im=pick(i,w*d);c.globalAlpha=Math.min(1,a*1.6);
@@ -1088,7 +1091,7 @@ const gridInit=p=>{const ag=document.getElementById('ag'),seg=document.getElemen
  requestAnimationFrame(()=>intro(false))};
 const bookInit=p=>{
  const al=document.getElementById('al'),cv=document.getElementById('alC'),N=p.album.n,L=Math.ceil(N/2)+1,MAX=L-1,STEP=1500/L;al.style.height=`calc(100svh + ${L*24}vh)`;
- const gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});if(!gl){al.style.height='100svh';return}
+ const gl=cv.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});if(!gl){al.style.height='100svh';return}
  const HH=1.5,SX=36,SY=14;
  const vs=`#version 300 es
  in vec2 a;uniform float t,z0,z1,open,ox,rx,ry,D;uniform vec2 sc;out vec2 uv;out vec3 nn;const float PI=3.14159265;
@@ -1100,13 +1103,13 @@ const bookInit=p=>{
   float cy=cos(ry),sy=sin(ry),cx=cos(rx),sx=sin(rx);mat3 Y=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy),X=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);
   q=X*Y*q;nn=n;uv=a;float w=D-q.z;gl_Position=vec4(q.xy*sc*D-vec2(0.,.03)*w,(w-D)*.25*w,w);}`;
  const fs=`#version 300 es
- precision highp float;in vec2 uv;in vec3 nn;uniform sampler2D F,B;uniform float sh,open;out vec4 o;
- void main(){bool f=gl_FrontFacing;vec2 u=vec2(f?uv.x:1.-uv.x,1.-uv.y);vec3 c=f?texture(F,u).rgb:texture(B,u).rgb;
+ precision highp float;in vec2 uv;in vec3 nn;uniform sampler2D F,B;uniform float sh,open,pl;out vec4 o;
+ void main(){bool f=gl_FrontFacing;vec2 u=vec2(f?uv.x:1.-uv.x,1.-uv.y);vec3 c=pl>.5?vec3(.93):f?texture(F,u).rgb:texture(B,u).rgb;
   float d=abs(normalize(nn).z);float s=mix(.42,1.,smoothstep(0.,.93,d));
   s*=1.-.3*open*exp(-uv.x*16.);s*=1.-sh*exp(-uv.x*1.6);o=vec4(c*s,1.);}`;
  const mk=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(x));return x};
  const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,vs));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){al.style.height='100svh';return}gl.useProgram(pr);
- const U={};['t','z0','z1','open','ox','rx','ry','D','sc','F','B','sh'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+ const U={};['t','z0','z1','open','ox','rx','ry','D','sc','F','B','sh','pl'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
  const vb=[],ix=[];for(let y=0;y<=SY;y++)for(let x=0;x<=SX;x++)vb.push(x/SX,y/SY);
  for(let y=0;y<SY;y++)for(let x=0;x<SX;x++){const i=y*(SX+1)+x;ix.push(i,i+1,i+SX+1,i+1,i+SX+2,i+SX+1)}
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vb),gl.STATIC_DRAW);
@@ -1117,10 +1120,11 @@ const bookInit=p=>{
  const up=(i,src)=>{if(gl.isContextLost())return;gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
  const tw=innerWidth<700?400:680,sc=document.createElement('canvas');sc.width=tw;sc.height=tw*1.5;const sg=sc.getContext('2d');sg.imageSmoothingQuality='high';
- const ready=[...Array(N)].map((_,i)=>new Promise(ok=>{const im=new Image();im.onload=()=>{sg.drawImage(im,0,0,tw,tw*1.5);up(i+1,sc);if(i+1===p.album.cover)up(0,sc);if(i+1===p.album.back)up(2*L-1,sc);ok()};im.onerror=ok;im.src=alSrc(p,i,'m')}));
- let W=0,H=0,pw=1;const size=()=>{const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;gl.viewport(0,0,cv.width,cv.height);pw=Math.min(W*.43,(H-190)/HH,520)};;
- const T=new Float32Array(L);let shown=0,want=0,intro=1,lastStep=0,last=0,mxs=0,mys=0,tmx=0,tmy=0;
- const span=()=>al.offsetHeight-innerHeight,fromScroll=()=>Math.round(Math.max(0,Math.min(1,scrollY/span()))*L);
+ const line=[];/* one photo per frame goes to the graphics card */
+ const ready=[...Array(N)].map((_,i)=>new Promise(ok=>{const im=new Image();im.src=alSrc(p,i,'m');im.decode().then(()=>{line.push(()=>{sg.drawImage(im,0,0,tw,tw*1.5);up(i+1,sc);if(i+1===p.album.cover)up(0,sc);if(i+1===p.album.back)up(2*L-1,sc);ok()})},ok)}));
+ let W=0,H=0,pw=1;const size=()=>{W=cv.clientWidth;H=cv.clientHeight;const r=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(3.2e6/(W*H||1))));cv.width=W*r;cv.height=H*r;gl.viewport(0,0,cv.width,cv.height);pw=Math.min(W*.43,(H-190)/HH,520)};;
+ const T=new Float32Array(L);let seen='',shown=0,want=0,intro=1,lastStep=0,last=0,mxs=0,mys=0,tmx=0,tmy=0;
+ let at=0;const span=()=>al.offsetHeight-innerHeight,fromScroll=()=>{const x=Math.max(0,Math.min(1,scrollY/span()))*L;if(Math.abs(x-at)>.62||x<.02||x>L-.02)at=Math.round(x);return at};
  cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5}});
  const goTo=g=>{intro=0;scrollTo({top:Math.max(0,Math.min(L,g))/L*span(),behavior:still?'instant':'smooth'})};
  /* on the book: turn a page, or open it when closed; next to it: close it */
@@ -1128,7 +1132,7 @@ const bookInit=p=>{
  const key=e=>{if(!cv.isConnected){removeEventListener('keydown',key);return}if(al.hidden)return;if(e.key==='ArrowRight')goTo(fromScroll()+1);if(e.key==='ArrowLeft')goTo(fromScroll()-1)};addEventListener('keydown',key);
  /* intro: riffle once through the whole book and back, then the scroll takes over */
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
- (async()=>{if(still||scrollY>10){intro=0;return}await Promise.race([Promise.all(ready),wait(2500)]);await wait(500);want=L;await wait(1500+1150);want=0;await wait(1500+500);intro=0})();
+ (async()=>{if(still||scrollY>10){intro=0;return}await Promise.race([Promise.all(ready),wait(4000)]);await wait(500);want=L;await wait(1500+1150);want=0;await wait(1500+500);intro=0})();
  const draw=now=>{if(!cv.isConnected){const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();return}
   requestAnimationFrame(draw);if(al.hidden){last=now;return}
   if(cv.clientWidth!==W||cv.clientHeight!==H)size();if(!W)return;
@@ -1136,11 +1140,18 @@ const bookInit=p=>{
   if(shown!==want&&now-lastStep>(intro?STEP:80)){shown+=want>shown?1:-1;lastStep=now}
   for(let i=0;i<L;i++){const g=i<shown?1:0,s=still?1:dt/1000;T[i]=g>T[i]?Math.min(1,T[i]+s):Math.max(0,T[i]-s)}
   const es=x=>x*x*(3-2*x),o0=es(T[0]),o1=es(T[L-1]),op=o0*(1-o1),sd=o1-(1-o0);mxs+=(tmx-mxs)*.06;mys+=(tmy-mys)*.06;
-  let r=0,l=0;for(const x of T){if(x>0&&x<1){const k=Math.sin(Math.PI*x);if(x<.5)r=Math.max(r,k);else l=Math.max(l,k);r=Math.max(r,k*.5);l=Math.max(l,k*.5)}}
-  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const up1=line.shift();if(up1)up1();
+  /* nothing moved: keep the last picture, no work */
+  const sig=T.join()+'|'+(mxs*800|0)+','+(mys*800|0)+','+W+','+H;if(!up1&&sig===seen)return;seen=sig;
+  /* shadow of the pages in the air on the pages lying left and right, without any jump */
+  let r=0,l=0;for(const x of T)if(x>0&&x<1){const k=Math.sin(Math.PI*x),s=es(x);r=Math.max(r,k*(1-.6*s));l=Math.max(l,k*(.4+.6*s))}
+  let a=0,b=L-1;while(a<L&&T[a]>0)a++;while(b>=0&&T[b]<1)b--;
+  gl.clearColor(.9137,.9137,.9137,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform1f(U.open,op);gl.uniform1f(U.ox,.5*sd);gl.uniform1f(U.rx,-.16+.1*op+mys*.16);gl.uniform1f(U.ry,.32*sd+mxs*.3);gl.uniform2f(U.sc,2*pw/W,2*pw/H);
-  for(let i=0;i<L;i++){gl.uniform1f(U.t,T[i]);gl.uniform1f(U.z0,(L-i)*.004);gl.uniform1f(U.z1,(i+1)*.004);gl.uniform1f(U.sh,T[i]<=0?r*.4:T[i]>=1?l*.4:0);
-   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[2*i]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[2*i+1]);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}};
+  /* pages buried in the stack are drawn as plain paper edges, so nothing shimmers through */
+  for(let i=0;i<L;i++){const x=T[i],pl=(x<=0&&i!==a)||(x>=1&&i!==b);gl.uniform1f(U.pl,pl?1:0);gl.uniform1f(U.t,x);gl.uniform1f(U.z0,(L-i)*.004);gl.uniform1f(U.z1,(i+1)*.004);
+   gl.uniform1f(U.sh,r*.4*(1-es(Math.min(1,x*4)))+l*.4*es(Math.max(0,x*4-3)));
+   if(!pl){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[2*i]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[2*i+1])}gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}};
  requestAnimationFrame(draw)};
 const renderProject=id=>{const i=P.findIndex(p=>p.id===id),p=P[i],n=P[(i+1)%P.length];bk=null;
  if(p.album){projBody.innerHTML=albumHTML(p);gridInit(p);return}
@@ -1220,7 +1231,7 @@ const glassFit=()=>{const a=hp.getBoundingClientRect(),b=glass.getBoundingClient
  const W=a.width/k,H=a.height/k,x=(a.left-b.left)/k,y=(a.top-b.top)/k,ih=W/.75,oy=(H-ih)*.26;
  glass.style.backgroundSize=`${W}px ${H}px,${W}px ${ih}px`;glass.style.backgroundPosition=`${x}px ${y}px,${x}px ${y+oy}px`;
  glass.style.clipPath=`inset(${Math.max(0,y)}px ${Math.max(0,glass.offsetWidth-x-W)}px ${Math.max(0,glass.offsetHeight-y-H)}px ${Math.max(0,x)}px)`};
-addEventListener('scroll',()=>requestAnimationFrame(glassFit),{passive:true});
+addEventListener('scroll',()=>view==='home'&&requestAnimationFrame(glassFit),{passive:true});
 addEventListener('scroll',homeScroll,{passive:true});addEventListener('resize',homeScroll);
 
 /* ---------- contact form ---------- */
@@ -1308,7 +1319,7 @@ const findFree=(fx,fy)=>{const [w,h]=bS(),top=90,cands=[];const stepX=Math.max(2
  for(let y=top;y<innerHeight-h-12;y+=stepY)for(let x=12;x<innerWidth-w-12;x+=stepX)cands.push([x,y]);
  cands.sort((a,b)=>Math.hypot(a[0]-fx,a[1]-fy)-Math.hypot(b[0]-fx,b[1]-fy));
  for(const c of cands)if(freeAt(c[0],c[1]))return c;return null};
-const bDraw=()=>{bd.style.transform=`translate(${bx}px,${by}px) rotate(${bRot}deg)`};
+let bStr='';const bDraw=()=>{const s=`translate(${bx.toFixed(2)}px,${by.toFixed(2)}px) rotate(${bRot.toFixed(2)}deg)`;if(s!==bStr)bd.style.transform=bStr=s};
 const bSettle=()=>{if(view==='home'||bDrag)return;const f=findFree(bx,by);if(f&&(Math.abs(f[0]-bx)>2||Math.abs(f[1]-by)>2))bGoal=f;else bGoal=null;
  bd.classList.toggle('vis',!!f||freeAt(bx,by))};
 const bLoop=()=>{if(view!=='home'&&!bDrag){if(Math.hypot(bvx,bvy)>.3){bx+=bvx;by+=bvy;bvx*=.9;bvy*=.9;const[w,h]=bS();bx=Math.max(8,Math.min(innerWidth-w-8,bx));by=Math.max(80,Math.min(innerHeight-h-8,by));if(Math.hypot(bvx,bvy)<=.3)bSettle()}
