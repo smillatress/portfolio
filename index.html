@@ -140,7 +140,6 @@ main>section.on{display:block;animation:fade .7s var(--ease)}
 .list a:hover .t::after{opacity:1;scale:1}
 .list .c,.list .y{font-size:14px;color:var(--soft)}
 .list .y{text-align:right}
-@media(max-width:700px){.list a{grid-template-columns:40px minmax(0,1fr) auto}.list .c{grid-column:2;grid-row:2}.list .y{grid-row:1}}
 #peek{position:fixed;left:0;top:0;width:380px;aspect-ratio:3/2;pointer-events:none;z-index:25;opacity:0;scale:.94;transition:opacity .35s,scale .5s var(--ease);overflow:hidden}
 #peek.on{opacity:1;scale:1}
 @media(hover:none){#peek{display:none}}
@@ -200,7 +199,6 @@ main>section.on{display:block;animation:fade .7s var(--ease)}
 .kv dd{margin:0;font-size:15px}
 .ab-links{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:24px;font-size:16px}
 @media(max-width:860px){.ab2-grid{grid-template-columns:1fr}.ab2-ph{max-width:420px}}
-@media(max-width:520px){.kv div{grid-template-columns:1fr;gap:2px}}
 .ab{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,6vw,100px);align-items:start;margin-bottom:clamp(70px,10vw,140px)}
 .ab figure{margin:0;position:relative}
 .ab img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 28%;filter:grayscale(1)}
@@ -490,6 +488,39 @@ footer nav{display:flex;gap:24px;flex-wrap:wrap}
 .lay-sw button[aria-pressed=true]{background:var(--acc);color:var(--ink)}
 @media(max-width:560px){.lay-sw button{padding:0 14px}.lay-sw em{display:none}}
 .legal p{margin:0 0 22px}
+/* ---------- phone ---------- */
+@media(hover:none){.list a:hover .t{transform:none;color:inherit}.list a:hover .t::after{opacity:0}.list a:active .t{color:var(--blue)}.pill:hover:not([aria-pressed=true]),.tabs button:hover:not([aria-pressed=true]){background:none;border-color:var(--ink);color:var(--ink)}.sx-b:hover:not(:disabled){background:none;border-color:var(--ink);color:var(--ink)}}
+@media(max-width:700px){
+.list a{grid-template-columns:30px minmax(0,1fr) auto;gap:6px 8px;padding:20px 0}
+.list .n{grid-area:1/1}.list .t{grid-area:1/2;font-size:clamp(21px,6.2vw,26px);line-height:1.12}.list .y{grid-area:1/3;font-size:13px}.list .c{grid-area:2/2/3/4;font-size:13px}
+.list .t::after{display:none}
+.sec-h h2{line-height:1.1}.sec-h .ul{white-space:nowrap;flex:none}
+.page{padding-top:108px}
+.page-h{gap:20px;margin-bottom:28px}
+.page-h .pills{flex-wrap:nowrap;gap:6px;width:100vw;margin:0 calc(-1 * var(--pad));padding:0 var(--pad);overflow-x:auto;scrollbar-width:none}
+.page-h .pills::-webkit-scrollbar{display:none}
+.page-h .pill{flex:none;font-size:13px;padding:0 14px}
+.work-list{margin-bottom:72px}
+.sec-h h2{font-size:clamp(24px,7.4vw,30px)}
+.sel{padding-top:56px;padding-bottom:56px}
+.smi{width:70px}
+.kv div{grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px 0}
+.kv dd{line-height:1.5}
+.ph-hero{height:58vw}.ph-hero img{height:100%}
+.ph-head{padding-top:20px;gap:20px;margin-bottom:48px}
+.ph-head h1{margin-top:4px;line-height:.98;letter-spacing:-.055em}
+.li{gap:24px;margin-bottom:64px}
+.lc{margin-bottom:64px}
+.lc-a .lc-t{text-align:left;margin-bottom:22px}.lc-a .lc-t p{margin:0}
+.next{display:grid;gap:10px;padding:20px 0 64px}
+.next b{font-size:clamp(24px,7vw,30px);line-height:1.05}
+.buddy{z-index:29}
+.ab2-grid{gap:28px}.ab2-ph{max-width:none}
+.ct2{padding-bottom:72px;gap:40px}
+.row{gap:8px 24px;margin-top:12px}.row a,.row button,.ab-links a,footer a{padding:8px 0}
+.row .ul,.ab-links .ul,footer .ul{background-position:0 calc(100% - 6px)}
+footer{padding:16px 0 26px}footer .wrap{align-items:center}
+}
 </style>
 </head>
 <body>
@@ -958,7 +989,7 @@ const renderProject=id=>{const i=P.findIndex(p=>p.id===id),p=P[i],n=P[(i+1)%P.le
  <div class="ph-head"><div class="ph-l"><a class="back ul" href="#work">← All work</a><h1>${esc(p.t)}</h1></div>
   <dl class="kv ph-kv"><div><dt>In short</dt><dd>${esc(p.s)}</dd></div><div><dt>Category</dt><dd>${c.cat}</dd></div><div><dt>Context</dt><dd>${esc(p.k)}</dd></div><div><dt>Year</dt><dd>${p.y}</dd></div>${p.r?`<div><dt>My role</dt><dd>${esc(p.r)}</dd></div>`:''}</dl></div>
  ${body}
- <a class="next" href="#${n.id}" style="margin-top:clamp(60px,9vw,120px)"><span class="lbl">Next project</span><b>${esc(n.t)} →</b></a>`;zigzag(p.cs,p.t);c.init();sxInit();return}
+ <a class="next" href="#${n.id}" style="margin-top:clamp(60px,9vw,120px)"><span class="lbl">Next project</span><b>${esc(n.t)} →</b></a>`;zigzag(p.cs,p.t);c.init();sxInit();return}
  projBody.innerHTML=`<a class="back ul" href="#work">← All work</a>
  <h1>${esc(p.t)}</h1>
  <div class="facts"><div><span class="lbl">Category</span><b>${cats[p.c]}</b></div><div><span class="lbl">Year</span><b>${p.y}</b></div><div><span class="lbl">Context</span><b>${esc(p.k)}</b></div><div><span class="lbl">My role</span><b>${esc(p.r)}</b></div></div>
@@ -970,7 +1001,7 @@ const renderProject=id=>{const i=P.findIndex(p=>p.id===id),p=P[i],n=P[(i+1)%P.le
   <div class="blk"><h3>Outcome</h3><p>The result, feedback or grade, and what you learned.</p></div>
  </div></div>
  ${p.c==='photography'?'':`<div class="gal">${[0,1,2].map(k=>`<div>${ph(p.art,['#eee','#e8e8e8','#f2f2f2'][k],'Image '+(k+1))}</div>`).join('')}</div>`}
- <a class="next" href="#${n.id}"><span class="lbl">Next project</span><b>${esc(n.t)} →</b></a>`;
+ <a class="next" href="#${n.id}"><span class="lbl">Next project</span><b>${esc(n.t)} →</b></a>`;
  if(p.c==='photography')photoBook(p)};
 
 /* ---------- about: steps ---------- */
@@ -994,7 +1025,7 @@ const scrollRoad=()=>{const b=pathEl.getBoundingClientRect();if(!b.height)return
 const drawRoad=()=>{pathEl.querySelectorAll('.st').forEach((el,i)=>el.style.setProperty('--x',mob.matches?(i%2?'22px':'6px'):(i%2?'62%':'38%')));
  const box=pathEl.getBoundingClientRect();if(!box.width)return;
  const pts=[...pathEl.querySelectorAll('.dot')].map(d=>{const b=d.getBoundingClientRect();return[b.left-box.left+b.width/2,b.top-box.top+b.height/2]});
- let d=`M${pts[0][0]} ${pts[0][1]-60} L${pts[0][0]} ${pts[0][1]}`;
+ let d=`M${pts[0][0]} ${pts[0][1]-(mob.matches?48:60)} L${pts[0][0]} ${pts[0][1]}`;
  for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i],dy=(e-b)*.55;d+=` C${a} ${b+dy} ${c} ${e-dy} ${c} ${e}`}
  const l=pts[pts.length-1];d+=` L${l[0]} ${l[1]+70}`;
  road.setAttribute('d',d);road0.setAttribute('d',d);roadLen=road.getTotalLength();road.style.strokeDasharray=roadLen;scrollRoad()};
@@ -1083,7 +1114,7 @@ addEventListener('hashchange',route);route();
 const smi=document.getElementById('smi'),stg=smi.parentElement;
 let sx=0,sy=0,svx=0,svy=0,sr=-8,svr=0,sDrag=false,sOff=[0,0],sLast=null,sPlaced=false,sT=0;
 const sBox=()=>[stg.clientWidth-smi.offsetWidth,stg.clientHeight-smi.offsetHeight];
-const sPlace=()=>{const[w,h]=sBox();sx=w*.78;sy=h*.68;sPlaced=true};
+const sPlace=()=>{const[w,h]=sBox();if(innerWidth<=700){sx=w-20;sy=78}else{sx=w*.78;sy=h*.68}sPlaced=true};
 const sDraw=()=>{const bob=(!sDrag&&Math.hypot(svx,svy)<.05&&!still)?Math.sin(sT/700)*4:0;smi.style.transform=`translate(${sx}px,${sy+bob}px) rotate(${sr}deg)`};
 const sLoop=t=>{sT=t;if(view==='home'){if(!sPlaced)sPlace();if(!sDrag){const[w,h]=sBox();sx+=svx;sy+=svy;sr+=svr;svx*=.985;svy*=.985;svr*=.97;
   if(sx<0){sx=0;svx=Math.abs(svx)*.8;svr=-svr}else if(sx>w){sx=w;svx=-Math.abs(svx)*.8;svr=-svr}
@@ -1130,7 +1161,10 @@ const bShow=()=>{if(view==='home'){bd.classList.remove('on','vis');return}
  requestAnimationFrame(()=>{bSY=scrollY;
   /* fixed default spots per page, e.g. Work: next to the title, top left */
   const anchor=view==='work'&&document.querySelector('#work .page-h h1');
-  if(anchor){const r=anchor.getBoundingClientRect(),gx=r.left-w-24;bx=gx>=8?gx:r.left;by=gx>=8?r.top+r.height*.08:Math.max(84,r.top-h-10);bDraw();bd.classList.add('vis');return}
+  if(anchor){const r=anchor.getBoundingClientRect(),gx=r.left-w-24;if(innerWidth<=700){bx=innerWidth-w-24;by=r.top+(r.height-h)/2;bDraw();bd.classList.add('vis');return}bx=gx>=8?gx:r.left;by=gx>=8?r.top+r.height*.08:Math.max(84,r.top-h-10);bDraw();bd.classList.add('vis');return}
+  /* phone: top right, level with the first line of the page */
+  const first=innerWidth<=700&&[...document.querySelectorAll('main>section.on .back,main>section.on .lbl')].find(e=>e.offsetWidth);
+  if(first){const r=first.getBoundingClientRect();bx=innerWidth-w-24;by=r.top+r.height/2-h/2;bDraw();bd.classList.add('vis');return}
   const f=findFree(pref[0],pref[1]);if(f){bx=f[0];by=f[1]}else{bx=innerWidth-w-28;by=innerHeight-h-28}bDraw();bd.classList.add('vis')})};
 addEventListener('hashchange',()=>setTimeout(bShow,60));setTimeout(bShow,60);
 /* it sits at one spot on the page and scrolls away with it */
