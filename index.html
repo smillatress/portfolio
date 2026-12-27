@@ -718,7 +718,7 @@ const ph=(art,tone,label='Photo placeholder')=>`<div class="img" style="--tone:$
 
 /* ---------- projects (placeholders, filled in one by one) ---------- */
 const P=[
- {id:'adidas-campaign',t:'Adidas Spec Campaign',c:'photography',y:'2026',img:'img/adidas/thumb.jpg',album:{dir:'img/adidas/',n:32,cover:1}},
+ {id:'adidas-campaign',t:'Adidas Spec Campaign',c:'photography',y:'2026',img:'img/adidas/thumb.jpg',album:{dir:'img/adidas/',n:32,cover:27,back:10}},
  {id:'catch-your-bug',t:'Catch Your Bug',c:'ux',y:'2024/25',img:'img/cyb/thumb.jpg',k:'Media design project, HNU · Grade 1.3',cs:'cyb',s:'A complete rebrand for an insect-snack start-up: new logo, corporate design, print and an online shop, all documented in a 35-page style guide.'},
  {id:'patricia-phillips',t:'Patricia Phillips Coaching',c:'ux',y:'2026',img:'img/pp/thumb.jpg',k:'Media Design III, HNU · Grade 1.3',r:'UX, visual design, Figma components',cs:'pp',s:'A full redesign of a coach’s website, every page for desktop and mobile, for a real client. She chose our design, and her live site is now built on it.'},
  {id:'liqui-moly',t:'Liqui Moly Love Brand',c:'marketing',y:'2026',img:'img/lm/thumb.jpg',k:'Communication Project, HNU · Grade 1.0',cs:'lm',s:'How do you make people love a motor oil? Our answer: a community app that turns Liqui Moly from something in the boot into part of who drivers are.'},
@@ -1025,7 +1025,7 @@ const gridInit=p=>{const ag=document.getElementById('ag'),seg=document.getElemen
  const sharp=i=>{const im=ims[i];if(im.dataset.m)return;im.dataset.m=1;const x=new Image();x.src=alSrc(p,i,'m');x.decode().then(()=>{im.src=x.src},()=>{})};
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sharp(+e.target.dataset.i);io.unobserve(e.target)}}),{rootMargin:'900px 0px'});
  off.push(()=>io.disconnect());
- /* intro: a tiny stack far away, it unfolds into the grid, then the camera flies in */
+ /* intro: the whole grid tiny and far away, then the camera flies in */
  let stop=null;off.push(()=>stop&&stop());
  const intro=from=>{if(still||scrollY>10){its.forEach(b=>io.observe(b));return}
   const cv=document.createElement('canvas');cv.className='ag-z';ag.append(cv);ag.classList.add('wait');seg.classList.add('wait');
@@ -1033,7 +1033,7 @@ const gridInit=p=>{const ag=document.getElementById('ag'),seg=document.getElemen
   const mip=i=>{const im=ims[i];if(mips[i]||!im.complete||!im.naturalWidth)return mips[i];let src=im,w=480;const a=[];while(w>40){w/=2;const k=document.createElement('canvas');k.width=w;k.height=w*1.5;const g=k.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,w*1.5);a.push(k);src=k}return mips[i]=a};
   const pick=(i,w)=>{const a=mip(i);if(!a)return null;let r=ims[i];for(const k of a){if(k.width<w)break;r=k}return r};
   const E=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},O=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,4)};
-  const T1=950,row=42,dur=760,T2=1700,T3=2300;let t=from?T2+80:0,last=0,run=1,sp=1,dead=false,began=performance.now();
+  const T2=900,T3=2300;let t=from?T2+80:0,last=0,run=1,sp=1,dead=false,began=performance.now();
   const end=()=>{if(dead)return;dead=true;stop=null;ag.classList.remove('wait');seg.classList.remove('wait');cv.remove();its.forEach(b=>io.observe(b));H.forEach(([n,f])=>removeEventListener(n,f))};stop=end;
   const fast=e=>{if(e.cancelable&&e.type!=='pointerdown')e.preventDefault();sp=4},sk=e=>{if(!['Tab','Shift','Meta','Alt','Control'].includes(e.key))end()},sc=()=>{if(scrollY>10)end()};
   const H=[['wheel',fast],['touchmove',fast],['pointerdown',fast],['keydown',sk],['scroll',sc]];H.forEach(([n,f])=>addEventListener(n,f,{passive:false}));
@@ -1042,15 +1042,12 @@ const gridInit=p=>{const ag=document.getElementById('ag'),seg=document.getElemen
    if(run){if(!ims.every(x=>x.complete)&&now-began<3000)return;run=0;last=now;ims.forEach((_,i)=>mip(i))}
    t+=Math.min(40,now-last)*sp;last=now;
    const d=Math.min(2,devicePixelRatio||1),W=innerWidth,Hh=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(Hh*d)){cv.width=Math.round(W*d);cv.height=Math.round(Hh*d)}
-   const R=its.map(b=>b.getBoundingClientRect()),cols=R.findIndex(r=>r.top>R[0].top+5),top=R[0].top,hg=R[N-1].bottom-top,vw=document.documentElement.clientWidth;
+   const R=its.map(b=>b.getBoundingClientRect()),top=R[0].top,hg=R[N-1].bottom-top,vw=document.documentElement.clientWidth;
    const s0=Hh*.62/hg,e=E((t-T2)/T3),S=s0*Math.pow(1/s0,e),k=(S-s0)/(1-s0),tx=(vw-vw*s0)/2*(1-k),ty=(Hh/2-s0*(top+hg/2))*(1-k);
-   const w0=R[0].width*s0,h0=R[0].height*s0,sh=Math.min(Hh*.46,h0*11);
    c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,Hh);c.imageSmoothingQuality='high';
    for(let i=0;i<N;i++){const r=R[i],a=O((t-i*13)/360);if(a<=0)continue;
-    const u=E((t-T1-Math.floor(i/cols)*(row*4/cols*(cols<4?.5:1)))/dur);
-    let w=r.width*S,h=r.height*S,x=tx+r.left*S,y=ty+r.top*S;
-    if(u<1){const q=.55+.45*a,ax=vw/2-w0*q/2,ay=Hh/2+(i/(N-1)-.5)*sh-h0*q/2;x=ax+(x-ax)*u;y=ay+(y-ay)*u;w=w0*q+(w-w0*q)*u;h=h0*q+(h-h0*q)*u}
-    if(y>Hh||y+h<0||x>W||x+w<0)continue;const im=pick(i,w*d);c.globalAlpha=Math.min(1,a*1.6);c.globalCompositeOperation=u<1?'multiply':'source-over';
+    const q=.7+.3*a,w=r.width*S*q,h=r.height*S*q,x=tx+(r.left+r.width*(1-q)/2)*S,y=ty+(r.top+r.height*(1-q)/2)*S;
+    if(y>Hh||y+h<0||x>W||x+w<0)continue;const im=pick(i,w*d);c.globalAlpha=Math.min(1,a*1.6);
     if(im)c.drawImage(im,x,y,w,h);else{c.fillStyle='#ededed';c.fillRect(x,y,w,h)}}
    if(t>=T2+T3)end()};
   requestAnimationFrame(fr)};
@@ -1120,7 +1117,7 @@ const bookInit=p=>{
  const up=(i,src)=>{if(gl.isContextLost())return;gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
  const tw=innerWidth<700?400:680,sc=document.createElement('canvas');sc.width=tw;sc.height=tw*1.5;const sg=sc.getContext('2d');sg.imageSmoothingQuality='high';
- const ready=[...Array(N)].map((_,i)=>new Promise(ok=>{const im=new Image();im.onload=()=>{sg.drawImage(im,0,0,tw,tw*1.5);up(i+1,sc);if(i+1===p.album.cover)up(0,sc);if(i===N-1)up(2*L-1,sc);ok()};im.onerror=ok;im.src=alSrc(p,i,'m')}));
+ const ready=[...Array(N)].map((_,i)=>new Promise(ok=>{const im=new Image();im.onload=()=>{sg.drawImage(im,0,0,tw,tw*1.5);up(i+1,sc);if(i+1===p.album.cover)up(0,sc);if(i+1===p.album.back)up(2*L-1,sc);ok()};im.onerror=ok;im.src=alSrc(p,i,'m')}));
  let W=0,H=0,pw=1;const size=()=>{const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;gl.viewport(0,0,cv.width,cv.height);pw=Math.min(W*.43,(H-190)/HH,520)};;
  const T=new Float32Array(L);let shown=0,want=0,intro=1,lastStep=0,last=0,mxs=0,mys=0,tmx=0,tmy=0;
  const span=()=>al.offsetHeight-innerHeight,fromScroll=()=>Math.round(Math.max(0,Math.min(1,scrollY/span()))*L);
