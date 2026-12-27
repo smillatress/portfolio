@@ -322,6 +322,31 @@ main>section.on{display:block;animation:fade .7s var(--ease)}
 .pb-grid button{aspect-ratio:3/4;overflow:hidden;opacity:0;animation:gather .7s var(--ease) forwards;transition:transform .4s var(--ease)}
 .pb-grid button:hover{transform:scale(1.04)}
 @keyframes gather{from{opacity:0;transform:translate(var(--gx),var(--gy)) scale(.4) rotate(var(--gr))}to{opacity:1;transform:none}}
+/* ---------- photo page: zoom into a grid, overlay viewer, 3D book ---------- */
+h1.sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+body.alb footer,body.alb #buddy{display:none}
+.proj.has-al{padding:0;max-width:none}
+.ag{padding:clamp(76px,6vw,88px) 16px 100px}
+.ag-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ag-g button{display:block;width:100%;padding:0;aspect-ratio:2/3;cursor:pointer}
+.ag-g img{width:100%;height:100%;object-fit:cover;display:block}
+.ag.wait .ag-g{opacity:0}
+.ag-g button.out img{opacity:0}
+.ag-z{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.al{position:relative;background:#e9e9e9}
+.al-st{position:sticky;top:0;height:100svh;overflow:hidden}
+.al-st canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
+.seg.al-seg{position:fixed;left:50%;translate:-50% 0;margin:0;transition:opacity .6s}
+.al-seg.wait,body.lbo .al-seg{opacity:0;pointer-events:none}
+body.alb header{transition:opacity .3s}body.lbo header{opacity:0}
+.alo{position:fixed;inset:0;z-index:60;overflow:hidden;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.alo-v{position:absolute;inset:0;background:#fff;opacity:.95}
+.alo img{position:absolute;object-fit:cover;-webkit-user-drag:none}
+.alo button{position:absolute;width:52px;height:52px;display:grid;place-items:center;border-radius:50%}
+.alo svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease)}
+.alo-x{top:14px;right:14px}.alo-p{left:14px;top:calc(50% - 26px)}.alo-n{right:14px;top:calc(50% - 26px)}
+.alo-p:hover svg{transform:translateX(-5px)}.alo-n:hover svg{transform:translateX(5px)}.alo-x:hover svg{transform:rotate(90deg)}
+@media(max-width:700px){.ag{padding:72px 10px 92px}.ag-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.alo-p,.alo-n{top:auto;bottom:18px}.alo-p{left:calc(50% - 66px)}.alo-n{right:calc(50% - 66px)}}
 .seg{position:sticky;bottom:22px;z-index:20;display:flex;width:max-content;margin:24px auto 0;padding:4px;border:1px solid var(--ink);border-radius:999px;background:var(--bg)}
 .seg button{min-height:38px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:500;color:var(--soft);transition:background .3s,color .3s}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -693,6 +718,7 @@ const ph=(art,tone,label='Photo placeholder')=>`<div class="img" style="--tone:$
 
 /* ---------- projects (placeholders, filled in one by one) ---------- */
 const P=[
+ {id:'adidas-campaign',t:'Adidas Spec Campaign',c:'photography',y:'2026',img:'img/adidas/thumb.jpg',album:{dir:'img/adidas/',n:32,cover:1}},
  {id:'catch-your-bug',t:'Catch Your Bug',c:'ux',y:'2024/25',img:'img/cyb/thumb.jpg',k:'Media design project, HNU · Grade 1.3',cs:'cyb',s:'A complete rebrand for an insect-snack start-up: new logo, corporate design, print and an online shop, all documented in a 35-page style guide.'},
  {id:'patricia-phillips',t:'Patricia Phillips Coaching',c:'ux',y:'2026',img:'img/pp/thumb.jpg',k:'Media Design III, HNU · Grade 1.3',r:'UX, visual design, Figma components',cs:'pp',s:'A full redesign of a coach’s website, every page for desktop and mobile, for a real client. She chose our design, and her live site is now built on it.'},
  {id:'liqui-moly',t:'Liqui Moly Love Brand',c:'marketing',y:'2026',img:'img/lm/thumb.jpg',k:'Communication Project, HNU · Grade 1.0',cs:'lm',s:'How do you make people love a motor oil? Our answer: a community app that turns Liqui Moly from something in the boot into part of who drivers are.'},
@@ -708,7 +734,7 @@ const P=[
 */
 const cats={ux:'User Experience',photography:'Photography',marketing:'Marketing'};
 const row=(p,i)=>`<li data-c="${p.c}"><a href="#${p.id}" data-id="${p.id}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${esc(p.t)}</span><span class="c">${cats[p.c]}</span><span class="y">${p.y}</span></a></li>`;
-document.getElementById('selList').innerHTML=P.filter(p=>p.cs).slice(0,4).map(row).join('');
+document.getElementById('selList').innerHTML=P.filter(p=>p.cs||p.album).map(row).join('');
 const list=document.getElementById('list');
 list.innerHTML=P.map(row).join('');
 const usedCats=Object.keys(cats).filter(c=>P.some(p=>p.c===c));
@@ -984,9 +1010,143 @@ const zigzag=(cs,title)=>{const st=projBody.querySelector('.story');if(!st||!ZZ[
  const lbl=st.querySelector('.lbl'),bl=[...st.querySelectorAll('.blk')],k=Math.ceil(bl.length/2),im=ZZ[cs];
  const row=(blks,src,flip,lab)=>`<div class="zz${flip?' flip':''}"><div>${lab?lab.outerHTML:''}${blks.map(b=>b.outerHTML).join('')}</div><figure><img src="${src}" alt="${esc(title)}, project image" loading="lazy"></figure></div>`;
  st.outerHTML=row(bl.slice(0,k),im[0],0,lbl)+(bl.length>k?row(bl.slice(k),im[1],1):'')};
-const heroCheck=()=>{const h=view==='project'&&projBody.querySelector('.ph-hero');document.body.classList.toggle('on-hero',!!h&&scrollY<h.offsetHeight-60);document.body.classList.toggle('hero-ink',!!h&&!!h.querySelector('[data-ink]'))};
+const heroCheck=()=>{const h=view==='project'&&projBody.querySelector('.ph-hero,.al:not([hidden])');document.body.classList.toggle('on-hero',!!h&&scrollY<h.offsetHeight-60);document.body.classList.toggle('hero-ink',!!h&&!!h.querySelector('[data-ink]'))};
 addEventListener('scroll',heroCheck,{passive:true});
-const renderProject=id=>{const i=P.findIndex(p=>p.id===id),p=P[i],n=P[(i+1)%P.length];
+/* ---------- photo page: no text, just the photos ---------- */
+const alSrc=(p,i,k='')=>p.album.dir+k+String(i+1).padStart(2,'0')+'.jpg';
+const albumHTML=p=>`<h1 class="sr">${esc(p.t)}</h1>
+ <div class="ag" id="ag"><div class="ag-g">${[...Array(p.album.n)].map((_,i)=>`<button data-i="${i}" aria-label="Open photo ${i+1} of ${p.album.n}"><img src="${alSrc(p,i,'t')}" width="960" height="1440" alt="${esc(p.t)}, photo ${i+1}" decoding="async"></button>`).join('')}</div></div>
+ <div class="al" id="al" hidden><div class="al-st"><canvas id="alC" role="img" aria-label="${esc(p.t)}, photo book"></canvas></div></div>
+ <div class="seg al-seg" id="alS" role="group" aria-label="View"><button aria-pressed="true">All photos</button><button aria-pressed="false">Book</button></div>`;
+let albOff=null; /* cleans up when the page is left */
+const gridInit=p=>{const ag=document.getElementById('ag'),seg=document.getElementById('alS'),al=document.getElementById('al'),its=[...ag.querySelectorAll('button')],ims=its.map(b=>b.firstChild),N=its.length;
+ const off=[];albOff=()=>{off.forEach(f=>f());albOff=null};
+ /* small files first, the sharper ones as soon as a photo gets close */
+ const sharp=i=>{const im=ims[i];if(im.dataset.m)return;im.dataset.m=1;const x=new Image();x.src=alSrc(p,i,'m');x.decode().then(()=>{im.src=x.src},()=>{})};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sharp(+e.target.dataset.i);io.unobserve(e.target)}}),{rootMargin:'900px 0px'});
+ off.push(()=>io.disconnect());
+ /* intro: a tiny stack far away, it unfolds into the grid, then the camera flies in */
+ let stop=null;off.push(()=>stop&&stop());
+ const intro=from=>{if(still||scrollY>10){its.forEach(b=>io.observe(b));return}
+  const cv=document.createElement('canvas');cv.className='ag-z';ag.append(cv);ag.classList.add('wait');seg.classList.add('wait');
+  const c=cv.getContext('2d'),mips=ims.map(()=>null);
+  const mip=i=>{const im=ims[i];if(mips[i]||!im.complete||!im.naturalWidth)return mips[i];let src=im,w=480;const a=[];while(w>40){w/=2;const k=document.createElement('canvas');k.width=w;k.height=w*1.5;const g=k.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,w*1.5);a.push(k);src=k}return mips[i]=a};
+  const pick=(i,w)=>{const a=mip(i);if(!a)return null;let r=ims[i];for(const k of a){if(k.width<w)break;r=k}return r};
+  const E=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},O=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,4)};
+  const T1=950,row=42,dur=760,T2=1700,T3=2300;let t=from?T2+80:0,last=0,run=1,sp=1,dead=false,began=performance.now();
+  const end=()=>{if(dead)return;dead=true;stop=null;ag.classList.remove('wait');seg.classList.remove('wait');cv.remove();its.forEach(b=>io.observe(b));H.forEach(([n,f])=>removeEventListener(n,f))};stop=end;
+  const fast=e=>{if(e.cancelable&&e.type!=='pointerdown')e.preventDefault();sp=4},sk=e=>{if(!['Tab','Shift','Meta','Alt','Control'].includes(e.key))end()},sc=()=>{if(scrollY>10)end()};
+  const H=[['wheel',fast],['touchmove',fast],['pointerdown',fast],['keydown',sk],['scroll',sc]];H.forEach(([n,f])=>addEventListener(n,f,{passive:false}));
+  for(let i=0;i<8;i++)sharp(i);
+  const fr=now=>{if(dead)return;if(!cv.isConnected){end();return}requestAnimationFrame(fr);
+   if(run){if(!ims.every(x=>x.complete)&&now-began<3000)return;run=0;last=now;ims.forEach((_,i)=>mip(i))}
+   t+=Math.min(40,now-last)*sp;last=now;
+   const d=Math.min(2,devicePixelRatio||1),W=innerWidth,Hh=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(Hh*d)){cv.width=Math.round(W*d);cv.height=Math.round(Hh*d)}
+   const R=its.map(b=>b.getBoundingClientRect()),cols=R.findIndex(r=>r.top>R[0].top+5),top=R[0].top,hg=R[N-1].bottom-top,vw=document.documentElement.clientWidth;
+   const s0=Hh*.62/hg,e=E((t-T2)/T3),S=s0*Math.pow(1/s0,e),k=(S-s0)/(1-s0),tx=(vw-vw*s0)/2*(1-k),ty=(Hh/2-s0*(top+hg/2))*(1-k);
+   const w0=R[0].width*s0,h0=R[0].height*s0,sh=Math.min(Hh*.46,h0*11);
+   c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,Hh);c.imageSmoothingQuality='high';
+   for(let i=0;i<N;i++){const r=R[i],a=O((t-i*13)/360);if(a<=0)continue;
+    const u=E((t-T1-Math.floor(i/cols)*(row*4/cols*(cols<4?.5:1)))/dur);
+    let w=r.width*S,h=r.height*S,x=tx+r.left*S,y=ty+r.top*S;
+    if(u<1){const q=.55+.45*a,ax=vw/2-w0*q/2,ay=Hh/2+(i/(N-1)-.5)*sh-h0*q/2;x=ax+(x-ax)*u;y=ay+(y-ay)*u;w=w0*q+(w-w0*q)*u;h=h0*q+(h-h0*q)*u}
+    if(y>Hh||y+h<0||x>W||x+w<0)continue;const im=pick(i,w*d);c.globalAlpha=Math.min(1,a*1.6);c.globalCompositeOperation=u<1?'multiply':'source-over';
+    if(im)c.drawImage(im,x,y,w,h);else{c.fillStyle='#ededed';c.fillRect(x,y,w,h)}}
+   if(t>=T2+T3)end()};
+  requestAnimationFrame(fr)};
+ /* overlay viewer: the photo grows out of its place, click through, close */
+ let lb=null;
+ const open=i=>{if(lb)return;const back=document.activeElement;lb=document.createElement('div');lb.className='alo';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Photo viewer');
+  const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  lb.innerHTML=`<div class="alo-v"></div><button class="alo-p" aria-label="Previous photo">${ic('M20 12H4M10 6l-6 6 6 6')}</button><button class="alo-n" aria-label="Next photo">${ic('M4 12h16M14 6l6 6-6 6')}</button><button class="alo-x" aria-label="Close">${ic('M5 5l14 14M19 5L5 19')}</button>`;
+  document.body.append(lb);document.body.classList.add('lbo');const rest=[...document.body.children].filter(e=>e!==lb&&!e.inert&&e.id!=='cur'&&e.tagName!=='SCRIPT');rest.forEach(e=>e.inert=true);
+  const veil=lb.firstChild,ez='cubic-bezier(.3,.9,.2,1)',ms=still?0:1;let img=null,busy=false;
+  const box=()=>{const m=innerWidth<=700,mw=innerWidth-(m?28:170),mh=innerHeight-(m?170:48),h=Math.min(mh,mw*1.5),w=h/1.5;return{left:(innerWidth-w)/2,top:m?(innerHeight-h)/2-14:24+(mh-h)/2,width:w,height:h}};
+  const put=(el,b)=>{for(const k in b)el.style[k]=b[k]+'px'};
+  const full=(el,j)=>{const x=new Image();x.src=alSrc(p,j);x.decode().then(()=>{if(el.isConnected)el.src=x.src},()=>{})};
+  const make=j=>{const el=document.createElement('img');el.alt=ims[j].alt;el.draggable=false;el.src=ims[j].currentSrc||ims[j].src;put(el,box());veil.after(el);full(el,j);[1,-1].forEach(d=>{new Image().src=alSrc(p,(j+d+N)%N)});return el};
+  const from=(b)=>{const r=its[i].getBoundingClientRect();return`translate(${r.left+r.width/2-b.left-b.width/2}px,${r.top+r.height/2-b.top-b.height/2}px) scale(${r.width/b.width})`};
+  const mark=j=>its.forEach((b,n)=>b.classList.toggle('out',n===j));
+  img=make(i);img.animate([{transform:from(box())},{transform:'none'}],{duration:620*ms,easing:ez});veil.animate([{opacity:0},{opacity:.95}],{duration:420*ms});mark(i);
+  const go=d=>{if(busy)return;const o=img;i=(i+d+N)%N;img=make(i);mark(i);
+   o.animate([{transform:'none',opacity:1},{transform:`translateX(${-d*60}px)`,opacity:0}],{duration:260*ms,easing:'ease-out',fill:'forwards'}).finished.then(()=>o.remove(),()=>o.remove());
+   img.animate([{transform:`translateX(${d*90}px)`,opacity:0},{transform:'none',opacity:1}],{duration:460*ms,easing:ez})};
+  const drop=()=>{if(!lb)return;removeEventListener('keydown',key);removeEventListener('resize',rs);rest.forEach(e=>e.inert=false);mark(-1);document.body.classList.remove('lbo');lb.remove();lb=null};
+  const close=()=>{if(busy)return;busy=true;const r=its[i].getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollTo({top:scrollY+r.top-(innerHeight-r.height)/2,behavior:'instant'});
+   lb.querySelectorAll('button').forEach(b=>b.style.visibility='hidden');veil.animate([{opacity:.95},{opacity:0}],{duration:420*ms,fill:'forwards'});
+   const f=()=>{drop();(its[i]||back).focus({preventScroll:true,focusVisible:false})};img.animate([{transform:'none'},{transform:from(box())}],{duration:480*ms,easing:ez,fill:'forwards'}).finished.then(f,f)};
+  const key=e=>{const k=e.key;if(k==='Escape')close();else if(k==='ArrowRight'||k===' ')go(1);else if(k==='ArrowLeft')go(-1);else if(k==='Tab'){const b=[...lb.querySelectorAll('button')],n=b.indexOf(document.activeElement);b[(n+(e.shiftKey?-1:1)+3)%3].focus();e.preventDefault();return}else if(k==='Enter'&&document.activeElement.closest('.alo'))return;else if(!['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(k))return;e.preventDefault()};
+  const rs=()=>put(img,box());addEventListener('keydown',key);addEventListener('resize',rs);
+  let sx=null,sw=false;lb.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+  lb.addEventListener('pointerdown',e=>{sx=e.clientX;sw=false});lb.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>45){sw=true;go(e.clientX<sx?1:-1)}sx=null});
+  lb.addEventListener('click',e=>{if(sw){sw=false;return}const b=e.target.closest('button');if(b)b.className==='alo-x'?close():go(b.className==='alo-n'?1:-1);else if(e.target.tagName==='IMG')go(1);else close()});
+  lb.querySelector('.alo-n').focus({preventScroll:true,focusVisible:false});lb.drop=drop};
+ off.push(()=>lb&&lb.drop());
+ ag.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!ag.classList.contains('wait'))open(+b.dataset.i)});
+ /* the one tab: all photos or book */
+ let book=false;const[A,B]=seg.children;
+ const show=k=>{if(al.hidden===!k)return;if(stop)stop();al.hidden=!k;ag.hidden=k;A.setAttribute('aria-pressed',!k);B.setAttribute('aria-pressed',k);scrollTo({top:0,behavior:'instant'});
+  if(k&&!book){book=true;bookInit(p)}if(!k)intro(true);heroCheck();if(!still)(k?al:ag).animate([{opacity:0},{opacity:1}],{duration:400})};
+ A.addEventListener('click',()=>show(false));B.addEventListener('click',()=>show(true));
+ requestAnimationFrame(()=>intro(false))};
+const bookInit=p=>{
+ const al=document.getElementById('al'),cv=document.getElementById('alC'),N=p.album.n,L=Math.ceil(N/2)+1,MAX=L-1,STEP=1500/L;al.style.height=`calc(100svh + ${L*24}vh)`;
+ const gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});if(!gl){al.style.height='100svh';return}
+ const HH=1.5,SX=36,SY=14;
+ const vs=`#version 300 es
+ in vec2 a;uniform float t,z0,z1,open,ox,rx,ry,D;uniform vec2 sc;out vec2 uv;out vec3 nn;const float PI=3.14159265;
+ float E(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+ void main(){float k=sin(PI*t),ty=t+(a.y-.5)*.3*k,lg=.42,c=cos(PI*E(t));
+  float a0=PI*E(ty*(1.+lg))+.2*open*c,a1=PI*E(ty*(1.+lg)-lg)-.08*open*c,d=a1-a0;if(abs(d)<1e-3)d=1e-3;
+  float f=a0+d*a.x;vec3 q=vec3((sin(f)-sin(a0))/d,(a.y-.5)*${HH.toFixed(4)},(cos(a0)-cos(f))/d+mix(z0,z1,E(t)));
+  q.x+=ox;vec3 n=vec3(-sin(f),0.,cos(f));
+  float cy=cos(ry),sy=sin(ry),cx=cos(rx),sx=sin(rx);mat3 Y=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy),X=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);
+  q=X*Y*q;nn=n;uv=a;float w=D-q.z;gl_Position=vec4(q.xy*sc*D-vec2(0.,.03)*w,(w-D)*.25*w,w);}`;
+ const fs=`#version 300 es
+ precision highp float;in vec2 uv;in vec3 nn;uniform sampler2D F,B;uniform float sh,open;out vec4 o;
+ void main(){bool f=gl_FrontFacing;vec2 u=vec2(f?uv.x:1.-uv.x,1.-uv.y);vec3 c=f?texture(F,u).rgb:texture(B,u).rgb;
+  float d=abs(normalize(nn).z);float s=mix(.42,1.,smoothstep(0.,.93,d));
+  s*=1.-.3*open*exp(-uv.x*16.);s*=1.-sh*exp(-uv.x*1.6);o=vec4(c*s,1.);}`;
+ const mk=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(x));return x};
+ const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,vs));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){al.style.height='100svh';return}gl.useProgram(pr);
+ const U={};['t','z0','z1','open','ox','rx','ry','D','sc','F','B','sh'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+ const vb=[],ix=[];for(let y=0;y<=SY;y++)for(let x=0;x<=SX;x++)vb.push(x/SX,y/SY);
+ for(let y=0;y<SY;y++)for(let x=0;x<SX;x++){const i=y*(SX+1)+x;ix.push(i,i+1,i+SX+1,i+1,i+SX+2,i+SX+1)}
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vb),gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+ const la=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
+ gl.enable(gl.DEPTH_TEST);gl.uniform1i(U.F,0);gl.uniform1i(U.B,1);gl.uniform1f(U.D,4.4);
+ const tex=[...Array(2*L)].map((_,i)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(i&&i<2*L-1?[250,250,250,255]:[13,13,13,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);return x});
+ const up=(i,src)=>{if(gl.isContextLost())return;gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
+ const tw=innerWidth<700?400:680,sc=document.createElement('canvas');sc.width=tw;sc.height=tw*1.5;const sg=sc.getContext('2d');sg.imageSmoothingQuality='high';
+ const ready=[...Array(N)].map((_,i)=>new Promise(ok=>{const im=new Image();im.onload=()=>{sg.drawImage(im,0,0,tw,tw*1.5);up(i+1,sc);if(i+1===p.album.cover)up(0,sc);if(i===N-1)up(2*L-1,sc);ok()};im.onerror=ok;im.src=alSrc(p,i,'m')}));
+ let W=0,H=0,pw=1;const size=()=>{const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;gl.viewport(0,0,cv.width,cv.height);pw=Math.min(W*.43,(H-190)/HH,520)};;
+ const T=new Float32Array(L);let shown=0,want=0,intro=1,lastStep=0,last=0,mxs=0,mys=0,tmx=0,tmy=0;
+ const span=()=>al.offsetHeight-innerHeight,fromScroll=()=>Math.round(Math.max(0,Math.min(1,scrollY/span()))*L);
+ cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5}});
+ const goTo=g=>{intro=0;scrollTo({top:Math.max(0,Math.min(L,g))/L*span(),behavior:still?'instant':'smooth'})};
+ /* on the book: turn a page, or open it when closed; next to it: close it */
+ cv.addEventListener('click',e=>{const g=fromScroll();if(intro||g===0){goTo(intro?0:1);return}if(g===L){goTo(L-1);return}const x=e.clientX-W/2,y=e.clientY-H/2;if(Math.abs(x)>pw||Math.abs(y)>pw*HH/2+30)goTo(g>L/2?L:0);else goTo(g+(x<0?-1:1))});
+ const key=e=>{if(!cv.isConnected){removeEventListener('keydown',key);return}if(al.hidden)return;if(e.key==='ArrowRight')goTo(fromScroll()+1);if(e.key==='ArrowLeft')goTo(fromScroll()-1)};addEventListener('keydown',key);
+ /* intro: riffle once through the whole book and back, then the scroll takes over */
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ (async()=>{if(still||scrollY>10){intro=0;return}await Promise.race([Promise.all(ready),wait(2500)]);await wait(500);want=L;await wait(1500+1150);want=0;await wait(1500+500);intro=0})();
+ const draw=now=>{if(!cv.isConnected){const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();return}
+  requestAnimationFrame(draw);if(al.hidden){last=now;return}
+  if(cv.clientWidth!==W||cv.clientHeight!==H)size();if(!W)return;
+  const dt=Math.min(50,now-last);last=now;if(intro&&scrollY>40)intro=0;if(!intro)want=fromScroll();
+  if(shown!==want&&now-lastStep>(intro?STEP:80)){shown+=want>shown?1:-1;lastStep=now}
+  for(let i=0;i<L;i++){const g=i<shown?1:0,s=still?1:dt/1000;T[i]=g>T[i]?Math.min(1,T[i]+s):Math.max(0,T[i]-s)}
+  const es=x=>x*x*(3-2*x),o0=es(T[0]),o1=es(T[L-1]),op=o0*(1-o1),sd=o1-(1-o0);mxs+=(tmx-mxs)*.06;mys+=(tmy-mys)*.06;
+  let r=0,l=0;for(const x of T){if(x>0&&x<1){const k=Math.sin(Math.PI*x);if(x<.5)r=Math.max(r,k);else l=Math.max(l,k);r=Math.max(r,k*.5);l=Math.max(l,k*.5)}}
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(U.open,op);gl.uniform1f(U.ox,.5*sd);gl.uniform1f(U.rx,-.16+.1*op+mys*.16);gl.uniform1f(U.ry,.32*sd+mxs*.3);gl.uniform2f(U.sc,2*pw/W,2*pw/H);
+  for(let i=0;i<L;i++){gl.uniform1f(U.t,T[i]);gl.uniform1f(U.z0,(L-i)*.004);gl.uniform1f(U.z1,(i+1)*.004);gl.uniform1f(U.sh,T[i]<=0?r*.4:T[i]>=1?l*.4:0);
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[2*i]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[2*i+1]);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}};
+ requestAnimationFrame(draw)};
+const renderProject=id=>{const i=P.findIndex(p=>p.id===id),p=P[i],n=P[(i+1)%P.length];bk=null;
+ if(p.album){projBody.innerHTML=albumHTML(p);gridInit(p);return}
  if(CS[p.cs]){const c=CS[p.cs];let body=c.html(p);const m=body.match(/^\s*<figure class="cs-cover">([\s\S]*?)<\/figure>/);if(m)body=body.slice(m[0].length);
  body=body.replace(/<p class="lead">[\s\S]*?<\/p>/,'');
  projBody.innerHTML=`${m?`<figure class="ph-hero">${m[1]}</figure>`:''}
@@ -1104,11 +1264,11 @@ menuBtn.addEventListener('click',()=>openMenu(true));
 document.getElementById('closeBtn').addEventListener('click',()=>openMenu(false));
 menu.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))openMenu(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
-const route=()=>{const h=location.hash.slice(1);let v=h||'home';
+const route=()=>{const h=location.hash.slice(1);let v=h||'home';if(albOff)albOff();
  let grp=null;if(cats[h]){v='work';grp=h}
  if(P.some(p=>p.id===h)){v='project';renderProject(h);projBody.classList.toggle('has-hero',!!projBody.querySelector('.ph-hero'))}
  if(!document.querySelector(`[data-v="${v}"]`))v='home';
- view=v;document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ view=v;const alb=v==='project'&&!!projBody.querySelector('.ag');document.body.classList.toggle('alb',alb);projBody.classList.toggle('has-al',alb);document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
  const navV=v==='project'?'work':v;document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')==='#'+navV)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  peek.classList.remove('on');peekOn=false;scrollTo({top:0,left:0,behavior:'instant'});setFilter(grp||'all');
  requestAnimationFrame(heroCheck);if(v==='home')requestAnimationFrame(homeScroll);if(v==='about'){const ab=document.getElementById('ab2');ab.classList.remove('in');requestAnimationFrame(()=>requestAnimationFrame(()=>ab.classList.add('in')));requestAnimationFrame(drawRoad);requestAnimationFrame(drawBranch)}};
