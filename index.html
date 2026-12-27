@@ -658,7 +658,7 @@ const ph=(art,tone,label='Photo placeholder')=>`<div class="img" style="--tone:$
 
 /* ---------- projects (placeholders, filled in one by one) ---------- */
 const P=[
- {id:'catch-your-bug',t:'Catch Your Bug',c:'ux',y:'2024/25',img:'img/cyb/thumb.jpg',k:'Media design project, HNU · Grade 1.3',r:'Solo: brand identity, print, web design',cs:'cyb',s:'A complete rebrand for an insect-snack start-up: new logo, corporate design, print and an online shop, all documented in a 35-page style guide.'},
+ {id:'catch-your-bug',t:'Catch Your Bug',c:'ux',y:'2024/25',img:'img/cyb/thumb.jpg',k:'Media design project, HNU · Grade 1.3',cs:'cyb',s:'A complete rebrand for an insect-snack start-up: new logo, corporate design, print and an online shop, all documented in a 35-page style guide.'},
  {id:'patricia-phillips',t:'Patricia Phillips Coaching',c:'ux',y:'2026',img:'img/pp/thumb.jpg',k:'Media Design III, HNU · Grade 1.3',r:'UX, visual design, Figma components',cs:'pp',s:'A full redesign of a coach’s website, every page for desktop and mobile, for a real client. She chose our design, and her live site is now built on it.'},
  {id:'liqui-moly',t:'Liqui Moly Love Brand',c:'marketing',y:'2026',img:'img/lm/thumb.jpg',k:'Communication Project, HNU · Grade 1.0',r:'Concept, app idea, UX',cs:'lm',s:'How do you make people love a motor oil? Our answer: a community app that turns Liqui Moly from something in the boot into part of who drivers are.'},
  {id:'frontliner',t:'Scan It, Don’t Fill It',c:'ux',y:'2026',img:'img/ucd/thumb.jpg',k:'User-Centered Design & Development, HNU · Grade 1.0',r:'Idea, user research, eye tracking, UX design, prototype (together with Marie)',cs:'ucd',s:'An eye-tracking usability study for SAP OMM, software used on the factory floor, and a prototype that turns a seven-field form into a single scan.'}
@@ -956,7 +956,7 @@ const renderProject=id=>{const i=P.findIndex(p=>p.id===id),p=P[i],n=P[(i+1)%P.le
  body=body.replace(/<p class="lead">[\s\S]*?<\/p>/,'');
  projBody.innerHTML=`${m?`<figure class="ph-hero">${m[1]}</figure>`:''}
  <div class="ph-head"><div class="ph-l"><a class="back ul" href="#work">← All work</a><h1>${esc(p.t)}</h1></div>
-  <dl class="kv ph-kv"><div><dt>In short</dt><dd>${esc(p.s)}</dd></div><div><dt>Category</dt><dd>${c.cat}</dd></div><div><dt>Context</dt><dd>${esc(p.k)}</dd></div><div><dt>Year</dt><dd>${p.y}</dd></div><div><dt>My role</dt><dd>${esc(p.r)}</dd></div></dl></div>
+  <dl class="kv ph-kv"><div><dt>In short</dt><dd>${esc(p.s)}</dd></div><div><dt>Category</dt><dd>${c.cat}</dd></div><div><dt>Context</dt><dd>${esc(p.k)}</dd></div><div><dt>Year</dt><dd>${p.y}</dd></div>${p.r?`<div><dt>My role</dt><dd>${esc(p.r)}</dd></div>`:''}</dl></div>
  ${body}
  <a class="next" href="#${n.id}" style="margin-top:clamp(60px,9vw,120px)"><span class="lbl">Next project</span><b>${esc(n.t)} →</b></a>`;zigzag(p.cs,p.t);c.init();sxInit();return}
  projBody.innerHTML=`<a class="back ul" href="#work">← All work</a>
