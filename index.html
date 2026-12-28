@@ -1202,7 +1202,7 @@ const drawRoad=()=>{pathEl.querySelectorAll('.st').forEach((el,i)=>el.style.setP
  const l=pts[pts.length-1];d+=` L${l[0]} ${l[1]+70}`;
  road.setAttribute('d',d);road0.setAttribute('d',d);roadLen=road.getTotalLength();road.style.strokeDasharray=roadLen;scrollRoad()};
 const led=document.getElementById('led'),br=document.getElementById('branch'),brP=[...br.querySelectorAll('path')];let brL=[1,1,1];
-const drawBranch=()=>{const w=led.querySelector('.wrap').getBoundingClientRect();if(!w.width)return;const pts=[...led.querySelectorAll('.pt')].map(d=>{const b=d.getBoundingClientRect();return[b.left-w.left+b.width/2,b.top-w.top+b.height/2-8]});
+const drawBranch=()=>{const w=led.querySelector('.wrap').getBoundingClientRect();if(!w.width)return;const pts=[...led.querySelectorAll('.pt')].map(d=>{const b=d.getBoundingClientRect();return[b.left-w.left+b.width/2,b.top-w.top+b.height/2-new DOMMatrix(getComputedStyle(d.parentNode).transform).m42]});/* minus the slide-in offset: lines end exactly in the dots */
  const sx=w.width/2,h2=led.querySelector('h2'),sy=h2.offsetTop+h2.offsetHeight-90;
  brP.forEach((p,i)=>{const[x,y]=pts[i],m=(sy+y)/2;p.setAttribute('d',`M${sx} ${sy} C${sx} ${m} ${x} ${m} ${x} ${y}`);brL[i]=p.getTotalLength();p.style.strokeDasharray=brL[i]});scrollBranch()};
 const scrollBranch=()=>{const b=led.getBoundingClientRect();if(!b.height)return;const prog=Math.max(0,Math.min(1,(innerHeight*.85-b.top-b.height*.25)/(b.height*.45)));brP.forEach((p,i)=>p.style.strokeDashoffset=brL[i]*(1-prog));if(prog>.9)led.classList.add('seen')};
