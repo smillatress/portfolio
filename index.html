@@ -724,7 +724,9 @@ const P=[
  {id:'adidas-campaign',t:'Adidas Spec Campaign',c:'photography',y:'2026',img:'img/adidas/thumb.jpg',album:{dir:'img/adidas/',n:32,cover:26,back:10}},
  {id:'catch-your-bug',t:'Catch Your Bug',c:'ux',y:'2024/25',img:'img/cyb/thumb.jpg',k:'Media design project, HNU · Grade 1.3',cs:'cyb',s:'A complete rebrand for an insect-snack start-up: new logo, corporate design, print and an online shop, all documented in a 35-page style guide.'},
  {id:'patricia-phillips',t:'Patricia Phillips Coaching',c:'ux',y:'2026',img:'img/pp/thumb.jpg',k:'Media Design III, HNU · Grade 1.3',r:'UX, visual design, Figma components',cs:'pp',s:'A full redesign of a coach’s website, every page for desktop and mobile, for a real client. She chose our design, and her live site is now built on it.'},
+ {id:'mebots',t:'mebots',c:'ux',y:'2025',img:'img/mb/thumb.jpg',k:'Commissioned by mebots',r:'Concept, UI visual, illustration',cs:'mb',s:'How do you show an AI chatbot before anyone has used it? One visual that brings the chat, the analytics and the settings together at a glance.'},
  {id:'liqui-moly',t:'Liqui Moly Love Brand',c:'marketing',y:'2026',img:'img/lm/thumb.jpg',k:'Communication Project, HNU · Grade 1.0',cs:'lm',s:'How do you make people love a motor oil? Our answer: a community app that turns Liqui Moly from something in the boot into part of who drivers are.'},
+ {id:'obst-vom-bodensee',t:'Obst vom Bodensee',c:'marketing',y:'2024/25',img:'img/ovb/thumb.jpg',k:'Marketing Communication, HNU · Grade 1.0',r:'Graphic concept, poster design',cs:'ovb',s:'Of all people, would Snow White trust an apple again? An out-of-home campaign for the fruit growers of Lake Constance.'},
  {id:'frontliner',t:'Scan It, Don’t Fill It',c:'ux',y:'2026',img:'img/ucd/thumb.jpg',k:'User-Centered Design & Development, HNU · Grade 1.0',r:'Idea, user research, eye tracking, UX design, prototype (together with Marie)',cs:'ucd',s:'An eye-tracking usability study for SAP OMM, software used on the factory floor, and a prototype that turns a seven-field form into a single scan.'}
 ];
 /* Coming later, add back once there is content:
@@ -947,12 +949,31 @@ const routeInit=()=>{const r=document.getElementById('route');if(!r)return;const
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{rootMargin:'0px 0px -30% 0px'});stops.forEach(x=>io.observe(x));
  const upd=()=>{if(!document.body.contains(r)){removeEventListener('scroll',upd);return}const b=r.getBoundingClientRect();f.style.setProperty('--p',Math.max(0,Math.min(1,(innerHeight*.65-b.top)/b.height)))};
  addEventListener('scroll',upd,{passive:true});upd()};
-const CS={ucd:{cat:'UX research &amp; design',html:csUCD,init:routeInit},lm:{cat:'Brand strategy',html:csLM,init:()=>lmBook()},cyb:{cat:'Brand &amp; UX',html:csCYB,init:()=>{styleBook();autoWeb()}},pp:{cat:'Web design',html:csPP,init:()=>{ppBook();autoWeb();ppTabs()}}};
+const csMB=p=>`<figure class="cs-cover"><img src="img/mb/hero.jpg" srcset="img/mb/hero.jpg 1800w,img/mb/hero.webp 2880w" sizes="100vw" fetchpriority="high" decoding="async" class="fit" style="--hbg:#e8e5e0" alt="The mebots visual: a dashboard with chat analytics and a phone with the chatbot"></figure>`;
+const csOVB=p=>`<figure class="cs-cover"><img src="img/ovb/hero.jpg" srcset="img/ovb/hero.jpg 1800w,img/ovb/hero.webp 2880w" sizes="100vw" fetchpriority="high" decoding="async" class="fit" style="--hbg:#e8e5e0" alt="The Obst vom Bodensee campaign as a billboard and a poster"></figure>`;
+const CS={mb:{cat:'UX visualisation',html:csMB,init:()=>{}},ovb:{cat:'Out-of-home campaign',html:csOVB,init:()=>{}},ucd:{cat:'UX research &amp; design',html:csUCD,init:routeInit},lm:{cat:'Brand strategy',html:csLM,init:()=>lmBook()},cyb:{cat:'Brand &amp; UX',html:csCYB,init:()=>{styleBook();autoWeb()}},pp:{cat:'Web design',html:csPP,init:()=>{ppBook();autoWeb();ppTabs()}}};
 /* ---------- project content: curated, one data set, three layouts ---------- */
 const ttl=t=>`<span class="lbl">${t}</span>`;
 const g2=(a,b)=>`<div class="cs-g">${a}${b}</div>`;
 const im=(src,alt)=>`<figure><img src="${src}" alt="${alt}" loading="lazy"></figure>`;
 const CSD={
+ mb:{intro:[
+   ['Challenge','mebots builds AI chatbots for companies. But a chatbot is hard to picture before you have used one: what does the chat look like, what do I see as a company, and can I make it my own? They asked me for a visual that answers this before anyone buys.'],
+   ['Approach','I collected what a potential customer wants to see first and put it into one picture: the conversation, the numbers behind it and the settings. Clear and modern, in the black and bright green of mebots, with only as much text as it needs.'],
+   ['Result','One visual made for the homepage of the mebots website, designed in Figma, with an illustration I drew in Adobe Illustrator.']],
+  ch:[
+   {h:'The visual',t:'The dashboard on the left is what the company sees: chats, messages, questions the bot did not understand and how it all develops over time. The phone on the right is what their customers see. Both sides of the product in one picture.',wide:1,m:()=>`<div class="cs-g one sz-l">${im('img/mb/final.webp','Final visual with dashboard and chatbot on a phone')}</div>`},
+   {h:'Where it started',t:'My first layout wanted to show everything at once: badges, reviews, a wall of buttons, and a phone that was still empty. For the final version I took out what did not explain the product, filled the phone with an example conversation, gave the chart more room and turned the buttons into a colour picker.',m:()=>`<div class="cs-g one sz-m">${im('img/mb/first.webp','First layout with placeholder content')}</div>`},
+   {h:'The voice message',t:'You can also talk to the bot. In the first layout that was a plain green bar. I redrew it in Illustrator as a glowing sound wave that stands out from the calm interface.',m:()=>`<div class="cs-g one sz-m">${im('img/mb/memo.webp','Illustration of a voice message as a colourful sound wave')}</div>`}]},
+ ovb:{intro:[
+   ['Challenge','Obst vom Bodensee is the regional brand for fruit from Lake Constance. In our Marketing Communication course we developed a complete out-of-home campaign for it, to make the brand visible in public space: emotional, regional and modern.'],
+   ['Approach','Everyone knows the story of Snow White and the apple. We turned it around: if even she trusts this one, it has to be good. A fairy tale that adults and children get in a second, which is about all the time a poster has.'],
+   ['My part','In our team I was responsible for the graphic concept and the design of the posters. I used Midjourney to develop the image idea and Photoshop and Illustrator to turn it into the final design.'],
+   ['Result','Graded 1.0. A university project, not commissioned by the brand.']],
+  ch:[
+   {h:'The poster',t:'Snow White stands for something pure and natural. Behind her, the farmers appear as the seven dwarfs, who look after the orchard and the fruit. The line reads “From Lake Constance: the apple Snow White trusts”. Dark blue, red and the round shape at the bottom come from the logo, so the brand is clear even from far away.',m:()=>`<div class="cs-g one sz-s">${im('img/ovb/poster.webp','Campaign poster: Snow White in an orchard at Lake Constance, holding two apples')}</div>`},
+   {h:'Out in the city',t:'The same idea works in every format. Upright at the bus stop, where people have time to look twice. Wide on the billboard, where the orchard gets more room.',wide:1,m:()=>g2(im('img/ovb/bus.webp','Mockup of the poster at a bus stop'),im('img/ovb/billboard.webp','Mockup of the campaign on a billboard'))},
+   {h:'On the road',t:'And on the truck that brings the apples to the shop, so the campaign travels through the region together with the fruit.',m:()=>`<div class="cs-g one sz-l">${im('img/ovb/truck.webp','Mockup of the campaign on a delivery truck')}</div>`}]},
  cyb:{intro:[
    ['Challenge','Insects are a sustainable, protein-rich snack with a tiny footprint, but most people still find them strange. Catch Your Bug needed a brand that makes them feel natural, modern and a little bold, for curious, eco-minded people aged 25 to 35.'],
    ['Approach','I rebuilt the brand from scratch on my own. First the core: logo, colours, type and a pattern. Then everything it has to live on: business cards and flyers for the point of sale and an online shop, from wireframe to full UI in Figma. All of it is documented in one style guide.'],
