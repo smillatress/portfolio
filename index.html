@@ -861,7 +861,7 @@ const ppTiles=(k,m,alt)=>{const [n,last]=PPT[k][m];return [...Array(n)].map((_,j
 const tile=(f,w,h,alt,sizes)=>`<img src="${f}${sizes?'s':''}.webp"${sizes?` srcset="${f}s.webp ${w/2}w,${f}.webp ${w}w" sizes="${sizes}"`:''} width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
 const webTiles=alt=>[...Array(8)].map((_,j)=>tile('img/cyb/web-'+j,3024,j<7?1600:30,j?'':alt,'(max-width:700px) 100vw,1100px')).join('');
 const PPP=[['home','Home'],['for-you','For you'],['companies','For companies'],['hotels','For hotels'],['about','About me'],['contact','Contact']];
-const csPP=p=>`<figure class="cs-cover"><img src="img/pp/hero.jpg" srcset="img/pp/hero.jpg 1800w,img/pp/hero.webp 2400w" sizes="100vw" fetchpriority="high" decoding="async" class="fit" style="--hbg:#e8e5e0" alt="The redesigned Patricia Phillips homepage on a desktop screen and a phone"></figure>
+const csPP=p=>`<figure class="cs-cover"><img src="img/pp/hero.jpg" srcset="img/pp/hero.jpg 1800w,img/pp/hero.webp 2880w" sizes="100vw" fetchpriority="high" decoding="async" class="fit" style="--hbg:#e8e5e0" alt="The redesigned Patricia Phillips homepage on a desktop screen and a phone"></figure>
  <div class="story"><div><span class="lbl">Uni project with a real client · Team of six</span></div><div>
   <p class="lead">${esc(p.s)}</p>
   <div class="blk"><h3>The brief</h3><p>Patricia Phillips coaches individuals, companies and hotels: 1:1 coaching, NLP, yoga and retreats. Her old website did not show how wide that offer is, or who each part is for. Our task: redesign the whole site, every subpage, for desktop and mobile.</p></div>
@@ -894,7 +894,7 @@ const lmBook=()=>initBook({
  faces:[...Array(LMN+1)].map((_,i)=>lmImg(i)).concat([`<div class="cov" style="background:#0047AB;color:#fff"><span></span><b style="font-size:16px;letter-spacing:-.02em">Liqui Moly Love Brand · ${LMN+1} slides</b><span>Communication Project · 2026</span></div>`]),
  grid:[...Array(LMN+1)].map((_,i)=>[i,lmImg(i,1)]),num:f=>f+1,total:LMN+1,cols:4});
 const lmF=(n,c)=>`<figure><img ${pgSrc('img/lm/sl/',n,0,1412).replace('45vw','90vw')} alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`;
-const csLM=p=>`<figure class="cs-cover"><img src="img/lm/hero.jpg" srcset="img/lm/hero.jpg 1800w,img/lm/hero.webp 2400w" sizes="100vw" fetchpriority="high" decoding="async" class="fit" style="--hbg:#e8e5e0" alt="The Drivers app icon next to a phone showing the app feed"></figure>
+const csLM=p=>`<figure class="cs-cover"><img src="img/lm/hero.jpg" srcset="img/lm/hero.jpg 1800w,img/lm/hero.webp 2880w" sizes="100vw" fetchpriority="high" decoding="async" class="fit" style="--hbg:#e8e5e0" alt="The Drivers app icon next to a phone showing the app feed"></figure>
  <div class="story"><div><span class="lbl">Uni project, not commissioned by Liqui Moly · Team of six</span></div><div>
   <p class="lead">${esc(p.s)}</p>
   <div class="blk"><h3>The brief</h3><p>Turn Liqui Moly into a love brand. The starting point was tough: engine oil is interchangeable, and nobody loves a product they could swap for another. What people do love are the special moments behind the wheel and the passion for driving.</p></div>
