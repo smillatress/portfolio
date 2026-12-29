@@ -1189,7 +1189,7 @@ const renderProject=id=>{const i=P.findIndex(p=>p.id===id),p=P[i],n=P[(i+1)%P.le
  <div class="ph-head"><div class="ph-l"><a class="back ul" href="#work">← All work</a><h1>${esc(p.t)}</h1></div>
   <dl class="kv ph-kv"><div><dt>In short</dt><dd>${esc(p.s)}</dd></div><div><dt>Category</dt><dd>${c.cat}</dd></div><div><dt>Context</dt><dd>${esc(p.k)}</dd></div><div><dt>Year</dt><dd>${p.y}</dd></div>${p.r?`<div><dt>My role</dt><dd>${esc(p.r)}</dd></div>`:''}</dl></div>
  ${body}
- <a class="next" href="#${n.id}" style="margin-top:clamp(60px,9vw,120px)"><span class="lbl">Next project</span><b>${esc(n.t)} →</b></a>`;zigzag(p.cs,p.t);c.init();sxInit();return}
+ <div class="next" style="margin-top:clamp(60px,9vw,120px)"><a class="back ul" href="#work">← Back</a><a href="#${n.id}"><b>${esc(n.t)} →</b></a></div>`;zigzag(p.cs,p.t);c.init();sxInit();return}
  projBody.innerHTML=`<a class="back ul" href="#work">← All work</a>
  <h1>${esc(p.t)}</h1>
  <div class="facts"><div><span class="lbl">Category</span><b>${cats[p.c]}</b></div><div><span class="lbl">Year</span><b>${p.y}</b></div><div><span class="lbl">Context</span><b>${esc(p.k)}</b></div><div><span class="lbl">My role</span><b>${esc(p.r)}</b></div></div>
@@ -1201,7 +1201,7 @@ const renderProject=id=>{const i=P.findIndex(p=>p.id===id),p=P[i],n=P[(i+1)%P.le
   <div class="blk"><h3>Outcome</h3><p>The result, feedback or grade, and what you learned.</p></div>
  </div></div>
  ${p.c==='photography'?'':`<div class="gal">${[0,1,2].map(k=>`<div>${ph(p.art,['#eee','#e8e8e8','#f2f2f2'][k],'Image '+(k+1))}</div>`).join('')}</div>`}
- <a class="next" href="#${n.id}"><span class="lbl">Next project</span><b>${esc(n.t)} →</b></a>`;
+ <div class="next"><a class="back ul" href="#work">← Back</a><a href="#${n.id}"><b>${esc(n.t)} →</b></a></div>`;
  if(p.c==='photography')photoBook(p)};
 
 /* ---------- about: steps ---------- */
