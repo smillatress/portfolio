@@ -962,9 +962,7 @@ const CSD={
    ['Approach','I collected what a potential customer wants to see first and put it into one picture: the conversation, the numbers behind it and the settings. Clear and modern, in the black and bright green of mebots, with only as much text as it needs.'],
    ['Result','One visual made for the homepage of the mebots website, designed in Figma, with an illustration I drew in Adobe Illustrator.']],
   ch:[
-   {h:'The visual',t:'The dashboard on the left is what the company sees: chats, messages, questions the bot did not understand and how it all develops over time. The phone on the right is what their customers see. Both sides of the product in one picture.',wide:1,m:()=>`<div class="cs-g one sz-l">${im('img/mb/final.webp','Final visual with dashboard and chatbot on a phone')}</div>`},
-   {h:'Where it started',t:'My first layout wanted to show everything at once: badges, reviews, a wall of buttons, and a phone that was still empty. For the final version I took out what did not explain the product, filled the phone with an example conversation, gave the chart more room and turned the buttons into a colour picker.',m:()=>`<div class="cs-g one sz-m">${im('img/mb/first.webp','First layout with placeholder content')}</div>`},
-   {h:'The voice message',t:'You can also talk to the bot. In the first layout that was a plain green bar. I redrew it in Illustrator as a glowing sound wave that stands out from the calm interface.',m:()=>`<div class="cs-g one sz-m">${im('img/mb/memo.webp','Illustration of a voice message as a colourful sound wave')}</div>`}]},
+   {h:'The visual',t:'The dashboard on the left is what the company sees: chats, messages, questions the bot did not understand and how it all develops over time. The phone on the right is what their customers see. Both sides of the product in one picture.',wide:1,m:()=>`<div class="cs-g one sz-l">${im('img/mb/final.webp','Final visual with dashboard and chatbot on a phone')}</div>`}]},
  ovb:{intro:[
    ['Challenge','Obst vom Bodensee is the regional brand for fruit from Lake Constance. In our Marketing Communication course we developed a complete out-of-home campaign for it, to make the brand visible in public space: emotional, regional and modern.'],
    ['Approach','Everyone knows the story of Snow White and the apple. We turned it around: if even she trusts this one, it has to be good. A fairy tale that adults and children get in a second, which is about all the time a poster has.'],
@@ -1027,7 +1025,7 @@ const LAYS={a:'Editorial',b:'Side by side',c:'Zigzag'};
 const LAY='a';
 const layRender=(cs,heroImg)=>{const d=CSD[cs];if(!d)return'';const n=i=>String(i+1).padStart(2,'0');
  const intro=`<div class="li li-${LAY}" style="--n:${d.intro.length}">${d.intro.map(([h,p])=>`<div class="lb"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`;
- const chs=d.ch.map((c,i)=>{const t=`<div class="lc-t"><span class="lc-n">${n(i)}</span><h2>${c.h}</h2><p>${c.t}</p></div>`,m=`<div class="lc-m">${c.m()}</div>`;
+ const chs=d.ch.map((c,i)=>{const t=`<div class="lc-t">${d.ch.length>1?`<span class="lc-n">${n(i)}</span>`:''}<h2>${c.h}</h2><p>${c.t}</p></div>`,m=`<div class="lc-m">${c.m()}</div>`;
   if(LAY==='c'){const wide=c.wide;return `<section class="lc lc-c${wide?' wide':''}${!wide&&i%2?' flip':''}">${t}${m}</section>`}
   return `<section class="lc lc-${LAY}">${t}${m}</section>`}).join('');
  return intro+chs};
